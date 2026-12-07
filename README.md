@@ -7,8 +7,12 @@ signatures over SHA-256.
 
 > **Status: unaudited. Devnet only. Do not put real funds behind this.**
 
-**New here? → [START-HERE.md](START-HERE.md)** walks you through it one step at
-a time, assuming nothing.
+**New here? → [START-HERE.md](START-HERE.md)** walks you through installing
+everything, one step at a time, assuming nothing.
+
+**Already set up? → [RUNBOOK.md](RUNBOOK.md)** is the day-to-day: the weekly
+schedule, every command with what success looks like, how to test each of the
+vault's seven functions, and what every error message means.
 
 ---
 
