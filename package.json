@@ -10,7 +10,8 @@
     "site": "node --experimental-strip-types scripts/serve.ts",
     "keygen": "node --experimental-strip-types scripts/new-key.ts",
     "test:chain": "anchor test --provider.cluster devnet",
-    "build": "anchor build"
+    "build": "anchor build",
+    "doctor": "node --experimental-strip-types scripts/doctor.ts"
   },
   "devDependencies": {
     "@anchor-lang/core": "^1.2.2",
