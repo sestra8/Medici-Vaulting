@@ -1,0 +1,33 @@
+# Rust / Anchor build output
+target/
+.anchor/
+**/*.rs.bk
+
+# Node
+node_modules/
+npm-debug.log*
+
+# ============================================================
+# INTERNAL. THIS REPOSITORY IS PUBLIC.
+# ============================================================
+# Business strategy, the continuity runbook, and anything describing how
+# keys are actually held do not belong in a public repo. The continuity
+# plan in particular is a map for anyone planning to take the keys: a bank
+# publishes that it has a vault, not the floor plan.
+internal/
+docs/CONTINUITY-PLAN.md
+docs/HOW-THE-WORK-GETS-DONE.md
+
+# ============================================================
+# KEYS. NEVER COMMIT THESE.
+# ============================================================
+# A Winternitz seed is the whole key. Anyone who gets one can empty the
+# vault it guards. Same for a Solana wallet keypair file.
+keys/
+*.seed
+*.seed.json
+*-keypair.json
+!programs/**/target/deploy/*-keypair.json.example
+
+# OS noise
+.DS_Store

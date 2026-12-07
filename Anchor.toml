@@ -1,0 +1,28 @@
+[toolchain]
+anchor_version = "1.2.2"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+medici_vault = "Medic1VauLt11111111111111111111111111111111"
+
+[programs.devnet]
+medici_vault = "Medic1VauLt11111111111111111111111111111111"
+
+[registry]
+url = "https://api.apr.dev"
+
+[provider]
+# Devnet by default. Devnet SOL is play money -- see docs/WHERE-TO-GET-KEYS.md.
+# Running a validator on your own machine needs about 4 GB of RAM, which is a
+# lot on an 8 GB laptop, so devnet is the gentler default.
+cluster = "devnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+# The crypto tests. No chain, no validator, instant.
+test = "node --experimental-strip-types --test tests/winternitz.test.ts"
+# The full on-chain walkthrough. Needs a deployed program and some devnet SOL.
+chain = "node --experimental-strip-types --test tests/vault.integration.ts"

@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Medici Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ──────────────────────────────────────────────────────────────
+   Renaissance ledger. The Medici made money trustworthy by
+   inventing verifiable records. Manuscript ink, aged gold leaf,
+   ruled margins. Single column, ledger-ruled sections.
+   ────────────────────────────────────────────────────────────── */
+:root{
+  --bg:#f2efe6;
+  --bg-2:#e8e3d4;
+  --bg-3:#dcd5c2;
+  --fg:#1a1c2e;
+  --fg-dim:#55523f;
+  --fg-faint:#827d68;
+  --rule:#c6bda6;
+  --rule-soft:#d8d1be;
+  --accent:#8a6a16;
+  --accent-bright:#a8831f;
+  --crit:#8e2a20;
+  --warn:#96650f;
+  --ok:#2d5a43;
+  --shadow:rgba(26,28,46,.10);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d0f1d;
+    --bg-2:#151829;
+    --bg-3:#1e2238;
+    --fg:#eae5d6;
+    --fg-dim:#a9a596;
+    --fg-faint:#7d7a6e;
+    --rule:#2b3049;
+    --rule-soft:#21253a;
+    --accent:#d2ac57;
+    --accent-bright:#e5c374;
+    --crit:#d9675c;
+    --warn:#dca845;
+    --ok:#62b08c;
+    --shadow:rgba(0,0,0,.45);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d0f1d;
+  --bg-2:#151829;
+  --bg-3:#1e2238;
+  --fg:#eae5d6;
+  --fg-dim:#a9a596;
+  --fg-faint:#7d7a6e;
+  --rule:#2b3049;
+  --rule-soft:#21253a;
+  --accent:#d2ac57;
+  --accent-bright:#e5c374;
+  --crit:#d9675c;
+  --warn:#dca845;
+  --ok:#62b08c;
+  --shadow:rgba(0,0,0,.45);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--fg);
+  font:400 17px/1.65 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-feature-settings:"kern";
+}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+h1,h2,h3,.disp{font-family:"EB Garamond","Iowan Old Style",Georgia,serif;text-wrap:balance;font-weight:500}
+h1{font-size:clamp(40px,7.5vw,68px);line-height:1.02;letter-spacing:-.015em;margin:0}
+h2{font-size:clamp(28px,4.4vw,38px);line-height:1.12;margin:0 0 6px}
+h3{font-size:21px;line-height:1.25;margin:0 0 6px}
+p{margin:0 0 14px;max-width:66ch}
+a{color:var(--accent);text-underline-offset:3px;text-decoration-thickness:1px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+code,.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.88em}
+.num{font-variant-numeric:tabular-nums}
+
+/* the ledger rule — the page's repeating motif */
+.rule2{border:0;border-top:1px solid var(--rule);
+  box-shadow:0 3px 0 -2px var(--rule);height:4px;margin:0}
+
+/* ── masthead ─────────────────────────────────────────── */
+header.mast{border-bottom:1px solid var(--rule);background:var(--bg-2)}
+.mastbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:11px 0;font-size:13px}
+.crest{width:26px;height:26px;flex:none;border-radius:50%;
+  border:1.5px solid var(--accent);display:grid;place-items:center;
+  font-family:"EB Garamond",serif;font-size:15px;color:var(--accent);line-height:1}
+.mastname{font-family:"EB Garamond",serif;font-size:19px;letter-spacing:.01em}
+.mastbar .spacer{margin-left:auto}
+.draftpill{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  border:1px solid var(--rule);padding:3px 8px;color:var(--fg-faint)}
+
+/* reading-level switch */
+.levelsw{display:inline-flex;border:1px solid var(--rule);background:var(--bg);
+  padding:2px;gap:2px}
+.levelsw button{font:500 12px/1 "IBM Plex Sans",sans-serif;padding:7px 11px;
+  background:none;border:0;color:var(--fg-dim);cursor:pointer}
+.levelsw button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+
+/* ── hero ─────────────────────────────────────────────── */
+.hero{padding:54px 0 40px;position:relative}
+.folio{font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--accent);margin-bottom:18px}
+.lede{font-family:"EB Garamond",serif;font-size:clamp(20px,2.9vw,25px);
+  line-height:1.45;color:var(--fg-dim);margin:18px 0 0;max-width:40ch}
+.freelist{display:flex;gap:0;flex-wrap:wrap;margin-top:30px;
+  border-top:1px solid var(--rule);border-left:1px solid var(--rule)}
+.freelist div{flex:1 1 180px;padding:13px 15px;
+  border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.freelist b{display:block;font-size:14.5px;font-weight:600}
+.freelist span{font-size:13px;color:var(--fg-faint);line-height:1.45;display:block;margin-top:3px}
+.freetag{font:500 10px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;
+  color:var(--accent);display:block;margin-bottom:6px}
+
+/* ── sections ─────────────────────────────────────────── */
+section{padding:48px 0;border-top:1px solid var(--rule);
+  box-shadow:0 -3px 0 -2px var(--rule)}
+.shead{display:flex;align-items:baseline;gap:13px;margin-bottom:22px;flex-wrap:wrap}
+.snum{font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.18em;
+  color:var(--accent);flex:none;padding-top:7px}
+.sub{color:var(--fg-dim);font-size:15.5px;margin:-2px 0 0}
+
+/* plain / full text swap */
+body:not(.full) [data-full]{display:none}
+body.full [data-plain]{display:none}
+
+/* cards + panels */
+.panel{border:1px solid var(--rule);background:var(--bg-2);padding:19px}
+.note{border-left:3px solid var(--accent);background:var(--bg-2);
+  padding:13px 16px;font-size:15px;color:var(--fg-dim);margin:16px 0}
+.note b{color:var(--fg)}
+.draftnote{border-left-color:var(--warn)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:14px}
+
+/* ── chain demo ───────────────────────────────────────── */
+.demo{border:1px solid var(--rule);background:var(--bg-2)}
+.democtl{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;
+  padding:15px 17px;border-bottom:1px solid var(--rule);background:var(--bg-3)}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font:500 10.5px/1 "IBM Plex Mono",monospace;
+  letter-spacing:.13em;text-transform:uppercase;color:var(--fg-faint)}
+.field input,.field select{font:400 14px/1 "IBM Plex Mono",monospace;
+  padding:8px 10px;border:1px solid var(--rule);background:var(--bg);
+  color:var(--fg);min-width:0}
+.field input{width:130px}
+.btn{font:500 13px/1 "IBM Plex Sans",sans-serif;padding:10px 15px;
+  border:1px solid var(--fg);background:var(--fg);color:var(--bg);cursor:pointer}
+.btn:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ghost{background:none;color:var(--fg);border-color:var(--rule)}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent);background:none}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+.chains{padding:15px 17px}
+.chainrow{display:grid;grid-template-columns:30px 1fr 42px;gap:9px;
+  align-items:center;margin-bottom:3px}
+.chainrow .ci{font:400 10px/1 "IBM Plex Mono",monospace;color:var(--fg-faint);text-align:right}
+.chainrow .cv{font:500 11px/1 "IBM Plex Mono",monospace;color:var(--fg-dim);
+  text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:11px;background:var(--bg-3);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--fg-faint);
+  transition:width .55s cubic-bezier(.4,0,.2,1);display:block}
+.chainrow.ck{margin-top:9px;padding-top:9px;border-top:1px solid var(--rule)}
+.chainrow.ck .bar{height:15px}
+.chainrow.ck .bar i{background:var(--accent)}
+.chainrow.ck .ci,.chainrow.ck .cv{color:var(--accent);font-weight:500}
+.chainrow.ck .cv{font-size:12px}
+.ckfoot{display:flex;justify-content:space-between;gap:12px;padding:7px 0 0;
+  margin-left:39px;font:400 11.5px/1.4 "IBM Plex Mono",monospace;color:var(--fg-faint)}
+.ckfoot b{color:var(--accent);font-weight:500}
+.chainlegend{display:flex;gap:18px;flex-wrap:wrap;padding:0 17px 15px;
+  font-size:12.5px;color:var(--fg-faint)}
+.swatch{display:inline-block;width:11px;height:11px;vertical-align:-1px;margin-right:5px}
+.digestline{padding:11px 17px;border-top:1px solid var(--rule);
+  font:400 11.5px/1.5 "IBM Plex Mono",monospace;color:var(--fg-faint);
+  word-break:break-all;background:var(--bg-3)}
+.digestline b{color:var(--fg-dim);font-weight:500}
+
+/* ── watch desk ───────────────────────────────────────── */
+.deskbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;
+  padding:14px 16px;border:1px solid var(--rule);border-bottom:0;background:var(--bg-3)}
+.deskbar .field input[type="search"]{width:190px;font-family:"IBM Plex Sans",sans-serif}
+.deskcount{margin-left:auto;font:500 12px/1 "IBM Plex Mono",monospace;
+  color:var(--fg-faint);padding-bottom:9px}
+.briefs{border:1px solid var(--rule);border-top:0}
+.brief{border-top:1px solid var(--rule-soft);padding:16px}
+.brief:first-child{border-top:0}
+.brief.hidden{display:none}
+.bmeta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:9px}
+.qs{font:500 10.5px/1 "IBM Plex Mono",monospace;letter-spacing:.07em;
+  border:1px solid var(--rule);padding:4px 7px;color:var(--fg-dim)}
+.qs.hot{border-color:var(--ok);color:var(--ok)}
+.sev{font:600 9.5px/1 "IBM Plex Sans",sans-serif;letter-spacing:.13em;
+  text-transform:uppercase;padding:4px 8px;color:#fff}
+.sev.s4{background:var(--crit)}
+.sev.s3{background:var(--warn)}
+.sev.s2,.sev.s1{background:var(--fg-faint)}
+.bdate{font:400 12px/1 "IBM Plex Mono",monospace;color:var(--fg-faint);margin-left:auto}
+.brief h3{font-size:20px;margin-bottom:7px}
+.brief p{font-size:15.5px;margin-bottom:11px;color:var(--fg-dim)}
+.doit{border-left:3px solid var(--ok);padding:9px 13px;background:var(--bg-2);
+  font-size:14.5px;margin-bottom:10px}
+.doit b{color:var(--ok)}
+.srcs{font-size:12.5px;color:var(--fg-faint)}
+.nores{padding:34px 16px;text-align:center;color:var(--fg-faint);font-size:15px}
+
+/* ── readiness calculator ─────────────────────────────── */
+.calc{display:grid;grid-template-columns:1fr;gap:15px}
+@media(min-width:720px){.calc{grid-template-columns:1fr 250px}}
+.gates{border:1px solid var(--rule)}
+.gate{display:flex;gap:11px;align-items:flex-start;padding:11px 14px;
+  border-top:1px solid var(--rule-soft);cursor:pointer;background:var(--bg-2)}
+.gate:first-child{border-top:0}
+.gate:hover{background:var(--bg-3)}
+.gate input{margin:4px 0 0;accent-color:var(--ok);width:16px;height:16px;flex:none}
+.gate .gname{font-size:15px;line-height:1.35}
+.gate .gpts{margin-left:auto;font:500 12px/1 "IBM Plex Mono",monospace;
+  color:var(--fg-faint);padding-top:3px;flex:none}
+.gate .gband{display:block;font:500 9.5px/1 "IBM Plex Mono",monospace;
+  letter-spacing:.11em;color:var(--accent);margin-top:4px}
+.score{border:1px solid var(--rule);background:var(--bg-2);padding:18px;
+  position:sticky;top:14px;align-self:start}
+.bignum{font-family:"EB Garamond",serif;font-size:62px;line-height:.95;
+  font-variant-numeric:tabular-nums}
+.bignum small{font-size:21px;color:var(--fg-faint)}
+.verdict{margin-top:13px;padding:11px 13px;font-size:14px;line-height:1.45;
+  border:1px solid var(--rule)}
+.verdict.pass{border-color:var(--ok);color:var(--ok)}
+.verdict.fail{border-color:var(--warn);color:var(--warn)}
+.meter{height:7px;background:var(--bg-3);margin:13px 0 4px;position:relative}
+.meter i{display:block;height:100%;background:var(--accent);transition:width .35s}
+.meter::after{content:"";position:absolute;top:-3px;bottom:-3px;left:80%;
+  width:1px;background:var(--fg)}
+.meterlab{display:flex;justify-content:space-between;
+  font:400 10.5px/1 "IBM Plex Mono",monospace;color:var(--fg-faint)}
+.bands{margin-top:15px;font-size:13px;color:var(--fg-dim);line-height:1.6}
+.bands div{display:flex;justify-content:space-between;gap:10px;
+  padding:3px 0;border-top:1px dotted var(--rule)}
+
+/* ── blackout tiers ───────────────────────────────────── */
+.tier{border:1px solid var(--rule);margin-bottom:9px;background:var(--bg-2)}
+.tier summary{padding:14px 16px;cursor:pointer;display:flex;gap:12px;
+  align-items:baseline;list-style:none;flex-wrap:wrap}
+.tier summary::-webkit-details-marker{display:none}
+.tier summary::after{content:"+";margin-left:auto;color:var(--accent);
+  font-family:"IBM Plex Mono",monospace;font-size:17px;flex:none}
+.tier[open] summary::after{content:"\2212"}
+.tier summary:hover{background:var(--bg-3)}
+.tlev{font:500 10px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;
+  color:var(--accent);flex:none;border:1px solid var(--rule);padding:4px 7px}
+.tname{font-family:"EB Garamond",serif;font-size:20px;line-height:1.2}
+.tbody{padding:0 16px 16px;border-top:1px solid var(--rule-soft);padding-top:14px}
+.tbody p{font-size:15.5px;color:var(--fg-dim)}
+.tbody ul{margin:0 0 12px;padding-left:19px;font-size:15px;color:var(--fg-dim)}
+.tbody li{margin-bottom:5px}
+.tbody li b{color:var(--fg)}
+.marker{font:500 10.5px/1 "IBM Plex Mono",monospace;letter-spacing:.08em;
+  color:var(--warn);border:1px solid var(--warn);padding:2px 5px;white-space:nowrap}
+
+/* ── never claim ──────────────────────────────────────── */
+.claims{border:1px solid var(--rule)}
+.claim{display:grid;grid-template-columns:30px 1fr;gap:12px;padding:13px 15px;
+  border-top:1px solid var(--rule-soft);font-size:15.5px}
+.claim:first-child{border-top:0}
+.claim .mk{font-family:"IBM Plex Mono",monospace;font-size:15px;text-align:center}
+.claim.no .mk{color:var(--crit)}
+.claim.yes .mk{color:var(--ok)}
+.claim b{font-weight:600}
+
+footer{border-top:1px solid var(--rule);box-shadow:0 -3px 0 -2px var(--rule);
+  padding:34px 0 46px;font-size:13.5px;color:var(--fg-faint);background:var(--bg-2)}
+footer p{max-width:62ch}
+
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+@media (max-width:520px){
+  .chainrow{grid-template-columns:24px 1fr 34px;gap:7px}
+  .deskcount{margin-left:0;padding-bottom:0}
+}
+</style>
+</head>
+<body>
+
+<header class="mast">
+  <div class="wrap mastbar">
+    <span class="crest">M</span>
+    <span class="mastname">The Medici Ledger</span>
+    <span class="draftpill">Working draft</span>
+    <span class="spacer"></span>
+    <div class="levelsw" role="group" aria-label="Reading level">
+      <button id="lvPlain" aria-pressed="true">Plain English</button>
+      <button id="lvFull" aria-pressed="false">Full detail</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ══════════════ HERO ══════════════ -->
+<div class="wrap hero">
+  <div class="folio">Addison, Illinois &middot; December 2026</div>
+  <h1>Locks that a quantum computer cannot pick.</h1>
+  <p class="lede">For tokens being built, and for the ones already out there. Three of these tools are free, so nobody has to take our word for any of it.</p>
+
+  <div class="freelist">
+    <div>
+      <span class="freetag">FREE &middot; 01</span>
+      <b>The preview tool</b>
+      <span>Paste a transaction before you sign it. We tell you in plain words what it actually does.</span>
+    </div>
+    <div>
+      <span class="freetag">FREE &middot; 02</span>
+      <b>The Watch Desk</b>
+      <span>What broke this week, what it means for you, and what we are not sure about.</span>
+    </div>
+    <div>
+      <span class="freetag">FREE &middot; 03</span>
+      <b>The vault spec</b>
+      <span>The quantum-ready lock, published in full. Copy it, break it, build on it.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ 01 WHAT IS THIS ══════════════ -->
+<section id="what">
+<div class="wrap">
+  <div class="shead">
+    <span class="snum">I</span>
+    <div>
+      <h2>What this is</h2>
+      <p class="sub">Start here. It takes two minutes.</p>
+    </div>
+  </div>
+
+  <div data-plain>
+    <p>Imagine a safe with a lock on it. Every safe on Solana today uses the same kind of lock. It is a good lock. But there is a type of computer being built right now &mdash; a <b>quantum computer</b> &mdash; and when one gets big enough, it will be able to pick that lock. Not by guessing every combination. By going straight to the answer.</p>
+    <p>Nobody has built one that big yet. But the people who set security standards in the United States have already put dates on the calendar: that kind of lock is <b>retired after 2030</b> and <b>banned after 2035</b>.</p>
+    <p>So we built a different lock. Ours is made out of a <b>one-way street</b> called a hash. It is easy to walk down and nobody knows how to walk back up &mdash; not even with a quantum computer. The catch is that our key works <b>one time only</b>, like a match. Strike it once and it is used up.</p>
+    <p>That sounds like a problem. It is actually the interesting part, and section III shows you exactly how it works, with real numbers, in your browser.</p>
+  </div>
+
+  <div data-full>
+    <p>Solana accounts are authenticated with <b>Ed25519</b>, an elliptic-curve signature scheme. Shor's algorithm, run on a sufficiently large fault-tolerant quantum computer, solves the discrete logarithm problem that Ed25519's security rests on. That is not a speedup &mdash; it is a structural break.</p>
+    <p>NIST IR 8547 sets the transition schedule for the affected families, Ed25519 among them: <b>deprecated after 2030, disallowed after 2035</b>.</p>
+    <p>The urgency is earlier than those dates suggest, because of <b>harvest-now-decrypt-later</b>. A public ledger is permanent and copyable. An adversary records the chain today and revisits it when the hardware exists. Anything intended to hold value into the 2030s needs its migration path designed now.</p>
+    <p>Our construction is a <b>Winternitz one-time signature</b> over SHA-256. Hash-based signatures face only Grover's algorithm, a quadratic speedup, so SHA-256 retains 128 bits of post-quantum security &mdash; NIST's target level. The cost is that a key is single-use: a second signature under the same key leaks enough of the private key to permit forgery. The vault is designed around that constraint rather than against it.</p>
+  </div>
+
+  <div class="note">
+    <b>Nothing here touches real money.</b> Everything runs on devnet, Solana's practice network, where the coins are free and worth nothing. The code has not been audited by anyone outside this project, and until it has, that is where it stays.
+  </div>
+</div>
+</section>
+
+<!-- ══════════════ 02 THE SAFEGUARD ══════════════ -->
+<section id="safeguard">
+<div class="wrap">
+  <div class="shead">
+    <span class="snum">II</span>
+    <div>
+      <h2>Ten things we check</h2>
+      <p class="sub">Tick them and watch the score. 80 points <em>and</em> all ten <em>and</em> a person's signature.</p>
+    </div>
+  </div>
+
+  <div data-plain>
+    <p>Most new coins are a joke that costs people money. Somebody makes a token, tells their friends, sells into the excitement and disappears. The buyers are left holding something worth nothing.</p>
+    <p>We cannot stop anyone from doing that. What we can do is <b>check things and publish what we found</b>. Below are the ten checks. Try ticking them &mdash; you will see that no amount of points gets a project through if any single check is missing.</p>
+  </div>
+  <div data-full>
+    <p>Readiness Score v1.0 is scored out of 100 across three bands: <b>signing and keys (35)</b>, <b>code, token and audits (35)</b>, and <b>quantum readiness (30)</b>. Graduation requires <b>80 or above</b>, <b>all ten gates passing</b>, and <b>a named human reviewer's sign-off</b>. The gates are not weighted into the score as a substitute for passing &mdash; they are independent conditions.</p>
+    <p>Every finding carries an evidence tag: <b>Observed</b> (we ran it), <b>Documented</b> (we read it), <b>Stated</b> (they told us). A credential records checks that passed on a date. It expires after six months and can be revoked if a check stops passing.</p>
+  </div>
+
+  <div class="calc">
+    <div class="gates" id="gates"></div>
+    <div class="score">
+      <div class="bignum num"><span id="scoreVal">0</span><small>/100</small></div>
+      <div class="meter"><i id="meterFill" style="width:0%"></i></div>
+      <div class="meterlab"><span>0</span><span>80 needed</span><span>100</span></div>
+      <div class="verdict fail" id="verdict">Nothing checked yet.</div>
+      <div class="bands" id="bands"></div>
+      <p style="font-size:12.5px;color:var(--fg-faint);margin:13px 0 0;line-height:1.5">
+        A sample project, for illustration. Scores come from a review, not from this slider.
+      </p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:32px">What graduating actually gets you</h3>
+  <div data-plain>
+    <p>Every project in crypto says the same four words: audited, safe, locked, trusted. Not one of them can be checked by the person reading them, so not one of them counts for anything any more. That is what the last few years did to this market &mdash; they did not just lose people money, they used up the words.</p>
+    <p>Graduating gives you something those words cannot: <b>ten named checks, with the evidence, on a date, that anybody can look up without trusting us.</b> A record, not an adjective.</p>
+  </div>
+  <div data-full>
+    <p>The scarce asset in this market is not capital, it is verifiable claims. Unverifiable assurance has been devalued to zero by repetition. A dated credential enumerating specific checks against tagged evidence is a different class of statement, and its value is that a third party can confirm it without taking our word for anything.</p>
+  </div>
+
+  <div class="grid2" style="margin-top:16px">
+    <div class="panel">
+      <span class="freetag">01</span>
+      <b style="display:block;font-size:16.5px;margin-bottom:5px">A record anyone can check</b>
+      <span style="font-size:14.5px;color:var(--fg-dim);line-height:1.5">Ten checks, each tagged with how we know &mdash; whether we ran it, read it, or were told it. Published, dated, and yours to point at.</span>
+    </div>
+    <div class="panel">
+      <span class="freetag">02</span>
+      <b style="display:block;font-size:16.5px;margin-bottom:5px">It expires in six months</b>
+      <span style="font-size:14.5px;color:var(--fg-dim);line-height:1.5">That is the feature, not the catch. A badge that lasts forever tells a reader what was true once. Yours says what is true now, which is the only version worth anything.</span>
+    </div>
+    <div class="panel">
+      <span class="freetag">03</span>
+      <b style="display:block;font-size:16.5px;margin-bottom:5px">Your stack gets watched</b>
+      <span style="font-size:14.5px;color:var(--fg-dim);line-height:1.5">The Watch Desk reads the advisories so you do not have to. If something breaks in a library you depend on, you hear it from us before it is news.</span>
+    </div>
+    <div class="panel">
+      <span class="freetag">04</span>
+      <b style="display:block;font-size:16.5px;margin-bottom:5px">The vault, switched on</b>
+      <span style="font-size:14.5px;color:var(--fg-dim);line-height:1.5">Treasury and admin keys sit behind hash-based signatures from the first block. On Solana that is normally something you build yourself. Here you would have to opt out.</span>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>And if you do not pass, you get the list.</b> A refusal comes with exactly what failed and what would fix it. We are not in the business of holding a grade over anyone &mdash; a project that fixes three things and comes back is the entire point of running this.
+  </div>
+
+  <div class="note">
+    <b>What a credential is not.</b> It is a record of checks that passed on a date. It is not a rating of the token, not a prediction, not advice to buy, and not a promise that nothing will go wrong. If a check stops passing, we revoke it.
+  </div>
+</div>
+</section>
+
+<!-- ══════════════ 03 THE LOCK ══════════════ -->
+<section id="lock">
+<div class="wrap">
+  <div class="shead">
+    <span class="snum">III</span>
+    <div>
+      <h2>The lock, working</h2>
+      <p class="sub">Real SHA-256, computed in your browser. Change the amount and watch.</p>
+    </div>
+  </div>
+
+  <div data-plain>
+    <p>Here is the whole trick. Your key is <b>34 secret numbers</b>. Each one gets hashed up to 255 times, like climbing 255 steps. The top of each staircase is public &mdash; anyone can see it.</p>
+    <p>To sign, you stop <b>partway up</b> each staircase and show where you stopped. How far up you go is decided by the message. Anyone can climb the rest of the way and check you land on the right step. Nobody can climb <i>down</i>.</p>
+    <p>Now change the amount below and watch the bars move. Then look at the <b>last two bars, in gold</b>.</p>
+  </div>
+  <div data-full>
+    <p>A 32-byte SHA-256 digest is split into 32 chunks of 8 bits, giving each a value 0&ndash;255. Two further chunks carry a checksum of <code>&Sigma;(255 &minus; chunk)</code>, which needs 13 bits and so fits in two. Signing position <code>i</code> with value <code>v</code> publishes <code>H^(255&minus;v)(sk[i])</code>; verification walks each element forward by <code>v</code> and rehashes the 34 results into the committed public key hash.</p>
+    <p>Each bar below is one chain, drawn 0&ndash;255, with the fill showing that chunk's value for the digest of the withdrawal you describe.</p>
+  </div>
+
+  <div class="demo">
+    <div class="democtl">
+      <div class="field">
+        <label for="amt">Amount (SOL)</label>
+        <input id="amt" type="number" value="3" min="0" max="1000000" step="0.5">
+      </div>
+      <div class="field">
+        <label for="dest">Paying</label>
+        <select id="dest">
+          <option value="alice">Alice</option>
+          <option value="bob">Bob</option>
+          <option value="carol">Carol</option>
+        </select>
+      </div>
+      <button class="btn" id="resign">Sign it</button>
+      <button class="btn ghost" id="nudge">Raise every chunk</button>
+    </div>
+    <div class="chains" id="chains" aria-live="polite"></div>
+    <div class="chainlegend">
+      <span><i class="swatch" style="background:var(--fg-faint)"></i>32 message chunks</span>
+      <span><i class="swatch" style="background:var(--accent)"></i>2 checksum chunks &mdash; these run the other way</span>
+    </div>
+    <div class="digestline"><b>Digest &nbsp;</b><span id="digest" class="mono">&mdash;</span></div>
+  </div>
+
+  <div class="note" id="checksumNote">
+    <b>Press &ldquo;Raise every chunk&rdquo;.</b> The grey bars go up. The two gold bars go <em>down</em>. That is the entire security argument, and it is worth sixty seconds of your attention.
+  </div>
+
+  <div data-plain>
+    <p>Here is why that matters. If you can see where someone stopped on a staircase, you can always climb <b>higher</b> yourself. So a thief could take a signature and claim a different message &mdash; as long as every number in it was <b>bigger</b>.</p>
+    <p>The two gold bars stop that. They are built to move in the <b>opposite direction</b>. Make a message number bigger and the gold ones get smaller &mdash; and smaller means climbing <i>down</i>, which nobody can do. Every possible forgery runs into that wall.</p>
+  </div>
+  <div data-full>
+    <p>Because signature elements can always be advanced along their chain, an adversary holding one signature can produce valid elements for any strictly larger chunk value. Without a checksum, that forges any message whose chunks all dominate the original's. The checksum is anti-monotone in the message chunks, so any such modification demands a <i>decrease</i> in a checksum chunk &mdash; a preimage. Every forgery therefore reduces to inverting SHA-256.</p>
+  </div>
+
+  <div class="note draftnote">
+    <b>This is not hypothetical.</b> The <code>solana-winternitz</code> library shipped versions 0.1.0 and 0.1.1 without this checksum, which made signatures forgeable. Releases 0.2.0 and 0.3.0 corrected it. The broken versions are still downloadable, so anyone who built on them earlier needs to check what they are running. Our implementation carries a test in both Rust and TypeScript that recreates that exact attack and asserts it fails.
+  </div>
+</div>
+</section>
+
+<!-- ══════════════ 04 WATCH DESK ══════════════ -->
+<section id="watch">
+<div class="wrap">
+  <div class="shead">
+    <span class="snum">IV</span>
+    <div>
+      <h2>The Watch Desk</h2>
+      <p class="sub">Every brief says how sure we are and how much it matters. Filter them.</p>
+    </div>
+  </div>
+
+  <div data-plain>
+    <p>Each brief carries two marks. <b>Q</b> is how sure we are, from Q0 (rumour) to Q4 (we read the original document). <b>S</b> is how much it matters, from S1 (worth knowing) to S4 (people lost money).</p>
+    <p>We publish both, including when we are <i>not</i> sure. A desk that is always confident is not a desk worth reading.</p>
+  </div>
+  <div data-full>
+    <p>Confidence Q0&ndash;Q4 and severity S0&ndash;S4 are recorded separately on every brief, because a highly credible report of a minor issue and a thinly sourced report of a catastrophic one call for different responses. Anything at S3 or above requires a named human editor's sign-off before publication. Corrections are published in the same place as the original, never silently edited.</p>
+  </div>
+
+  <div class="deskbar">
+    <div class="field">
+      <label for="q">Search</label>
+      <input id="q" type="search" placeholder="nonce, FBI, quantum&hellip;">
+    </div>
+    <div class="field">
+      <label for="fsev">Severity at least</label>
+      <select id="fsev">
+        <option value="0">Any</option>
+        <option value="2">S2 &mdash; notable</option>
+        <option value="3">S3 &mdash; serious</option>
+        <option value="4">S4 &mdash; money lost</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="fconf">Confidence at least</label>
+      <select id="fconf">
+        <option value="0">Any</option>
+        <option value="3">Q3 &mdash; strong</option>
+        <option value="4">Q4 &mdash; primary source</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="sortby">Order</label>
+      <select id="sortby">
+        <option value="date">Newest first</option>
+        <option value="sev">Most serious first</option>
+      </select>
+    </div>
+    <span class="deskcount" id="deskCount"></span>
+  </div>
+  <div class="briefs" id="briefs"></div>
+</div>
+</section>
+
+<!-- ══════════════ 05 BLACKOUT ══════════════ -->
+<section id="blackout">
+<div class="wrap">
+  <div class="shead">
+    <span class="snum">V</span>
+    <div>
+      <h2>When the lights go out</h2>
+      <p class="sub">Five levels of bad day, and what brings the money back.</p>
+    </div>
+  </div>
+
+  <div data-plain>
+    <p>Most crypto plans quietly assume the internet works, the power is on, and nobody is attacking you. Then one of those stops being true.</p>
+    <p>One fact about our lock makes that survivable: <b>you can sign with no internet at all.</b> Signing is only hashing, and a laptop can do that on a kitchen table during a blackout.</p>
+    <p>You need a connection just to <i>send</i> the result &mdash; and it can be somebody else's connection, days later. Handing it to a stranger is fine, because a signature only works for the one destination and the one amount it was made for. They cannot point it anywhere else. The worst they can do is refuse to pass it along.</p>
+  </div>
+  <div data-full>
+    <p>Producing a signature requires the seed and SHA-256 and nothing else: no server, no service, no network. Connectivity is needed only to broadcast, and broadcast is unprivileged &mdash; the payload is bound to a single destination and amount, so relay by an untrusted party carries no redirection risk.</p>
+    <p>That separates key custody from connectivity, which is what turns an outage into a delay rather than a loss.</p>
+  </div>
+
+  <div class="grid2" style="margin-top:18px">
+    <div class="panel"><span class="freetag">LAPTOP DIES</span><b style="display:block;font-size:16px;margin-bottom:4px">Minutes</b><span style="font-size:14.5px;color:var(--fg-dim);line-height:1.5">The key rebuilds from a short backup you can keep on paper or stamped metal.</span></div>
+    <div class="panel"><span class="freetag">INTERNET DIES</span><b style="display:block;font-size:16px;margin-bottom:4px">Hours</b><span style="font-size:14.5px;color:var(--fg-dim);line-height:1.5">Sign on a machine that has never been online. Carry the result to one that is.</span></div>
+    <div class="panel"><span class="freetag">POWER OUT</span><b style="display:block;font-size:16px;margin-bottom:4px">Days</b><span style="font-size:14.5px;color:var(--fg-dim);line-height:1.5">Nothing in signing needs a server, a service, or anyone's permission.</span></div>
+    <div class="panel"><span class="freetag">THE CHAIN HALTS</span><b style="display:block;font-size:16px;margin-bottom:4px">The record survives</b><span style="font-size:14.5px;color:var(--fg-dim);line-height:1.5">Nothing on-chain can help, so what a vault held and who owned it is kept off it too.</span></div>
+  </div>
+
+  <div class="note">
+    <b>Why the full runbook is not on this page.</b> It would set out where keys live, how they are backed up, and the exact recovery path. That is a map for anybody planning to take them. A bank publishes that it has a vault; it does not publish the floor plan. Being open about <i>what</i> we do is right. Being open about precisely <i>how</i> the keys are held would not be transparency, it would be reconnaissance.
+  </div>
+</div>
+</section>
+
+<!-- ══════════════ 06 THE BUSINESS ══════════════ -->
+<section id="business">
+<div class="wrap">
+  <div class="shead">
+    <span class="snum">VI</span>
+    <div>
+      <h2>How this stays alive</h2>
+      <p class="sub">Who pays, what for, and who pays the watchers.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:4px">Why &ldquo;Medici&rdquo;</h3>
+  <div data-plain>
+    <p>Five hundred years ago a family in Florence ran the most trusted bank in Europe. They did not win that by owning the most gold. They won it by inventing <b>records people could check</b> &mdash; double-entry books, letters of credit, branch ledgers that had to reconcile. A merchant could move money from Florence to London without carrying a single coin, because the <i>record</i> was good.</p>
+    <p>That is the whole idea here. We are not selling you a lock. We are selling a record you can check yourself.</p>
+  </div>
+  <div data-full>
+    <p>The Medici bank's advantage was institutional, not financial: double-entry bookkeeping, the <i>lettera di cambio</i>, and branch ledgers reconciled against a central book. Those instruments made counterparty risk legible, which is what let value move between cities without specie.</p>
+    <p>The analogy is deliberate and load-bearing. A post-quantum signature scheme is a component. What makes it worth anything to somebody who is not a cryptographer is the record around it: what was checked, by whom, on what date, and what evidence class it rests on.</p>
+  </div>
+
+  <div class="note draftnote">
+    <b>And the part of the story people leave out.</b> The Medici bank failed. It failed when branch managers stopped following the bank's own rules and made unsecured loans to princes who did not repay. The lesson is not that good records make you safe. It is that the rules only work while you keep following them when it is expensive to.
+  </div>
+
+  <h3 style="margin-top:30px">Two ways in</h3>
+  <div class="grid2" style="margin-bottom:16px">
+    <div class="panel">
+      <span class="freetag">PATH ONE</span>
+      <b style="display:block;font-size:16.5px;margin-bottom:5px">Launch here</b>
+      <span style="font-size:14.5px;color:var(--fg-dim);line-height:1.5">A new token, quantum-ready from the first block. The treasury and admin keys sit behind the vault by default and you would have to opt out.</span>
+    </div>
+    <div class="panel">
+      <span class="freetag">PATH TWO</span>
+      <b style="display:block;font-size:16.5px;margin-bottom:5px">Bring a token you already have</b>
+      <span style="font-size:14.5px;color:var(--fg-dim);line-height:1.5">Most tokens worth protecting already exist. They should not have to relaunch to get this.</span>
+    </div>
+  </div>
+
+  <div data-plain>
+    <p><b>Be clear about what path two can and cannot do.</b> A token that already exists has an address built the old way, and nothing can change that. We cannot make your token itself quantum-ready.</p>
+    <p>What we <i>can</i> move is <b>the keys that control it</b> &mdash; who can mint more, who can freeze accounts, who can replace the code, and where the treasury sits. Those are the keys that actually matter, and those can go behind the vault without touching your token or asking a single holder to do anything.</p>
+  </div>
+  <div data-full>
+    <p>An existing SPL mint's address is fixed and Ed25519-derived; that is immutable and no retrofit changes it. What is mutable is the set of <b>authorities</b> over it: mint authority, freeze authority, the program's upgrade authority, and treasury custody.</p>
+    <p>Each of those is a key that can be reassigned to a Winternitz-guarded PDA. The token's holders need do nothing and the mint is untouched. The retrofit addresses the keys whose compromise is catastrophic, which is where the exposure actually sits &mdash; the Drift and Bybit losses were both authority compromises, not token-level breaks.</p>
+  </div>
+
+  <div class="note">
+    <b>What we will not say about a retrofit.</b> Not &ldquo;your token is now quantum-safe.&rdquo; What is true is narrower and we will write it that way: <i>these named authorities, as of this date, are held behind hash-based signatures rather than elliptic-curve ones.</i> That is checkable. The other sentence is not.
+  </div>
+
+  <h3 style="margin-top:30px">What it costs</h3>
+  <div data-plain>
+    <p>Everything Medici charges adds up to <b>0.75%</b>. That is the whole number. There is no second number underneath it, no percentage of what you raise, and no private rate for anyone.</p>
+  </div>
+  <div data-full>
+    <p>Total take across all charges is <b>0.75%</b>. Posted, flat, and identical for every project. There is no spread on raises, no placement fee, and no negotiated tier.</p>
+  </div>
+
+  <div class="claims" style="margin-top:14px">
+    <div class="claim yes"><span class="mk">&bull;</span><div><b>Trading</b> &mdash; a share of each trade, the same rate for every project. Most of the 0.75% sits here.</div></div>
+    <div class="claim yes"><span class="mk">&bull;</span><div><b>Listing</b> &mdash; flat, once, to launch.</div></div>
+    <div class="claim yes"><span class="mk">&bull;</span><div><b>Graduation review</b> &mdash; flat, and quoted to you before you book it.</div></div>
+    <div class="claim yes"><span class="mk">&bull;</span><div><b>Retrofit review</b> &mdash; flat, for moving an existing token's authorities behind the vault.</div></div>
+    <div class="claim no"><span class="mk">&times;</span><div><b>Everything else</b> &mdash; there is no everything else. No private deals, no paid placement, no cut of what you raise. <b>If a fee is not on this page, we do not charge it.</b></div></div>
+  </div>
+
+  <div class="note">
+    <b>For comparison, and you can check it yourself.</b> pump.fun charges <b>1.25%</b> plus a <b>0.45%</b> app fee, so <b>1.70%</b> in total. This is under half that. That is not an argument that we are better &mdash; a cheaper fee on a worse service is not a bargain. It means the fee should not be the reason you pick either one.
+  </div>
+
+  <h3 style="margin-top:30px">Who pays the watchers</h3>
+  <div data-plain>
+    <p><b>Nobody, and that is the point.</b></p>
+    <p>The reading, the drafting and the fact-checking are done by AI agents. They read every notice and advisory published that week, draft the brief, rate it, and have a second agent check it against the sources. That runs continuously and costs essentially nothing.</p>
+    <p>A person still has to sign anything serious before it goes out. That part is not automated and will not be &mdash; see below.</p>
+  </div>
+  <div data-full>
+    <p>Monitoring and drafting run on AI agents: primary-source collection, brief composition, Q/S assignment, and an independent fact-check pass by a separate agent that has not seen the drafting. Marginal cost is approximately zero and capacity does not vary with revenue.</p>
+    <p>Human sign-off is retained at S3 and above, and is not a stopgap pending better automation. See the note on accountability below.</p>
+  </div>
+
+  <div class="note">
+    <b>A desk that costs nothing to run cannot be bought.</b> The usual way an outfit like this goes bad is the issuer-pays problem: the projects under review are the ones paying the reviewer, so the reviews come out generous and everybody finds out at the worst possible moment. It is what happened to the credit rating agencies before 2008. If no revenue funds this desk, no revenue can lean on it &mdash; not because we are principled, but because there is no lever to pull.
+  </div>
+
+  <div data-plain>
+    <p><b>But one conflict does not go away, so here it is.</b> The same person owns the launchpad and the desk. Even with nobody being paid, a desk reviewing projects that pay the launchpad is a conflict, and &ldquo;we promise not to bury a brief&rdquo; is us policing ourselves, which is the weakest kind of promise there is.</p>
+    <p>Three rules, and they only work together:</p>
+  </div>
+  <div data-full>
+    <p><b>The residual conflict.</b> Common ownership of the launchpad and the desk persists regardless of funding, and self-enforcement is the weakest available control. Three standing rules, stated as necessary rather than sufficient:</p>
+  </div>
+
+  <div class="claims">
+    <div class="claim yes"><span class="mk">1</span><div><b>No project can pay to be covered, or to not be.</b> Coverage is not a product and is never sold.</div></div>
+    <div class="claim yes"><span class="mk">2</span><div><b>The desk covers our own failures first.</b> A desk that has never published anything damaging about its own parent has told you everything you need to know about it.</div></div>
+    <div class="claim yes"><span class="mk">3</span><div><b>Every brief about a project that paid us says so, in the brief.</b> Not in a policy page nobody opens. On the brief itself, where the reader is.</div></div>
+  </div>
+
+  <div class="note draftnote">
+    <b>Still open.</b> Whether an unpaid desk plus disclosure is genuinely enough, given common ownership, is not settled &mdash; and it should not be settled by the person who benefits from one of the answers.
+  </div>
+
+  <h3 style="margin-top:30px">Who actually does the work</h3>
+  <div data-plain>
+    <p>Almost all of it is AI agents: the research, the drafts, the code, the checking. Nobody is on a payroll and nothing here is waiting on money to start.</p>
+    <p>But a few things go through a person, on purpose. Approving a project. Signing off a serious brief. The security audit, which has to come from an outside firm. The legal opinion, which has to come from a lawyer.</p>
+  </div>
+  <div data-full>
+    <p>Research, drafting, implementation, documentation and fact-checking run on agents at no payroll cost. A defined set of gates is reserved to a named human: graduation approval, S3+ brief sign-off, the outside security audit, the securities opinion, and any irreversible action.</p>
+  </div>
+
+  <div class="note">
+    <b>Why those gates stay human.</b> This page promises that a person approves a graduation, never a script. The value of that promise is that a named person's reputation is attached to it. Hand it to an agent and the sentence stops being true, and the one thing separating this from a launchpad that rubber-stamps whatever pays is gone. The human gates are not a gap waiting to be automated. They are the product.
+  </div>
+
+</div>
+</section>
+
+<!-- ══════════════ 07 NEVER CLAIM ══════════════ -->
+<section id="never">
+<div class="wrap">
+  <div class="shead">
+    <span class="snum">VII</span>
+    <div>
+      <h2>What we never say</h2>
+      <p class="sub">Written down so you can hold us to it.</p>
+    </div>
+  </div>
+
+  <div class="claims">
+    <div class="claim no"><span class="mk">&times;</span><div><b>&ldquo;Safe.&rdquo; &ldquo;Protected.&rdquo; &ldquo;Guaranteed.&rdquo;</b> We report checks that passed on a date. Those are different words and they mean different things.</div></div>
+    <div class="claim no"><span class="mk">&times;</span><div><b>&ldquo;Quantum-proof.&rdquo;</b> We use hash-based signatures because the known quantum attacks against them are weak. That is a reasoned bet on current mathematics, not a proof.</div></div>
+    <div class="claim no"><span class="mk">&times;</span><div><b>A price, a forecast, or a reason to buy anything.</b> Not for our token, not for anyone's.</div></div>
+    <div class="claim no"><span class="mk">&times;</span><div><b>That a credential means a project is good.</b> It means specific checks passed on a specific day. Projects change.</div></div>
+    <div class="claim yes"><span class="mk">&check;</span><div><b>What we will say:</b> what we checked, when, how we knew, and how sure we are. Including when the answer is that we do not know.</div></div>
+    <div class="claim yes"><span class="mk">&check;</span><div><b>Our own token launches last</b>, and only after a written securities opinion. It is for fee discounts and reviewer bonds. No buyback, no burn, no revenue share, no yield, no pre-sale.</div></div>
+    <div class="claim yes"><span class="mk">&check;</span><div><b>Corrections go where the mistake went.</b> Same page, same prominence, never a quiet edit.</div></div>
+  </div>
+</div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Medici</b> (working name) &middot; an OMNICLO LLC venture &middot; Addison, Illinois &middot; December 2026</p>
+    <p style="margin-top:9px">A working draft, shared to be argued with. The vault code is unaudited and runs on devnet only. Nothing here is financial or legal advice, and nothing here is an offer of anything. Fees are not set; where this project quotes a price it will be posted openly and be the same for everyone.</p>
+  </div>
+</footer>
+
+<script>
+/* ═══════════ reading level ═══════════ */
+const lvPlain = document.getElementById('lvPlain');
+const lvFull  = document.getElementById('lvFull');
+function setLevel(full){
+  document.body.classList.toggle('full', full);
+  lvPlain.setAttribute('aria-pressed', String(!full));
+  lvFull.setAttribute('aria-pressed', String(full));
+  try{ localStorage.setItem('medici-level', full ? 'full' : 'plain'); }catch(e){}
+}
+lvPlain.onclick = () => setLevel(false);
+lvFull.onclick  = () => setLevel(true);
+try{ if(localStorage.getItem('medici-level') === 'full') setLevel(true); }catch(e){}
+
+/* ═══════════ the ten gates ═══════════ */
+const GATES = [
+  ['Minting switched off',              'Code, token and audits', 8],
+  ['Freezing switched off',             'Code, token and audits', 7],
+  ['No hidden token mover',             'Code, token and audits', 8],
+  ['Liquidity locked',                  'Code, token and audits', 6],
+  ['Top 10 holders under 35%',          'Code, token and audits', 6],
+  ['Upgrades behind a time lock',       'Signing and keys',      12],
+  ['Live code matches an outside audit','Signing and keys',      11],
+  ['Signers are separate people',       'Signing and keys',       6],
+  ['Signing setup reviewed',            'Signing and keys',       6],
+  ['Quantum key plan on file',          'Quantum readiness',     30],
+];
+const BAND_MAX = {'Signing and keys':35,'Code, token and audits':35,'Quantum readiness':30};
+
+const gatesEl   = document.getElementById('gates');
+const scoreVal  = document.getElementById('scoreVal');
+const meterFill = document.getElementById('meterFill');
+const verdictEl = document.getElementById('verdict');
+const bandsEl   = document.getElementById('bands');
+
+GATES.forEach(([name, band, pts], i) => {
+  const l = document.createElement('label');
+  l.className = 'gate';
+  l.innerHTML = `<input type="checkbox" data-i="${i}">
+    <span class="gname">${name}<span class="gband">${band.toUpperCase()}</span></span>
+    <span class="gpts">${pts}</span>`;
+  gatesEl.appendChild(l);
+});
+
+function recalc(){
+  const boxes = [...gatesEl.querySelectorAll('input')];
+  let total = 0;
+  const byBand = {'Signing and keys':0,'Code, token and audits':0,'Quantum readiness':0};
+  boxes.forEach((b, i) => {
+    if(b.checked){ total += GATES[i][2]; byBand[GATES[i][1]] += GATES[i][2]; }
+  });
+  const allTen = boxes.every(b => b.checked);
+
+  scoreVal.textContent = total;
+  meterFill.style.width = total + '%';
+
+  bandsEl.innerHTML = Object.entries(byBand).map(([b, v]) =>
+    `<div><span>${b}</span><span class="num">${v}/${BAND_MAX[b]}</span></div>`).join('');
+
+  const missing = boxes.filter(b => !b.checked).length;
+  if(allTen && total >= 80){
+    verdictEl.className = 'verdict pass';
+    verdictEl.innerHTML = '<b>Ready for a human review.</b> A named reviewer still has to sign it off. No script graduates anything.';
+  } else if(total >= 80){
+    verdictEl.className = 'verdict fail';
+    verdictEl.innerHTML = `<b>80+ but still blocked.</b> ${missing} gate${missing===1?'':'s'} not passing. Points do not substitute for a gate.`;
+  } else if(total === 0){
+    verdictEl.className = 'verdict fail';
+    verdictEl.textContent = 'Nothing checked yet.';
+  } else {
+    verdictEl.className = 'verdict fail';
+    verdictEl.innerHTML = `<b>${80 - total} points short</b>, and ${missing} gate${missing===1?'':'s'} still open.`;
+  }
+}
+gatesEl.addEventListener('change', recalc);
+recalc();
+
+/* ═══════════ the chain demo (real SHA-256) ═══════════ */
+const CHUNKS_MSG = 32, CHUNKS = 34, W = 255;
+const chainsEl = document.getElementById('chains');
+const digestEl = document.getElementById('digest');
+const amtEl    = document.getElementById('amt');
+const destEl   = document.getElementById('dest');
+
+const DESTS = {
+  alice:'A1ice000000000000000000000000000',
+  bob:  'B0b00000000000000000000000000000',
+  carol:'Car01000000000000000000000000000'
+};
+
+/* The checksum maxes out at 32 x 255 = 8160, so its high byte never gets
+   past 31. Drawing the two checksum chunks on the same 0-255 scale as the
+   message chunks would squash the one movement this demo exists to show.
+   So the message chunks get a row each, and the checksum gets one row of
+   its own, drawn against its real ceiling. */
+const CK_MAX = CHUNKS_MSG * W;
+
+for(let i=0;i<CHUNKS_MSG;i++){
+  const row = document.createElement('div');
+  row.className = 'chainrow';
+  row.innerHTML = `<span class="ci">${i}</span><span class="bar"><i></i></span><span class="cv">0</span>`;
+  chainsEl.appendChild(row);
+}
+const ckRow = document.createElement('div');
+ckRow.className = 'chainrow ck';
+ckRow.innerHTML = `<span class="ci">ck</span><span class="bar"><i></i></span><span class="cv">0</span>`;
+chainsEl.appendChild(ckRow);
+
+const ckFoot = document.createElement('div');
+ckFoot.className = 'ckfoot';
+chainsEl.appendChild(ckFoot);
+
+const rows = [...chainsEl.querySelectorAll('.chainrow:not(.ck)')];
+
+function chunksFromDigest(bytes){
+  const msg = [];
+  let checksum = 0;
+  for(let i=0;i<CHUNKS_MSG;i++){ msg.push(bytes[i]); checksum += W - bytes[i]; }
+  return {msg, checksum};
+}
+
+function paint(msg, checksum){
+  msg.forEach((v, i) => {
+    rows[i].querySelector('i').style.width = (v / W * 100) + '%';
+    rows[i].querySelector('.cv').textContent = v;
+  });
+  ckRow.querySelector('i').style.width = (checksum / CK_MAX * 100) + '%';
+  ckRow.querySelector('.cv').textContent = checksum;
+
+  const msgTotal = msg.reduce((a, b) => a + b, 0);
+  const hi = (checksum >> 8) & 0xff, lo = checksum & 0xff;
+  ckFoot.innerHTML =
+    `<span>message chunks total <b>${msgTotal}</b></span>` +
+    `<span>checksum <b>${checksum}</b> / ${CK_MAX} &nbsp;=&nbsp; chunks ${hi}, ${lo}</span>`;
+}
+
+async function sign(){
+  const amount = Math.max(0, Number(amtEl.value) || 0);
+  const lamports = BigInt(Math.round(amount * 1e9));
+  const le = new Uint8Array(8);
+  let x = lamports;
+  for(let i=0;i<8;i++){ le[i] = Number(x & 0xffn); x >>= 8n; }
+
+  const enc = new TextEncoder();
+  const parts = [
+    enc.encode('MEDICI_VAULT_WITHDRAW_V1'),
+    enc.encode(DESTS[destEl.value]),
+    le
+  ];
+  const total = parts.reduce((n, p) => n + p.length, 0);
+  const msg = new Uint8Array(total);
+  let o = 0;
+  for(const p of parts){ msg.set(p, o); o += p.length; }
+
+  const buf = await crypto.subtle.digest('SHA-256', msg);
+  const bytes = new Uint8Array(buf);
+  digestEl.textContent = [...bytes].map(b => b.toString(16).padStart(2,'0')).join('');
+  const {msg: m, checksum} = chunksFromDigest(bytes);
+  paint(m, checksum);
+}
+
+/* "Raise every chunk": the forgery an attacker would try. Every message
+   chunk walks forward, which they can always do. The checksum is forced
+   down, which they cannot do. */
+function nudge(){
+  const raised = rows.map(r =>
+    Math.min(W, Number(r.querySelector('.cv').textContent) + 24));
+  let checksum = 0;
+  for(const v of raised) checksum += W - v;
+  paint(raised, checksum);
+  digestEl.textContent =
+    'the message an attacker wants instead — every chunk raised, so the checksum had to fall';
+}
+
+document.getElementById('resign').onclick = sign;
+document.getElementById('nudge').onclick  = nudge;
+amtEl.addEventListener('change', sign);
+destEl.addEventListener('change', sign);
+sign();
+
+/* ═══════════ watch desk ═══════════ */
+const BRIEFS = [
+{q:4,s:3,iso:'2026-12-01',d:'Dec 1, 2026',
+ t:'A tool now exists to protect signatures made with the broken post-quantum library',
+ p:'A Solana Foundation researcher released winternitz-shield, which protects signatures made with solana-winternitz v0.1.0 and v0.1.1. Those versions left out the checksum the Winternitz scheme depends on, and without it one published signature can be reworked into a valid signature on a different message. Fixed releases 0.2.0 and 0.3.0 came out on November 14. The old versions are still downloadable, so anyone who built on them earlier needs to check what they are running.',
+ a:'If you hold anything in a vault built on the 0.1 design, find out which version it uses before you move funds.',
+ src:[['Solana Compass','https://solanacompass.com/news/winternitz-shield-solana-foundation-researcher-releases-tool-for-the-missing-checksum-in-solana-winternitz-v01']]},
+{q:4,s:3,iso:'2026-10-13',d:'Oct 13, 2026',
+ t:'The FBI says North Korean IT workers are using more facilitators to get hired',
+ p:'A public service announcement from the FBI describes North Korean IT workers getting hired under false identities, increasingly with help from people inside the countries they are targeting. The listed warning signs include remote-access and KVM-over-IP tools, bank accounts and home addresses that change often, and identity documents that do not match. The notice is explicit that no single signal is reliable on its own.',
+ a:'Layer your hiring checks and have whoever handles IT, hiring and security compare notes. One check on its own will not catch this.',
+ src:[['FBI IC3','https://www.ic3.gov/PSA/2026/PSA261013']]},
+{q:4,s:1,iso:'2026-10-27',d:'Oct 27, 2026',
+ t:'NIST has put dates on retiring the signature scheme Solana uses',
+ p:'NIST published IR 8547 in final form. It sets out the transition away from signature schemes a future quantum computer is expected to break, EdDSA among them. Solana accounts use Ed25519, which is in that family. The schedule deprecates it after 2030 and disallows it after 2035.',
+ a:'Nothing breaks tomorrow. But anything you expect to still be holding value in 2030 needs a migration path, and that is a design decision you make now, not then.',
+ src:[['Cloud Security Alliance','https://labs.cloudsecurityalliance.org/research/csa-research-note-nist-ir8547-pqc-transition-20261030-csa-st/']]},
+{q:4,s:4,iso:'2026-04-01',d:'Apr 1, 2026',
+ t:'Drift lost about $285 million to approvals that had been signed weeks earlier',
+ p:'Attackers collected pre-signed transactions that used durable nonces, which do not expire the way a normal Solana transaction does, and executed them later to take admin control. Drift said there was no bug in its code and no leaked seed phrase. Reporting puts the loss between $270 and $285 million. The council was 2-of-5 with no time lock, so two signatures obtained patiently were enough.',
+ a:'Two questions for your own setup today. Does anything you control sit behind a threshold two people could reach? And can a transaction you signed last month still execute?',
+ src:[['The Hacker News','https://thehackernews.com/2026/04/drift-loses-285-million-in-durable.html'],['CoinDesk','https://www.coindesk.com/tech/2026/04/02/how-a-solana-feature-designed-for-convenience-let-an-attacker-drain-usd270-million-from-drift']]},
+{q:4,s:4,iso:'2025-02-21',d:'Feb 21, 2025',
+ t:'Bybit lost about $1.5 billion because the signing screen told signers the wrong thing',
+ p:'Attackers tampered with the front-end code of the wallet interface. Experienced signers using a multisig and hardware wallets followed their normal process and approved what the screen showed them, which was a routine transfer. What they actually signed handed over control of a cold wallet. The FBI attributed it to North Korea. No smart contract was broken.',
+ a:'Check every privileged transaction somewhere other than the screen that asked you to sign it. That is the entire lesson, and it is why the preview tool exists.',
+ src:[['FBI IC3','https://www.ic3.gov/PSA/2025/psa250226'],['SlowMist','https://slowmist.medium.com/bybits-1-5-billion-theft-unveiled-safe-wallet-front-end-code-tampered-84b78f0fa9c2']]}];
+
+const SEVNAME = {1:'Worth knowing',2:'Notable',3:'Serious',4:'Money lost'};
+const briefsEl = document.getElementById('briefs');
+const countEl  = document.getElementById('deskCount');
+const qEl = document.getElementById('q'), fsevEl = document.getElementById('fsev'),
+      fconfEl = document.getElementById('fconf'), sortEl = document.getElementById('sortby');
+
+function renderDesk(){
+  const term = qEl.value.trim().toLowerCase();
+  const minS = +fsevEl.value, minQ = +fconfEl.value;
+
+  let list = BRIEFS.filter(b =>
+    b.s >= minS && b.q >= minQ &&
+    (!term || (b.t + ' ' + b.p + ' ' + b.a).toLowerCase().includes(term)));
+
+  list.sort((a, b) => sortEl.value === 'sev'
+    ? (b.s - a.s) || (b.iso < a.iso ? -1 : 1)
+    : (a.iso < b.iso ? 1 : -1));
+
+  countEl.textContent = `${list.length} of ${BRIEFS.length}`;
+
+  if(!list.length){
+    briefsEl.innerHTML = '<div class="nores">No brief matches those filters. Loosen one.</div>';
+    return;
+  }
+
+  briefsEl.innerHTML = list.map(b => `
+    <article class="brief">
+      <div class="bmeta">
+        <span class="qs${b.q>=4?' hot':''}">Q${b.q}</span>
+        <span class="sev s${b.s}">S${b.s} &middot; ${SEVNAME[b.s]}</span>
+        <span class="bdate">${b.d}</span>
+      </div>
+      <h3>${b.t}</h3>
+      <p>${b.p}</p>
+      <div class="doit"><b>What to do:</b> ${b.a}</div>
+      <div class="srcs">Sources: ${b.src.map(s =>
+        `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(' &middot; ')}</div>
+    </article>`).join('');
+}
+[qEl, fsevEl, fconfEl, sortEl].forEach(el => el.addEventListener('input', renderDesk));
+renderDesk();
+</script>
+</body>
+</html>

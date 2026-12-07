@@ -1,0 +1,25 @@
+[package]
+name = "medici-vault"
+version = "0.1.0"
+description = "Post-quantum (Winternitz one-time signature) vault for SOL"
+edition = "2021"
+license = "Apache-2.0"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "medici_vault"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build"]
+
+[dependencies]
+anchor-lang = "1.2.2"
+# Anchor 1.x no longer re-exports `solana_program::hash`, because Solana 3.x
+# split solana-program into one crate per concern. SHA-256 now lives here,
+# and this crate is what maps onto the native `sol_sha256` syscall.
+solana-sha256-hasher = "3.1.0"

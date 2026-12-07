@@ -1,0 +1,21 @@
+{
+  "name": "medici-vaulting",
+  "version": "0.1.0",
+  "description": "Post-quantum vault for SOL on Solana. Winternitz one-time signatures over SHA-256.",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --experimental-strip-types --test tests/winternitz.test.ts",
+    "site": "node --experimental-strip-types scripts/serve.ts",
+    "keygen": "node --experimental-strip-types scripts/new-key.ts",
+    "test:chain": "anchor test --provider.cluster devnet",
+    "build": "anchor build"
+  },
+  "devDependencies": {
+    "@anchor-lang/core": "^1.2.2",
+    "@solana/web3.js": "^1.99.0",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.3"
+  }
+}
