@@ -171,3 +171,20 @@ takes a `Pubkey` rather than an `AccountInfo`, and
 ## Licence
 
 Apache-2.0
+
+## Shorts
+
+`tools/shorts/` renders vertical 1080×1920 H.264 video from an HTML
+template, for YouTube Shorts and the like.
+
+```bash
+python3 tools/shorts/render.py out/short.mp4 --fps 30
+```
+
+The animation is driven by `seek(t)` rather than by the clock, so rendering
+is deterministic: the same source always produces the same frames, and a
+short can be regenerated after a copy change instead of being re-edited.
+The figures on screen are computed by the page from a real SHA-256 digest,
+so they are the real values rather than a mock-up.
+
+Needs `playwright` (chromium) and `ffmpeg` with `libx264`.

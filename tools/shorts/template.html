@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>short</title>
+<style>
+/* 1080 x 1920. Rendered frame by frame, so every animation is driven by
+   seek(t) rather than by the clock — the output is identical every run. */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#05060e}
+body{font-family:"Carlito","DejaVu Sans",sans-serif;color:#ece7d8}
+#stage{position:relative;width:1080px;height:1920px}
+canvas#sky{position:absolute;inset:0}
+.layer{position:absolute;inset:0;padding:96px 72px;display:flex;
+  flex-direction:column;justify-content:center}
+
+.kicker{font-family:"Anonymous Pro","DejaVu Sans Mono",monospace;
+  font-size:30px;letter-spacing:.26em;text-transform:uppercase;color:#d6b163;
+  margin-bottom:34px}
+.head{font-family:"Cardo","DejaVu Serif",serif;font-size:104px;line-height:1.02;
+  letter-spacing:-.015em}
+.head em{font-style:normal;color:#d6b163}
+.sub{font-size:40px;line-height:1.4;color:#a39e8c;margin-top:36px;max-width:22ch}
+
+/* bars */
+#bars{position:absolute;left:72px;right:72px;top:404px}
+.row{display:grid;grid-template-columns:58px 1fr;gap:18px;align-items:center;
+  margin-bottom:7px}
+.row .lab{font-family:"Anonymous Pro",monospace;font-size:21px;color:#6e6b5d;
+  text-align:right}
+.track{height:19px;background:#121629;position:relative;overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;display:block;
+  background:linear-gradient(90deg,#2e3454,#6e6b5d)}
+.row.ck{margin-top:22px;padding-top:22px;border-top:2px solid #20253d}
+.row.ck .track{height:34px}
+.row.ck .track i{background:linear-gradient(90deg,#8a7338,#f2d492)}
+.row.ck .lab{color:#d6b163;font-size:24px}
+
+#readout{position:absolute;left:72px;right:72px;bottom:372px;
+  font-family:"Anonymous Pro",monospace;font-size:34px;line-height:1.7;color:#6e6b5d}
+#readout b{color:#ece7d8;font-weight:400}
+#readout .up{color:#5db892}
+#readout .down{color:#f2d492}
+
+#caption{position:absolute;left:72px;right:72px;bottom:140px;
+  font-family:"Cardo",serif;font-size:52px;line-height:1.26;color:#ece7d8}
+#caption b{color:#d6b163}
+
+#endcard{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:28px;background:#05060e}
+.crest{width:116px;height:116px;border-radius:50%;border:3px solid #8a7338;
+  display:grid;place-items:center;font-family:"Cardo",serif;font-size:62px;color:#d6b163}
+.brand{font-family:"Cardo",serif;font-size:76px;letter-spacing:.01em}
+.tag{font-family:"Anonymous Pro",monospace;font-size:28px;letter-spacing:.2em;
+  text-transform:uppercase;color:#6e6b5d;text-align:center;line-height:1.9}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="sky" width="1080" height="1920"></canvas>
+
+  <div class="layer" id="titleLayer">
+    <div class="kicker" id="kicker">The Medici Ledger</div>
+    <div class="head" id="head"></div>
+    <div class="sub" id="sub"></div>
+  </div>
+
+  <div id="bars"></div>
+  <div id="readout"></div>
+  <div id="caption"></div>
+
+  <div id="endcard">
+    <div class="crest">M</div>
+    <div class="brand">Medici</div>
+    <div class="tag">the lock, published in full<br>unaudited &middot; devnet only</div>
+  </div>
+</div>
+
+<script>
+/* ═══════ the real numbers ═══════
+   These are the actual chunk values of a real SHA-256 digest, and the real
+   checksum that follows from them. Nothing here is illustrative. */
+const W = 255, NMSG = 32, CKMAX = NMSG * W;
+
+function chunksOf(bytes){
+  const msg = [...bytes].slice(0, NMSG);
+  let ck = 0; for(const v of msg) ck += W - v;
+  return {msg, ck};
+}
+
+let BASE = null, RAISED = null;
+
+async function prepare(){
+  const enc = new TextEncoder();
+  const buf = await crypto.subtle.digest('SHA-256',
+    enc.encode('MEDICI_VAULT_WITHDRAW_V1|pay alice 3 SOL'));
+  BASE = chunksOf(new Uint8Array(buf));
+  // the forgery an attacker would attempt: walk every chunk forward
+  const msg = BASE.msg.map(v => Math.min(W, v + 24));
+  let ck = 0; for(const v of msg) ck += W - v;
+  RAISED = {msg, ck};
+}
+
+/* ═══════ build the bars once ═══════ */
+const barsEl = document.getElementById('bars');
+for(let i=0;i<NMSG;i++){
+  const r = document.createElement('div');
+  r.className = 'row';
+  r.innerHTML = `<span class="lab">${i}</span><span class="track"><i></i></span>`;
+  barsEl.appendChild(r);
+}
+const ckRow = document.createElement('div');
+ckRow.className = 'row ck';
+ckRow.innerHTML = `<span class="lab">ck</span><span class="track"><i></i></span>`;
+barsEl.appendChild(ckRow);
+
+const fills   = [...barsEl.querySelectorAll('.row:not(.ck) .track i')];
+const ckFill  = ckRow.querySelector('i');
+const titleL  = document.getElementById('titleLayer');
+const headEl  = document.getElementById('head');
+const subEl   = document.getElementById('sub');
+const capEl   = document.getElementById('caption');
+const readEl  = document.getElementById('readout');
+const endEl   = document.getElementById('endcard');
+
+/* ═══════ star field, seeded so every run matches ═══════ */
+const sky = document.getElementById('sky'), sx = sky.getContext('2d');
+let seed = 20261207;
+const rnd = () => (seed = (seed*1664525 + 1013904223) % 4294967296) / 4294967296;
+const STARS = Array.from({length:230}, () => ({
+  x: rnd()*1080, y: rnd()*1920, r: rnd()*2.1+.5, a: rnd()*.5+.1, ph: rnd()*6.28
+}));
+function drawSky(t){
+  sx.clearRect(0,0,1080,1920);
+  for(const s of STARS){
+    sx.globalAlpha = s.a * (0.7 + 0.3*Math.sin(t*1.1 + s.ph));
+    sx.fillStyle = s.r > 1.8 ? '#f2d492' : '#dfe3f0';
+    sx.beginPath(); sx.arc(s.x, (s.y - t*7) % 1920, s.r, 0, 6.2832); sx.fill();
+  }
+  sx.globalAlpha = 1;
+}
+
+/* ═══════ helpers ═══════ */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ease =x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+// progress through a window [a,b]
+const seg=(a,b,t)=>clamp((t-a)/(b-a),0,1);
+const lerp=(a,b,p)=>a+(b-a)*p;
+
+function paint(msg, ck){
+  msg.forEach((v,i)=> fills[i].style.width = (v/W*100) + '%');
+  ckFill.style.width = (ck/CKMAX*100) + '%';
+}
+
+/* ═══════ THE TIMELINE — 22 seconds ═══════
+   1  0.0– 3.2  hook
+   2  3.2– 7.5  the bars draw in
+   3  7.5–11.5  the attacker raises every chunk
+   4 11.5–16.0  the checksum is forced down
+   5 16.0–19.5  why that is impossible
+   6 19.5–22.0  end card
+*/
+const DUR = 22;
+
+function seek(t){
+  drawSky(t);
+
+  const show = (el,v)=>{ el.style.opacity = v; };
+  const fade = (a,b,t)=> seg(a,b,t);
+
+  // ── 1. hook ─────────────────────────────────────────────
+  if(t < 3.6){
+    headEl.innerHTML = 'Why a stolen signature <em>cannot</em> be reused.';
+    subEl.textContent = 'Watch the gold bar.';
+    show(titleL, ease(fade(0.15,1.1,t)) * (1 - ease(fade(3.0,3.6,t))));
+    titleL.style.transform = `translateY(${lerp(26,0,ease(fade(0.15,1.3,t)))}px)`;
+  } else show(titleL, 0);
+
+  // ── 2. bars draw in, staggered ──────────────────────────
+  const barsIn = fade(3.3, 6.4, t);
+  show(barsEl, ease(fade(3.3,4.1,t)));
+  barsEl.style.transform = `translateY(${lerp(18,0,ease(fade(3.3,4.4,t)))}px)`;
+
+  let msg, ck;
+  if(t < 7.8){
+    // reveal left to right; the checksum lands once the message bars are all in
+    const n = Math.floor(seg(3.4, 6.4, t) * (NMSG + 1));
+    msg = BASE.msg.map((v,i)=> i < n ? v : 0);
+    ck  = BASE.ck * ease(seg(6.3, 7.0, t));
+  } else if(t < 11.8){
+    // ── 3. the attacker walks every chunk forward ─────────
+    const p = ease(seg(8.3, 11.4, t));
+    msg = BASE.msg.map((v,i)=> Math.round(lerp(v, RAISED.msg[i], p)));
+    ck  = BASE.ck;                       // checksum still untouched
+  } else {
+    // ── 4. and the checksum has to fall ───────────────────
+    const p = ease(seg(12.1, 15.6, t));
+    msg = RAISED.msg;
+    ck  = Math.round(lerp(BASE.ck, RAISED.ck, p));
+  }
+  paint(msg, ck);
+
+  // ── readout ─────────────────────────────────────────────
+  if(t > 6.6){
+    const total = msg.reduce((a,b)=>a+b,0);
+    const rising  = t > 8.3 && t < 11.8;
+    const falling = t > 12.1;
+    readEl.innerHTML =
+      `message chunks <b class="${rising?'up':''}">${total}</b>` +
+      `<br>checksum <b class="${falling?'down':''}">${ck}</b> / ${CKMAX}`;
+    show(readEl, ease(fade(6.6,7.2,t)));
+  } else show(readEl, 0);
+
+  // ── captions ────────────────────────────────────────────
+  let cap = '', capA = 0;
+  if(t >= 4.4 && t < 8.2){
+    cap = 'Your signature sets 32 bars.<br>The <b>gold</b> one is a checksum.';
+    capA = ease(fade(4.4,5.0,t)) * (1-ease(fade(7.8,8.2,t)));
+  } else if(t >= 8.3 && t < 11.9){
+    cap = 'A thief can always push a bar <b>up</b>.<br>That part is free.';
+    capA = ease(fade(8.3,8.9,t)) * (1-ease(fade(11.5,11.9,t)));
+  } else if(t >= 12.1 && t < 16.1){
+    cap = 'But the gold bar is built to fall<br>by <b>exactly</b> the same amount.';
+    capA = ease(fade(12.1,12.7,t)) * (1-ease(fade(15.7,16.1,t)));
+  } else if(t >= 16.2 && t < 19.6){
+    cap = 'And pushing a bar <b>down</b><br>means reversing a hash.<br>Nobody can do that.';
+    capA = ease(fade(16.2,16.8,t)) * (1-ease(fade(19.2,19.6,t)));
+  }
+  capEl.innerHTML = cap; show(capEl, capA);
+
+  // ── 6. end card ─────────────────────────────────────────
+  const endA = ease(fade(19.7, 20.5, t));
+  show(endEl, endA);
+  if(endA > 0.02){ show(barsEl, 1-endA); show(readEl, 1-endA); show(capEl, 1-endA); }
+}
+
+window.__ready = false;
+window.seek = seek;
+window.__dur = DUR;
+prepare().then(() => { seek(0); window.__ready = true; });
+</script>
+</body>
+</html>
