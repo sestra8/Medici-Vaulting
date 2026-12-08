@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medici Test Console</title>
+<style>
+/* The instrument panel. Same celestial world as the main page, but this
+   one is read like a chart recorder rather than an essay. Dark only. */
+:root{
+  --void:#05060e; --void-2:#0a0c18; --void-3:#121629;
+  --ink:#ece7d8; --ink-dim:#a39e8c; --ink-faint:#6e6b5d;
+  --gold:#d6b163; --gold-hi:#f2d492; --gold-dim:#8a7338;
+  --rule:#20253d; --rule-hi:#2e3454;
+  --ok:#5db892; --bad:#d4645a; --warn:#d9a442; --run:#6ea8d8;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--void);color:var(--ink);
+  font:400 16px/1.6 "IBM Plex Sans",system-ui,-apple-system,sans-serif}
+#sky{position:fixed;inset:0;z-index:0;pointer-events:none}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px;position:relative;z-index:1}
+h1,h2,h3{font-family:"EB Garamond","Iowan Old Style",Georgia,serif;font-weight:500;
+  text-wrap:balance}
+h1{font-size:clamp(34px,5.6vw,52px);line-height:1.04;margin:0}
+h2{font-size:27px;margin:0 0 4px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+.num{font-variant-numeric:tabular-nums}
+a{color:var(--gold)}
+button:focus-visible,select:focus-visible{outline:1.5px solid var(--gold);outline-offset:3px}
+
+header{border-bottom:1px solid var(--rule);background:rgba(5,6,14,.88);
+  backdrop-filter:blur(14px);position:sticky;top:0;z-index:20}
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 0}
+.crest{width:28px;height:28px;border-radius:50%;border:1px solid var(--gold-dim);
+  display:grid;place-items:center;font-family:"EB Garamond",serif;color:var(--gold);
+  font-size:15px;flex:none}
+.bname{font-family:"EB Garamond",serif;font-size:19px}
+.bar .sp{margin-left:auto}
+.tally{font:500 12px/1 "IBM Plex Mono",monospace;display:flex;gap:12px;align-items:center}
+.tally b{font-weight:500}
+.t-ok{color:var(--ok)} .t-bad{color:var(--bad)} .t-idle{color:var(--ink-faint)}
+
+.hero{padding:40px 0 26px}
+.kick{font:500 10.5px/1 "IBM Plex Mono",monospace;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:16px}
+.lede{font-size:18px;color:var(--ink-dim);max-width:62ch;margin:16px 0 0}
+
+.btn{font:500 14px/1 "IBM Plex Sans",sans-serif;padding:13px 20px;cursor:pointer;
+  border:1px solid var(--gold);background:var(--gold);color:var(--void);transition:.16s}
+.btn:hover:not(:disabled){background:var(--gold-hi);border-color:var(--gold-hi)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:none;color:var(--gold);border-color:var(--rule-hi)}
+.btn.ghost:hover:not(:disabled){border-color:var(--gold);background:rgba(214,177,99,.08)}
+.btn.sm{font-size:12.5px;padding:9px 14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:22px}
+
+section{padding:34px 0;border-top:1px solid var(--rule)}
+.shead{display:flex;align-items:baseline;gap:13px;flex-wrap:wrap;margin-bottom:6px}
+.snum{font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.2em;color:var(--gold);
+  flex:none;padding-top:7px}
+.sdesc{color:var(--ink-dim);font-size:15px;margin:0 0 18px;max-width:72ch}
+
+/* test rows */
+.tests{border:1px solid var(--rule)}
+.t{display:grid;grid-template-columns:26px 1fr auto;gap:13px;align-items:start;
+  padding:12px 15px;border-top:1px solid var(--rule);background:rgba(10,12,24,.45)}
+.t:first-child{border-top:0}
+.t .dot{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--rule-hi);
+  margin-top:3px;display:grid;place-items:center;font-size:11px;flex:none;
+  transition:.2s;font-family:"IBM Plex Mono",monospace}
+.t.pass .dot{border-color:var(--ok);color:var(--ok)}
+.t.fail .dot{border-color:var(--bad);color:var(--bad);background:rgba(212,100,90,.12)}
+.t.run .dot{border-color:var(--run);color:var(--run);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.t .nm{font-size:15px;line-height:1.4}
+.t .why{display:block;font-size:13px;color:var(--ink-faint);margin-top:3px;line-height:1.5}
+.t .ms{font:400 12px/1 "IBM Plex Mono",monospace;color:var(--ink-faint);
+  padding-top:5px;white-space:nowrap}
+.t .detail{grid-column:2/-1;font:400 12px/1.6 "IBM Plex Mono",monospace;
+  color:var(--ink-faint);margin-top:8px;word-break:break-all;
+  border-left:2px solid var(--rule-hi);padding-left:11px}
+.t.fail .detail{color:var(--bad);border-left-color:var(--bad)}
+
+/* vault machine */
+.machine{display:grid;grid-template-columns:1fr;gap:15px}
+@media(min-width:820px){.machine{grid-template-columns:1fr 330px}}
+.steps{border:1px solid var(--rule)}
+.step{display:grid;grid-template-columns:30px 1fr auto;gap:12px;align-items:center;
+  padding:13px 15px;border-top:1px solid var(--rule);background:rgba(10,12,24,.45);
+  transition:background .2s}
+.step:first-child{border-top:0}
+.step.active{background:rgba(214,177,99,.09)}
+.step.done{background:rgba(93,184,146,.05)}
+.step .n{font:500 11px/1 "IBM Plex Mono",monospace;color:var(--ink-faint);
+  width:22px;height:22px;border:1px solid var(--rule-hi);border-radius:50%;
+  display:grid;place-items:center}
+.step.done .n{border-color:var(--ok);color:var(--ok)}
+.step.active .n{border-color:var(--gold);color:var(--gold)}
+.step.failed .n{border-color:var(--bad);color:var(--bad)}
+.step .fn{font-family:"IBM Plex Mono",monospace;font-size:14px}
+.step .msg{display:block;font-family:"IBM Plex Sans",sans-serif;font-size:13px;
+  color:var(--ink-faint);margin-top:3px}
+.step .st{font:500 10px/1 "IBM Plex Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink-faint)}
+.step.done .st{color:var(--ok)} .step.failed .st{color:var(--bad)}
+
+.state{border:1px solid var(--rule);background:rgba(10,12,24,.62);padding:16px;
+  position:sticky;top:64px;align-self:start}
+.state h3{font-size:14px;font-family:"IBM Plex Mono",monospace;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--gold);margin:0 0 12px;font-weight:500}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;
+  font:400 12.5px/1.6 "IBM Plex Mono",monospace}
+.kv dt{color:var(--ink-faint)}
+.kv dd{margin:0;color:var(--ink);word-break:break-all;text-align:right}
+.kv dd.g{color:var(--ok)} .kv dd.r{color:var(--bad)} .kv dd.y{color:var(--gold)}
+.sigbar{height:8px;background:var(--void-3);margin:13px 0 5px;overflow:hidden}
+.sigbar i{display:block;height:100%;width:0;transition:width .3s;
+  background:linear-gradient(90deg,var(--gold-dim),var(--gold))}
+.sigcap{font:400 11px/1 "IBM Plex Mono",monospace;color:var(--ink-faint);
+  display:flex;justify-content:space-between}
+
+.note{border-left:2px solid var(--gold);background:rgba(10,12,24,.55);
+  padding:13px 16px;font-size:15px;color:var(--ink-dim);margin:18px 0}
+.note b{color:var(--ink)}
+.note.warn{border-left-color:var(--warn)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.08em;
+  border:1px solid var(--rule-hi);padding:6px 10px;color:var(--ink-faint)}
+.chip.on{border-color:var(--ok);color:var(--ok)}
+.chip.off{border-color:var(--warn);color:var(--warn)}
+
+footer{border-top:1px solid var(--rule);padding:30px 0 48px;font-size:13.5px;
+  color:var(--ink-faint);background:rgba(10,12,24,.6);margin-top:20px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<header>
+  <div class="wrap bar">
+    <span class="crest">M</span>
+    <span class="bname">Test Console</span>
+    <span class="sp"></span>
+    <span class="tally" id="tally"><b class="t-idle">not run yet</b></span>
+  </div>
+</header>
+
+<div class="wrap hero">
+  <div class="kick">Everything that does not need a blockchain</div>
+  <h1>Run the whole thing, and watch it work.</h1>
+  <p class="lede">These are the real tests, running in your browser on real SHA-256 — not a recording and not a mock-up. The vault below is the actual state machine from the Rust program, stepped through one instruction at a time.</p>
+  <div class="row">
+    <button class="btn" id="runAll">Run everything</button>
+    <button class="btn ghost" id="runVault">Run the vault only</button>
+    <button class="btn ghost" id="reset">Reset</button>
+  </div>
+</div>
+
+<!-- ═══ 1. the lock ═══ -->
+<section><div class="wrap">
+  <div class="shead"><span class="snum">I</span><div>
+    <h2>The lock</h2></div></div>
+  <p class="sdesc">The signature scheme itself. Every one of these computes real hashes as it runs — the timings on the right are what it actually took on your machine.</p>
+  <div class="tests" id="lockTests"></div>
+</div></section>
+
+<!-- ═══ 2. agreement ═══ -->
+<section><div class="wrap">
+  <div class="shead"><span class="snum">II</span><div>
+    <h2>Rust and JavaScript must agree</h2></div></div>
+  <p class="sdesc">The fixed numbers below were produced by the Rust program and committed to <span class="mono">tests/vectors.json</span>. The JavaScript recomputes them here from scratch. If the two ever drifted, a vault could be created committing to a public key the client can never sign for, and the money inside would be unreachable — so these four are the most important tests in the project.</p>
+  <div class="tests" id="agreeTests"></div>
+</div></section>
+
+<!-- ═══ 3. the vault ═══ -->
+<section><div class="wrap">
+  <div class="shead"><span class="snum">III</span><div>
+    <h2>The vault, instruction by instruction</h2></div></div>
+  <p class="sdesc">All seven functions, in the order a real withdrawal uses them. The panel on the right is the live account state, exactly as the program would hold it.</p>
+  <div class="machine">
+    <div class="steps" id="steps"></div>
+    <div class="state">
+      <h3>Vault state</h3>
+      <dl class="kv" id="vaultState"></dl>
+      <div class="sigbar"><i id="sigFill"></i></div>
+      <div class="sigcap"><span>signature uploaded</span><span id="sigCap">0 / 1088 bytes</span></div>
+      <h3 style="margin-top:20px">Successor</h3>
+      <dl class="kv" id="nextState"></dl>
+    </div>
+  </div>
+</div></section>
+
+<!-- ═══ 4. refusals ═══ -->
+<section><div class="wrap">
+  <div class="shead"><span class="snum">IV</span><div>
+    <h2>The four refusals</h2></div></div>
+  <p class="sdesc">These matter more than anything that passes. A lock that never refuses anything is not a lock. Each case below is actually attempted against the state machine, and must be rejected with the right error.</p>
+  <div class="tests" id="refuseTests"></div>
+</div></section>
+
+<!-- ═══ 5. what this cannot do ═══ -->
+<section><div class="wrap">
+  <div class="shead"><span class="snum">V</span><div>
+    <h2>What this console cannot tell you</h2></div></div>
+  <p class="sdesc">Being straight about the limits, because a green console that hides something is worse than no console.</p>
+  <div class="chips">
+    <span class="chip on">signature scheme — fully tested here</span>
+    <span class="chip on">Rust/JS agreement — fully tested here</span>
+    <span class="chip on">vault logic — simulated faithfully here</span>
+    <span class="chip off">compiled Rust — needs anchor build</span>
+    <span class="chip off">on-chain execution — needs devnet</span>
+    <span class="chip off">compute-unit cost — needs devnet</span>
+    <span class="chip off">rent and lamport maths — needs devnet</span>
+  </div>
+  <div class="note warn">
+    <b>The vault section is a faithful simulation, not the compiled program.</b> It mirrors the same checks in the same order, so a logic error shows up here. What it cannot catch is anything that only appears on a real chain: compute limits, rent, account sizing, or a mistake in the Rust that the JavaScript does not share. Those need <span class="mono">anchor run chain</span> against devnet.
+  </div>
+  <div class="note">
+    <b>Still unaudited.</b> Everything here passing means the logic does what it is meant to. It does not mean the design is right — that is what an outside auditor is for, and it has not happened.
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  Medici (working name) &middot; an OMNICLO LLC venture &middot; unaudited, devnet only &middot;
+  run locally with <span class="mono">npm run site</span>
+</div></footer>
+
+<script>
+/* ════════════════════════════════════════════════════════════════
+   A compact SHA-256. The chain walking needs thousands of hashes in
+   a row, and awaiting crypto.subtle that many times is dominated by
+   promise overhead. So: a synchronous implementation, and test 01
+   proves it agrees with the browser's own Web Crypto before anything
+   else is allowed to rely on it.
+   ════════════════════════════════════════════════════════════════ */
+const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+const rr=(x,n)=>(x>>>n)|(x<<(32-n));
+function sha256(bytes){
+  const l=bytes.length, bitLen=l*8;
+  const withPad=Math.ceil((l+9)/64)*64;
+  const m=new Uint8Array(withPad); m.set(bytes); m[l]=0x80;
+  new DataView(m.buffer).setUint32(withPad-4, bitLen>>>0, false);
+  new DataView(m.buffer).setUint32(withPad-8, Math.floor(bitLen/4294967296), false);
+  let h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const w=new Uint32Array(64), dv=new DataView(m.buffer);
+  for(let i=0;i<withPad;i+=64){
+    for(let t=0;t<16;t++) w[t]=dv.getUint32(i+t*4,false);
+    for(let t=16;t<64;t++){
+      const s0=rr(w[t-15],7)^rr(w[t-15],18)^(w[t-15]>>>3);
+      const s1=rr(w[t-2],17)^rr(w[t-2],19)^(w[t-2]>>>10);
+      w[t]=(w[t-16]+s0+w[t-7]+s1)>>>0;
+    }
+    let [a,b,c,d,e,f,g,hh]=h;
+    for(let t=0;t<64;t++){
+      const S1=rr(e,6)^rr(e,11)^rr(e,25), ch=(e&f)^(~e&g);
+      const t1=(hh+S1+ch+K[t]+w[t])>>>0;
+      const S0=rr(a,2)^rr(a,13)^rr(a,22), mj=(a&b)^(a&c)^(b&c);
+      const t2=(S0+mj)>>>0;
+      hh=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;
+    }
+    h=[(h[0]+a)>>>0,(h[1]+b)>>>0,(h[2]+c)>>>0,(h[3]+d)>>>0,
+       (h[4]+e)>>>0,(h[5]+f)>>>0,(h[6]+g)>>>0,(h[7]+hh)>>>0];
+  }
+  const out=new Uint8Array(32), odv=new DataView(out.buffer);
+  h.forEach((v,i)=>odv.setUint32(i*4,v,false));
+  return out;
+}
+const cat=(...a)=>{const n=a.reduce((s,x)=>s+x.length,0);const o=new Uint8Array(n);
+  let p=0;for(const x of a){o.set(x,p);p+=x.length}return o};
+const hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+const unhex=s=>new Uint8Array(s.match(/../g).map(x=>parseInt(x,16)));
+const txt=s=>new TextEncoder().encode(s);
+const u16le=n=>new Uint8Array([n&255,(n>>8)&255]);
+const u64le=n=>{const b=new Uint8Array(8);let v=BigInt(n);
+  for(let i=0;i<8;i++){b[i]=Number(v&255n);v>>=8n}return b};
+const eq=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+
+/* ════════ Winternitz — mirrors app/winternitz.ts exactly ════════ */
+const W=255, NMSG=32, NCK=2, NCH=34, HL=32, SIGLEN=NCH*HL;
+const DOMAIN=txt('MEDICI_VAULT_WITHDRAW_V1'), SKDOM=txt('MEDICI_WOTS_SK_V1');
+
+const hashN=(seed,n)=>{let c=seed;for(let i=0;i<n;i++)c=sha256(c);return c};
+const deriveSk=seed=>{
+  if(seed.length!==32) throw new Error('seed must be exactly 32 bytes');
+  return Array.from({length:NCH},(_,i)=>sha256(cat(seed,SKDOM,u16le(i))));
+};
+const pkHashOf=sk=>sha256(cat(...sk.map(e=>hashN(e,W))));
+const keyFromSeed=seed=>{const sk=deriveSk(seed);return{seed,sk,pkHash:pkHashOf(sk)}};
+function chunks(msg){
+  const out=new Array(NCH).fill(0); let ck=0;
+  for(let i=0;i<NMSG;i++){out[i]=msg[i]; ck+=W-msg[i]}
+  out[NMSG]=(ck>>8)&255; out[NMSG+1]=ck&255; return out;
+}
+const sign=(key,msg)=>{const c=chunks(msg);
+  return cat(...Array.from({length:NCH},(_,i)=>hashN(key.sk[i],W-c[i])))};
+function recoverPkHash(msg,sig){
+  if(sig.length!==SIGLEN) return null;
+  const c=chunks(msg);
+  return sha256(cat(...Array.from({length:NCH},(_,i)=>
+    hashN(sig.subarray(i*HL,(i+1)*HL), c[i]))));
+}
+const verify=(pk,msg,sig)=>{const r=recoverPkHash(msg,sig);return !!r&&eq(r,pk)};
+const withdrawalDigest=(vault,nonce,dest,amount,nextPk)=>
+  sha256(cat(DOMAIN,vault,u64le(nonce),dest,u64le(amount),nextPk));
+const sliceSig=(sig,size=256)=>{const o=[];
+  for(let off=0;off<sig.length;off+=size)
+    o.push({offset:off,data:sig.subarray(off,Math.min(off+size,sig.length))});
+  return o};
+
+/* ════════ the committed Rust vectors ════════ */
+const VEC={
+  seed:'0101010101010101010101010101010101010101010101010101010101010101',
+  pkHash:'99c5ca07c7410b4929601be1ee42767132dabb516816f08138e18277c589cacd',
+  digest:'6e2226adc1285b9cb19cdd2081c1d08fe9ac7b5c1f34929442516ca744febf36',
+  sigSha256:'a945854ec00a521786cfcd7ba72d71e620fb5378297f22495ae2fea4fb540cde',
+  sigLen:1088, firstChunkValues:[110,34,38,173], checksumChunks:[15,240],
+  vault:'1111111111111111111111111111111111111111111111111111111111111111',
+  destination:'2222222222222222222222222222222222222222222222222222222222222222',
+  nextPkHash:'3333333333333333333333333333333333333333333333333333333333333333',
+  nonce:7, amount:1500000000
+};
+
+/* ════════ the test suites ════════ */
+const LOCK_TESTS=[
+  ['Our SHA-256 matches your browser',
+   'Everything else leans on the fast hash. This checks it against Web Crypto before anything is allowed to trust it.',
+   async()=>{
+     const probe=txt('medici');
+     const mine=hex(sha256(probe));
+     const theirs=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',probe)));
+     if(mine!==theirs) throw new Error(`mismatch\n  ours   ${mine}\n  native ${theirs}`);
+     return `both produced ${mine.slice(0,32)}…`;
+   }],
+  ['A valid signature verifies',
+   'The whole point. Sign a message, check it against the public key.',
+   async()=>{
+     const k=keyFromSeed(new Uint8Array(32).fill(5));
+     const m=sha256(txt('pay alice'));
+     if(!verify(k.pkHash,m,sign(k,m))) throw new Error('a valid signature was rejected');
+     return `public key ${hex(k.pkHash).slice(0,24)}…`;
+   }],
+  ['A signature does not carry to another message',
+   'A signature for "pay alice 1 SOL" must be worthless for "pay mallory 1000 SOL".',
+   async()=>{
+     const k=keyFromSeed(new Uint8Array(32).fill(6));
+     const m=sha256(txt('pay alice 1 SOL')), other=sha256(txt('pay mallory 1000 SOL'));
+     if(verify(k.pkHash,other,sign(k,m))) throw new Error('a signature transferred between messages');
+     return 'rejected, as it must be';
+   }],
+  ['Flipping any single byte breaks it',
+   'Four positions across the 1088 bytes, each flipped by one bit.',
+   async()=>{
+     const k=keyFromSeed(new Uint8Array(32).fill(7));
+     const m=sha256(txt('pay alice')), sig=sign(k,m);
+     for(const i of [0,31,544,SIGLEN-1]){
+       const t=sig.slice(); t[i]^=1;
+       if(verify(k.pkHash,m,t)) throw new Error(`byte ${i} did not matter`);
+     }
+     return 'bytes 0, 31, 544 and 1087 all matter';
+   }],
+  ['The checksum blocks the forward-walking forgery',
+   'This is the bug that made solana-winternitz v0.1.0 and v0.1.1 forgeable. Recreated here, and it must fail.',
+   async()=>{
+     const k=keyFromSeed(new Uint8Array(32).fill(8));
+     const msg=new Uint8Array(32).fill(1), sig=sign(k,msg);
+     const forgedMsg=new Uint8Array(32).fill(2);
+     const forgedSig=cat(...Array.from({length:NCH},(_,i)=>
+       sha256(sig.subarray(i*HL,(i+1)*HL))));
+     if(verify(k.pkHash,forgedMsg,forgedSig)) throw new Error('THE FORGERY SUCCEEDED');
+     return 'the forged signature was refused';
+   }],
+  ['Raising a message chunk lowers the checksum',
+   'The anti-monotone property the whole security argument rests on.',
+   async()=>{
+     const lo=chunks(new Uint8Array(32).fill(0)), hi=chunks(new Uint8Array(32).fill(255));
+     const v=c=>(c[32]<<8)|c[33];
+     if(v(lo)!==NMSG*W) throw new Error(`all-zero checksum was ${v(lo)}, expected ${NMSG*W}`);
+     if(!(v(hi)<v(lo))) throw new Error('the checksum did not move opposite the message');
+     return `all-zero digest → ${v(lo)}, all-255 digest → ${v(hi)}`;
+   }],
+  ['A wrong-length signature is refused, never thrown on',
+   'One byte short and one byte long. Both must return cleanly, not crash.',
+   async()=>{
+     const m=new Uint8Array(32).fill(1);
+     if(recoverPkHash(m,new Uint8Array(SIGLEN-1))!==null) throw new Error('short signature accepted');
+     if(recoverPkHash(m,new Uint8Array(SIGLEN+1))!==null) throw new Error('long signature accepted');
+     return 'both refused';
+   }],
+  ['Signature slices cover everything, in order, no gaps',
+   '1088 bytes will not fit in one Solana transaction, so it goes up in five pieces.',
+   async()=>{
+     const k=keyFromSeed(new Uint8Array(32).fill(9));
+     const sig=sign(k,sha256(txt('x'))), sl=sliceSig(sig);
+     let exp=0;
+     for(const s of sl){
+       if(s.offset!==exp) throw new Error(`gap at offset ${s.offset}, expected ${exp}`);
+       if(s.data.length>256) throw new Error('a slice exceeded 256 bytes');
+       exp+=s.data.length;
+     }
+     if(exp!==SIGLEN) throw new Error(`slices covered ${exp}, not ${SIGLEN}`);
+     if(!eq(cat(...sl.map(s=>s.data)),sig)) throw new Error('reassembly did not match');
+     return `${sl.length} slices, reassembled byte for byte`;
+   }],
+  ['A key refuses a seed that is not 32 bytes',
+   'A short seed means a weak key. It must be impossible to make one by accident.',
+   async()=>{
+     let a=false,b=false;
+     try{keyFromSeed(new Uint8Array(31))}catch{a=true}
+     try{keyFromSeed(new Uint8Array(33))}catch{b=true}
+     if(!a||!b) throw new Error('an invalid seed length was accepted');
+     return '31 and 33 bytes both rejected';
+   }]
+];
+
+const AGREE_TESTS=[
+  ['Public key hash matches the Rust',
+   'Same seed, same 34 chains, same commitment.',
+   async()=>{
+     const got=hex(keyFromSeed(unhex(VEC.seed)).pkHash);
+     if(got!==VEC.pkHash) throw new Error(`rust ${VEC.pkHash}\n  js   ${got}`);
+     return got;
+   }],
+  ['Withdrawal digest matches the Rust',
+   'Domain tag, vault, nonce, destination, amount, successor key — in that exact order.',
+   async()=>{
+     const got=hex(withdrawalDigest(unhex(VEC.vault),VEC.nonce,
+       unhex(VEC.destination),VEC.amount,unhex(VEC.nextPkHash)));
+     if(got!==VEC.digest) throw new Error(`rust ${VEC.digest}\n  js   ${got}`);
+     return got;
+   }],
+  ['Signature matches the Rust',
+   'All 1088 bytes, compared by their own hash.',
+   async()=>{
+     const sig=sign(keyFromSeed(unhex(VEC.seed)),unhex(VEC.digest));
+     if(sig.length!==VEC.sigLen) throw new Error(`length ${sig.length}, expected ${VEC.sigLen}`);
+     const got=hex(sha256(sig));
+     if(got!==VEC.sigSha256) throw new Error(`rust ${VEC.sigSha256}\n  js   ${got}`);
+     return `1088 bytes, sha256 ${got.slice(0,28)}…`;
+   }],
+  ['Chunk split matches the Rust',
+   'The first four message chunks and both checksum chunks.',
+   async()=>{
+     const c=chunks(unhex(VEC.digest));
+     const a=c.slice(0,4), b=c.slice(NCH-2);
+     if(String(a)!==String(VEC.firstChunkValues)) throw new Error(`first four: rust ${VEC.firstChunkValues} / js ${a}`);
+     if(String(b)!==String(VEC.checksumChunks)) throw new Error(`checksum: rust ${VEC.checksumChunks} / js ${b}`);
+     return `[${a}] … checksum [${b}]`;
+   }]
+];
+
+/* ════════════════════════════════════════════════════════════════
+   The vault state machine — mirrors programs/medici-vault/src/lib.rs,
+   same checks in the same order.
+   ════════════════════════════════════════════════════════════════ */
+class VaultErr extends Error{constructor(c){super(c);this.code=c}}
+const RENT=1_200_000;             // stand-in for the rent-exempt floor
+
+function newChain(){
+  return {vaults:new Map(), requests:new Map(), balances:new Map()};
+}
+const vkey=n=>`vault#${n}`;
+
+function initVault(S,nonce,pkHash){
+  if(S.vaults.has(vkey(nonce))) throw new VaultErr('AccountAlreadyExists');
+  S.vaults.set(vkey(nonce),{nonce,pkHash,spent:false});
+  S.balances.set(vkey(nonce),RENT);
+  return `vault opened: nonce ${nonce}`;
+}
+function deposit(S,nonce,amount){
+  if(amount<=0) throw new VaultErr('ZeroAmount');
+  const k=vkey(nonce);
+  if(!S.vaults.has(k)) throw new VaultErr('AccountNotFound');
+  S.balances.set(k,S.balances.get(k)+amount);
+  return `deposited ${amount.toLocaleString()} lamports`;
+}
+function openWithdraw(S,nonce,dest,amount,nextPk){
+  if(amount<=0) throw new VaultErr('ZeroAmount');
+  const v=S.vaults.get(vkey(nonce));
+  if(!v) throw new VaultErr('AccountNotFound');
+  if(v.spent) throw new VaultErr('VaultAlreadySpent');
+  S.requests.set(vkey(nonce),{destination:dest,amount,nextPkHash:nextPk,
+    uploaded:0,signature:new Uint8Array(SIGLEN)});
+  return `withdrawal opened for ${amount.toLocaleString()} lamports`;
+}
+function uploadSignature(S,nonce,offset,data){
+  const v=S.vaults.get(vkey(nonce)), r=S.requests.get(vkey(nonce));
+  if(!r) throw new VaultErr('AccountNotFound');
+  if(v.spent) throw new VaultErr('VaultAlreadySpent');
+  if(offset!==r.uploaded) throw new VaultErr('BadSignatureChunk');
+  const end=offset+data.length;
+  if(end>SIGLEN) throw new VaultErr('BadSignatureChunk');
+  r.signature.set(data,offset); r.uploaded=end;
+  return `signature ${r.uploaded}/${SIGLEN} bytes`;
+}
+function executeWithdraw(S,nonce,nextNonce){
+  const k=vkey(nonce), v=S.vaults.get(k), r=S.requests.get(k);
+  if(!v||!r) throw new VaultErr('AccountNotFound');
+  if(v.spent) throw new VaultErr('VaultAlreadySpent');
+  if(r.uploaded!==SIGLEN) throw new VaultErr('SignatureIncomplete');
+  if(nextNonce!==v.nonce+1) throw new VaultErr('NextVaultMismatch');
+
+  const digest=withdrawalDigest(txt(k.padEnd(32,'\0')).slice(0,32),
+    v.nonce, r.destination, r.amount, r.nextPkHash);
+  const rec=recoverPkHash(digest,r.signature);
+  if(!rec||!eq(rec,v.pkHash)) throw new VaultErr('InvalidSignature');
+
+  const total=S.balances.get(k), spendable=Math.max(0,total-RENT);
+  if(r.amount>spendable) throw new VaultErr('InsufficientFunds');
+  const remainder=spendable-r.amount;
+
+  v.spent=true;
+  S.vaults.set(vkey(nextNonce),{nonce:nextNonce,pkHash:r.nextPkHash,spent:false});
+  S.balances.set(vkey(nextNonce),RENT+remainder);
+  S.balances.set(k,total-r.amount-remainder);
+  S.requests.delete(k);
+  return `paid ${r.amount.toLocaleString()}, swept ${remainder.toLocaleString()} into vault nonce ${nextNonce}`;
+}
+function cancelWithdraw(S,nonce){
+  if(!S.requests.has(vkey(nonce))) throw new VaultErr('AccountNotFound');
+  S.requests.delete(vkey(nonce)); return 'withdrawal cancelled, rent returned';
+}
+function closeVault(S,nonce){
+  const k=vkey(nonce), v=S.vaults.get(k);
+  if(!v) throw new VaultErr('AccountNotFound');
+  if(!v.spent||S.balances.get(k)>RENT) throw new VaultErr('VaultNotClosable');
+  S.vaults.delete(k); S.balances.delete(k); return 'spent vault closed, rent reclaimed';
+}
+
+/* the digest the client signs must match what the program recomputes */
+const clientDigest=(nonce,dest,amount,nextPk)=>
+  withdrawalDigest(txt(vkey(nonce).padEnd(32,'\0')).slice(0,32),nonce,dest,amount,nextPk);
+
+/* ════════ rendering ════════ */
+const el=id=>document.getElementById(id);
+function buildTests(host,defs){
+  host.innerHTML=defs.map((d,i)=>`
+    <div class="t" data-i="${i}">
+      <span class="dot">·</span>
+      <span class="nm">${d[0]}<span class="why">${d[1]}</span></span>
+      <span class="ms">—</span>
+    </div>`).join('');
+}
+buildTests(el('lockTests'),LOCK_TESTS);
+buildTests(el('agreeTests'),AGREE_TESTS);
+
+let results={pass:0,fail:0};
+function setTally(){
+  const t=el('tally');
+  if(!results.pass&&!results.fail){t.innerHTML='<b class="t-idle">not run yet</b>';return}
+  t.innerHTML=`<b class="t-ok">${results.pass} passed</b>`+
+    (results.fail?` <b class="t-bad">${results.fail} FAILED</b>`:' <b class="t-ok">· 0 failed</b>');
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+async function runSuite(host,defs){
+  const rows=[...host.querySelectorAll('.t')];
+  for(let i=0;i<defs.length;i++){
+    const row=rows[i];
+    row.className='t run'; row.querySelector('.dot').textContent='◴';
+    row.querySelector('.ms').textContent='running';
+    await sleep(18);
+    const t0=performance.now();
+    try{
+      const detail=await defs[i][2]();
+      const ms=performance.now()-t0;
+      row.className='t pass'; row.querySelector('.dot').textContent='✓';
+      row.querySelector('.ms').textContent=ms<1?'<1 ms':`${ms.toFixed(0)} ms`;
+      addDetail(row,detail); results.pass++;
+    }catch(e){
+      const ms=performance.now()-t0;
+      row.className='t fail'; row.querySelector('.dot').textContent='✕';
+      row.querySelector('.ms').textContent=`${ms.toFixed(0)} ms`;
+      addDetail(row,String(e.message||e)); results.fail++;
+    }
+    setTally(); await sleep(14);
+  }
+}
+function addDetail(row,text){
+  let d=row.querySelector('.detail');
+  if(!d){d=document.createElement('div');d.className='detail';row.appendChild(d)}
+  d.textContent=text;
+}
+
+/* ════════ the vault walkthrough ════════ */
+const STEPS=[
+  ['init_vault','Create a vault committing to key A'],
+  ['deposit','Put 0.05 SOL in'],
+  ['open_withdraw','Declare the terms before revealing any signature'],
+  ['upload_signature','Send the 1088-byte proof in five pieces'],
+  ['execute_withdraw','Verify, pay, burn the vault, sweep the remainder'],
+  ['close_vault','Reclaim the rent from the spent, empty vault'],
+  ['cancel_withdraw','Open a second vault and abandon its request']
+];
+el('steps').innerHTML=STEPS.map((s,i)=>`
+  <div class="step" data-i="${i}">
+    <span class="n">${i+1}</span>
+    <span class="fn">${s[0]}()<span class="msg">${s[1]}</span></span>
+    <span class="st">waiting</span>
+  </div>`).join('');
+
+let CHAIN=newChain();
+function paintState(){
+  const v=CHAIN.vaults.get(vkey(0)), n=CHAIN.vaults.get(vkey(1));
+  const r=CHAIN.requests.get(vkey(0));
+  el('vaultState').innerHTML = v ? `
+    <dt>nonce</dt><dd>${v.nonce}</dd>
+    <dt>key</dt><dd class="y">${hex(v.pkHash).slice(0,12)}…</dd>
+    <dt>spent</dt><dd class="${v.spent?'r':'g'}">${v.spent}</dd>
+    <dt>lamports</dt><dd class="num">${(CHAIN.balances.get(vkey(0))||0).toLocaleString()}</dd>`
+    : (CHAIN.vaults.has(vkey(1))
+        ? `<dt>state</dt><dd class="g">spent and closed</dd>
+           <dt>rent</dt><dd class="g">reclaimed</dd>
+           <dt>key</dt><dd class="r">burned — never reusable</dd>`
+        : `<dt>—</dt><dd>no vault yet</dd>`);
+  el('nextState').innerHTML = n ? `
+    <dt>nonce</dt><dd>${n.nonce}</dd>
+    <dt>key</dt><dd class="y">${hex(n.pkHash).slice(0,12)}…</dd>
+    <dt>spent</dt><dd class="g">${n.spent}</dd>
+    <dt>lamports</dt><dd class="num">${(CHAIN.balances.get(vkey(1))||0).toLocaleString()}</dd>`
+    : `<dt>—</dt><dd>not created yet</dd>`;
+  const up=r?r.uploaded:0;
+  el('sigFill').style.width=(up/SIGLEN*100)+'%';
+  el('sigCap').textContent=`${up} / ${SIGLEN} bytes`;
+}
+paintState();
+
+async function runVault(){
+  CHAIN=newChain(); paintState();
+  const rows=[...el('steps').querySelectorAll('.step')];
+  rows.forEach(r=>{r.className='step';r.querySelector('.st').textContent='waiting'});
+
+  const keyA=keyFromSeed(sha256(txt('console-demo-A')));
+  const keyB=keyFromSeed(sha256(txt('console-demo-B')));
+  const dest=sha256(txt('recipient'));
+  const DEPOSIT=50_000_000, PAYOUT=20_000_000;
+
+  const actions=[
+    ()=>initVault(CHAIN,0,keyA.pkHash),
+    ()=>deposit(CHAIN,0,DEPOSIT),
+    ()=>openWithdraw(CHAIN,0,dest,PAYOUT,keyB.pkHash),
+    async()=>{
+      const sig=sign(keyA,clientDigest(0,dest,PAYOUT,keyB.pkHash));
+      let last='';
+      for(const s of sliceSig(sig)){
+        last=uploadSignature(CHAIN,0,s.offset,s.data);
+        paintState(); await sleep(170);
+      }
+      return last;
+    },
+    ()=>executeWithdraw(CHAIN,0,1),
+    ()=>closeVault(CHAIN,0),
+    ()=>{initVault(CHAIN,9,keyB.pkHash);
+         openWithdraw(CHAIN,9,dest,1_000_000,keyA.pkHash);
+         return cancelWithdraw(CHAIN,9)}
+  ];
+
+  for(let i=0;i<actions.length;i++){
+    const row=rows[i];
+    row.className='step active'; row.querySelector('.st').textContent='running';
+    await sleep(240);
+    try{
+      const msg=await actions[i]();
+      row.className='step done'; row.querySelector('.st').textContent='ok';
+      row.querySelector('.msg').textContent=msg;
+      results.pass++;
+    }catch(e){
+      row.className='step failed'; row.querySelector('.st').textContent='failed';
+      row.querySelector('.msg').textContent=e.code||e.message;
+      results.fail++;
+    }
+    paintState(); setTally(); await sleep(130);
+  }
+}
+
+/* ════════ the refusals ════════ */
+const REFUSE_TESTS=[
+  ['A signature from the wrong key',"Someone else's key must not open your vault.",'InvalidSignature',
+   ()=>{
+     const S=newChain(), A=keyFromSeed(sha256(txt('r-A'))), B=keyFromSeed(sha256(txt('r-B')));
+     const X=keyFromSeed(sha256(txt('r-attacker'))), d=sha256(txt('dest'));
+     initVault(S,0,A.pkHash); deposit(S,0,50_000_000);
+     openWithdraw(S,0,d,20_000_000,B.pkHash);
+     const sig=sign(X,clientDigest(0,d,20_000_000,B.pkHash));
+     for(const s of sliceSig(sig)) uploadSignature(S,0,s.offset,s.data);
+     return ()=>executeWithdraw(S,0,1);
+   }],
+  ['Using a vault a second time','A Winternitz key signs once. Two signatures leak it.','VaultAlreadySpent',
+   ()=>{
+     const S=newChain(), A=keyFromSeed(sha256(txt('r2-A'))), B=keyFromSeed(sha256(txt('r2-B')));
+     const d=sha256(txt('dest'));
+     initVault(S,0,A.pkHash); deposit(S,0,50_000_000);
+     openWithdraw(S,0,d,10_000_000,B.pkHash);
+     for(const s of sliceSig(sign(A,clientDigest(0,d,10_000_000,B.pkHash))))
+       uploadSignature(S,0,s.offset,s.data);
+     executeWithdraw(S,0,1);
+     return ()=>openWithdraw(S,0,d,10_000_000,B.pkHash);
+   }],
+  ['Executing before the whole signature is up','Half a proof is not a proof.','SignatureIncomplete',
+   ()=>{
+     const S=newChain(), A=keyFromSeed(sha256(txt('r3-A'))), B=keyFromSeed(sha256(txt('r3-B')));
+     const d=sha256(txt('dest'));
+     initVault(S,0,A.pkHash); deposit(S,0,50_000_000);
+     openWithdraw(S,0,d,10_000_000,B.pkHash);
+     const sl=sliceSig(sign(A,clientDigest(0,d,10_000_000,B.pkHash)));
+     uploadSignature(S,0,sl[0].offset,sl[0].data);   // 256 of 1088
+     return ()=>executeWithdraw(S,0,1);
+   }],
+  ['Withdrawing more than the vault holds','It must stay rent-exempt or the runtime wipes it.','InsufficientFunds',
+   ()=>{
+     const S=newChain(), A=keyFromSeed(sha256(txt('r4-A'))), B=keyFromSeed(sha256(txt('r4-B')));
+     const d=sha256(txt('dest')), tooMuch=999_000_000;
+     initVault(S,0,A.pkHash); deposit(S,0,50_000_000);
+     openWithdraw(S,0,d,tooMuch,B.pkHash);
+     for(const s of sliceSig(sign(A,clientDigest(0,d,tooMuch,B.pkHash))))
+       uploadSignature(S,0,s.offset,s.data);
+     return ()=>executeWithdraw(S,0,1);
+   }]
+];
+el('refuseTests').innerHTML=REFUSE_TESTS.map((d,i)=>`
+  <div class="t" data-i="${i}">
+    <span class="dot">·</span>
+    <span class="nm">${d[0]}<span class="why">${d[1]} Must be refused with <span class="mono">${d[2]}</span>.</span></span>
+    <span class="ms">—</span>
+  </div>`).join('');
+
+async function runRefusals(){
+  const rows=[...el('refuseTests').querySelectorAll('.t')];
+  for(let i=0;i<REFUSE_TESTS.length;i++){
+    const [,,code,setup]=REFUSE_TESTS[i], row=rows[i];
+    row.className='t run'; row.querySelector('.dot').textContent='◴';
+    await sleep(20);
+    const t0=performance.now();
+    try{
+      const attempt=setup();
+      let threw=null;
+      try{ attempt(); }catch(e){ threw=e }
+      const ms=performance.now()-t0;
+      if(!threw) throw new Error('IT WAS ALLOWED — this must never happen');
+      if(threw.code!==code) throw new Error(`refused with ${threw.code}, expected ${code}`);
+      row.className='t pass'; row.querySelector('.dot').textContent='✓';
+      row.querySelector('.ms').textContent=`${ms.toFixed(0)} ms`;
+      addDetail(row,`refused with ${threw.code}`); results.pass++;
+    }catch(e){
+      row.className='t fail'; row.querySelector('.dot').textContent='✕';
+      row.querySelector('.ms').textContent=`${(performance.now()-t0).toFixed(0)} ms`;
+      addDetail(row,String(e.message||e)); results.fail++;
+    }
+    setTally(); await sleep(14);
+  }
+}
+
+/* ════════ wiring ════════ */
+function resetAll(){
+  results={pass:0,fail:0}; setTally();
+  buildTests(el('lockTests'),LOCK_TESTS);
+  buildTests(el('agreeTests'),AGREE_TESTS);
+  el('refuseTests').innerHTML=REFUSE_TESTS.map((d,i)=>`
+    <div class="t" data-i="${i}">
+      <span class="dot">·</span>
+      <span class="nm">${d[0]}<span class="why">${d[1]} Must be refused with <span class="mono">${d[2]}</span>.</span></span>
+      <span class="ms">—</span>
+    </div>`).join('');
+  CHAIN=newChain(); paintState();
+  [...el('steps').querySelectorAll('.step')].forEach((r,i)=>{
+    r.className='step'; r.querySelector('.st').textContent='waiting';
+    r.querySelector('.msg').textContent=STEPS[i][1];
+  });
+}
+async function withButtons(fn){
+  const bs=[el('runAll'),el('runVault'),el('reset')];
+  bs.forEach(b=>b.disabled=true);
+  try{ await fn() } finally { bs.forEach(b=>b.disabled=false) }
+}
+el('runAll').onclick=()=>withButtons(async()=>{
+  resetAll();
+  await runSuite(el('lockTests'),LOCK_TESTS);
+  await runSuite(el('agreeTests'),AGREE_TESTS);
+  await runVault();
+  await runRefusals();
+});
+el('runVault').onclick=()=>withButtons(async()=>{ results={pass:0,fail:0}; setTally(); await runVault() });
+el('reset').onclick=()=>withButtons(async()=>resetAll());
+
+/* ════════ star field ════════ */
+(function(){
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const c=el('sky'), x=c.getContext('2d'), D=Math.min(devicePixelRatio||1,2);
+  let st=[],w=0,h=0;
+  function seed(){
+    w=c.width=innerWidth*D; h=c.height=innerHeight*D;
+    c.style.width=innerWidth+'px'; c.style.height=innerHeight+'px';
+    st=Array.from({length:Math.min(160,Math.round(innerWidth*innerHeight/11000))},()=>({
+      x:Math.random()*w,y:Math.random()*h,r:(Math.random()*1.1+.25)*D,
+      a:Math.random()*.42+.1,ph:Math.random()*6.28,dy:(Math.random()*.04+.01)*D}));
+  }
+  function draw(t){
+    x.clearRect(0,0,w,h);
+    for(const s of st){
+      x.globalAlpha=s.a*(calm?1:(0.7+0.3*Math.sin(t*0.0008+s.ph)));
+      x.fillStyle=s.r>1.3*D?'#f2d492':'#dfe3f0';
+      x.beginPath();x.arc(s.x,s.y,s.r,0,6.2832);x.fill();
+      if(!calm){s.y-=s.dy; if(s.y<-2){s.y=h+2;s.x=Math.random()*w}}
+    }
+    x.globalAlpha=1;
+  }
+  addEventListener('resize',seed,{passive:true}); seed();
+  if(calm) draw(0); else (function loop(t){draw(t);requestAnimationFrame(loop)})(0);
+})();
+</script>
+</body>
+</html>

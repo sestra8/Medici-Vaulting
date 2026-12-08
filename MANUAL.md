@@ -761,3 +761,40 @@ anchor run chain                          # the whole thing, end to end
 - **Never deployed.** Parts 3 onward have not been run by anyone yet.
 
 Real money goes nowhere near this until an outside auditor has signed off.
+
+---
+
+# The test console
+
+Everything in Part 4 and Part 5 can also be run **in a browser**, with no
+Terminal at all.
+
+```bash
+npm run site
+```
+
+Then open **http://localhost:8080/console.html** and press **Run
+everything**.
+
+It runs, live on your machine:
+
+- the **nine signature tests** — including the one that recreates the bug
+  that made `solana-winternitz` v0.1.0 forgeable
+- the **four agreement tests** — the JavaScript recomputing the numbers the
+  Rust committed, which is the check that stops a vault being created with
+  a key nobody can sign for
+- **all seven vault instructions**, stepped through with the live account
+  state beside them
+- the **four refusals** — wrong key, second use, incomplete signature,
+  overdraw — each actually attempted and required to fail with the right
+  error
+
+These are real computations on real SHA-256, not a recording. The first
+test proves the console's own hash function matches your browser's Web
+Crypto before anything else is allowed to rely on it.
+
+**What it cannot tell you**, and says so on the page: it does not compile
+the Rust, does not touch a chain, and cannot measure compute units or rent.
+The vault section is a faithful simulation of the program's logic, so a
+logic error shows up — but anything that only appears on-chain needs
+`anchor run chain` against devnet.
