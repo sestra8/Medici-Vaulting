@@ -121,7 +121,7 @@ section::before{content:"";position:absolute;top:3px;left:0;right:0;
 .snum::after{content:"✦";display:block;font-size:7px;margin-top:10px;
   color:var(--gold-dim);text-align:center;opacity:.7}
 .sub{color:var(--ink-dim);font-size:16px;margin:-2px 0 0}
-body:not(.full) [data-full]{display:none}
+body:not(.full) [data-full]{display:none !important}
 body.full [data-plain]{display:none}
 
 .panel{border:1px solid var(--rule);background:rgba(10,12,24,.55);padding:20px}
@@ -400,6 +400,19 @@ header.mast,main,footer{position:relative;z-index:1}
 .lamp-toggle svg{width:17px;height:17px}
 @media (max-width:760px){.lamp-toggle{display:none}}
 
+
+.levelsw{display:none !important}
+/* ─ bubble polish: rounded and lifted ─────────────────────── */
+.panel,.claim,.gaterow,.statement,.card,.band,.note,.tier1,.tier2,.tier3,.plain{
+  border-radius:16px;
+  box-shadow:0 1px 0 rgba(255,255,255,.02) inset, 0 8px 24px rgba(0,0,0,.18)}
+.panel:hover,.claim:hover{transform:translateY(-1px);
+  box-shadow:0 1px 0 rgba(255,255,255,.03) inset, 0 12px 32px rgba(0,0,0,.22);
+  transition:transform .18s,box-shadow .18s}
+.levelsw button{border-radius:999px}
+.btn,button.cta{border-radius:999px}
+.draftpill,.freetag,.pill{border-radius:999px}
+#lamp,.lamp-toggle{display:none !important}
 </style>
 </head>
 <body>
@@ -907,7 +920,6 @@ header.mast,main,footer{position:relative;z-index:1}
     <p>That is the whole idea. We are not selling you a lock. We are selling a record you can check yourself.</p>
   </div>
   <div data-full>
-    <p>The Medici bank's advantage was institutional, not financial: double-entry bookkeeping, the <i>lettera di cambio</i>, and branch ledgers reconciled against a central book. Those instruments made counterparty risk legible, which is what let value move between cities without specie.</p>
     <p>The analogy is load-bearing. A post-quantum signature scheme is a component. What makes it worth anything to someone who is not a cryptographer is the record around it: what was checked, by whom, on what date, and on what class of evidence.</p>
   </div>
 

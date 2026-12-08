@@ -607,6 +607,35 @@ footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40p
 .lamp-toggle svg{width:17px;height:17px}
 @media (max-width:760px){.lamp-toggle{display:none}}
 
+
+/* ─ bubble polish: rounded, lifted, breathable ─────────────────── */
+.card,.brief,.panel,.tier,.quiz,.tbl-wrap,.faq,.rules,.src5,.comp,.big,.chart{
+  border-radius:16px;
+  box-shadow:0 1px 0 rgba(255,255,255,.02) inset, 0 8px 24px rgba(0,0,0,.18);
+}
+.callout{border-radius:12px}
+.btn{border-radius:999px;padding:12px 20px}
+.btn.lg{padding:15px 24px}
+.badge{border-radius:999px;padding:6px 11px}
+.pill{padding:8px 14px}
+.fbtn{border-radius:999px;padding:9px 16px}
+.stat{padding:clamp(24px,3vw,34px)}
+.stat .n{font-weight:500}
+.card:hover,.brief:hover{transform:translateY(-1px);
+  box-shadow:0 1px 0 rgba(255,255,255,.03) inset, 0 12px 32px rgba(0,0,0,.22)}
+.card{transition:transform .18s cubic-bezier(.22,.61,.36,1),box-shadow .18s}
+.card-mk{border-radius:10px}
+.meter{border-radius:999px}
+.meter i{border-radius:999px}
+section{padding:clamp(72px,9vw,120px) 0}
+/* inner-card padding bump for air */
+.brief-h,.brief-b{padding:22px 24px}
+.brief-f{padding:14px 24px}
+.panel{padding:clamp(24px,3vw,32px)}
+/* tabular numbers stay crisp */
+.card-m .v,.stat .n,.comp-tot b{font-feature-settings:"tnum" 1}
+/* kill the reading lamp — not needed on this register */
+#lamp,.lamp-toggle{display:none !important}
 </style>
 </head>
 <body>
@@ -682,7 +711,7 @@ footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40p
     </div>
   </div>
   <div class="callout" style="margin-top:20px">
-    <b>Read that first number carefully.</b> It is reported losses, not actual losses. The FTC puts the true cost of all fraud including underreporting at many times its reported figure, and Chainalysis revises its own illicit-volume totals upward by an average of 24% between reporting periods. Every number on this page is a floor.
+    <b>These are reported losses.</b> Actual losses are higher &mdash; Chainalysis revises its own totals upward by about 24% between reports.
   </div>
 
   <h3 style="font-size:19px;font-weight:500;letter-spacing:-.02em;margin:34px 0 16px">Who the money comes from</h3>
@@ -773,7 +802,7 @@ footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40p
       <b>And copying the insiders does not work either.</b> A 2026 study of 200,443 launches found that early-buyer groups get in about 4.3 seconds ahead of other early buyers &mdash; and that a follower who copied the earliest group signal <b>lost money out of sample in all thirty-two configurations tested</b>. The signal arrives after the move. An entire tooling industry sells a fix for this, and the evidence says the fix does not work.
     </div>
     <div class="callout">
-      <b>What this does not mean.</b> It does not mean every launch is a scam or that nobody should ever buy one. It means the specific belief that careful research gets a retail buyer in early is false by construction, and that a product telling you otherwise is selling you something. The honest move is to price the asymmetry in, not to pretend you can beat it.
+      <b>What this does not mean.</b> It does not mean every launch is a scam. It means the belief that research gets a retail buyer in early is false by construction, and a product telling you otherwise is selling you something.
     </div>
   </div>
 </div></section>
@@ -804,9 +833,6 @@ footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40p
     <div class="callout">
       <b>Proof that a remedy works.</b> Arizona made crypto-kiosk operators refund fraud victims in full, including fees, if reported within thirty days. It returned $171,332 to thirty-five people. Set that against $389 million in national crypto-ATM losses reported in one year. The mechanism works; it covers a fraction of one channel in one state.
     </div>
-  </div>
-  <div class="callout" style="margin-top:14px">
-    <b>One tax trap worth knowing.</b> In the US, a theft loss from an <i>investment</i> scam can be deductible, but a loss from a <i>romance</i> scam generally is not &mdash; it is treated as personal. The hybrid that dominates the loss data sits exactly on that line, and the victim is the one who has to argue which side it falls on. Deduction rules here were also mid-change at the end of the 2025 tax year. <b>[CPA]</b> &mdash; verify before relying on any of this.
   </div>
 </div></section>
 

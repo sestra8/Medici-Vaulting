@@ -532,7 +532,7 @@ footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40p
 .tier-apy .l{font:400 10px/1 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--fg-3)}
 .t1 .n{color:var(--ok)} .t2 .n{color:var(--info)}
 .t3 .n{color:var(--wait)} .t4 .n{color:var(--bad)}
-.tier-body{display:grid;grid-template-columns:1fr 1fr}
+.tier-body{display:grid;grid-template-columns:1fr}
 @media (max-width:820px){.tier-body{grid-template-columns:1fr}}
 .tier-body > div{padding:18px 22px}
 .tier-body > div + div{border-left:1px solid var(--line)}
@@ -605,6 +605,35 @@ footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40p
 .lamp-toggle svg{width:17px;height:17px}
 @media (max-width:760px){.lamp-toggle{display:none}}
 
+
+/* ─ bubble polish: rounded, lifted, breathable ─────────────────── */
+.card,.brief,.panel,.tier,.quiz,.tbl-wrap,.faq,.rules,.src5,.comp,.big,.chart{
+  border-radius:16px;
+  box-shadow:0 1px 0 rgba(255,255,255,.02) inset, 0 8px 24px rgba(0,0,0,.18);
+}
+.callout{border-radius:12px}
+.btn{border-radius:999px;padding:12px 20px}
+.btn.lg{padding:15px 24px}
+.badge{border-radius:999px;padding:6px 11px}
+.pill{padding:8px 14px}
+.fbtn{border-radius:999px;padding:9px 16px}
+.stat{padding:clamp(24px,3vw,34px)}
+.stat .n{font-weight:500}
+.card:hover,.brief:hover{transform:translateY(-1px);
+  box-shadow:0 1px 0 rgba(255,255,255,.03) inset, 0 12px 32px rgba(0,0,0,.22)}
+.card{transition:transform .18s cubic-bezier(.22,.61,.36,1),box-shadow .18s}
+.card-mk{border-radius:10px}
+.meter{border-radius:999px}
+.meter i{border-radius:999px}
+section{padding:clamp(72px,9vw,120px) 0}
+/* inner-card padding bump for air */
+.brief-h,.brief-b{padding:22px 24px}
+.brief-f{padding:14px 24px}
+.panel{padding:clamp(24px,3vw,32px)}
+/* tabular numbers stay crisp */
+.card-m .v,.stat .n,.comp-tot b{font-feature-settings:"tnum" 1}
+/* kill the reading lamp — not needed on this register */
+#lamp,.lamp-toggle{display:none !important}
 </style>
 </head>
 <body>
@@ -713,7 +742,7 @@ footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40p
     </div>
   </div>
   <div class="callout warn" style="margin-top:20px">
-    <b>The one-sentence test.</b> Ask any yield product which of these five it is. A straight answer is the minimum bar, not a good sign. No answer, a vague answer, or an answer that is really five answers braided together is the finding &mdash; and you can stop reading the APY at that point.
+    <b>The one-sentence test.</b> Ask a yield product which of the five it is. If it cannot answer, you have your answer.
   </div>
 </div></section>
 
@@ -741,12 +770,7 @@ footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40p
         <div class="legend"><span><i class="stable"></i>stablecoins 100%</span></div>
         <p style="font-size:13.5px;margin:14px 0 0">Major fiat-backed stablecoins, lent against overcollateralised borrowers on venues with a public reserve attestation.</p>
       </div>
-      <div>
-        <h4>Who can take it</h4>
-        <p style="font-size:13.5px;margin:0 0 10px">The stablecoin issuer, if its reserves are not what it says. The lending venue, if a borrower defaults past the collateral. A freeze function, if the issuer has one &mdash; and most do.</p>
-        <p style="font-size:13.5px;margin:0"><b style="color:var(--fg)">Worst historical outcome:</b> <span class="drawdown">&minus;100%</span> &mdash; an algorithmic stablecoin advertised as safe lost essentially all of its peg in under a month in May 2022.</p>
       </div>
-    </div>
     <div class="tier-f"><b>The trap in this tier:</b> &ldquo;stablecoin&rdquo; is a marketing word, not a category. Fiat-backed, overcollateralised and algorithmic are three different instruments and only the first two have ever survived a run.</div>
   </div>
 
@@ -766,12 +790,7 @@ footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40p
         <div class="legend"><span><i class="stable"></i>stablecoins 70%</span><span><i class="blue"></i>staked major assets 30%</span></div>
         <p style="font-size:13.5px;margin:14px 0 0">The volatile leg is staked rather than lent, so the yield is source 02 &mdash; the chain paying for real work &mdash; rather than someone's credit.</p>
       </div>
-      <div>
-        <h4>Who can take it</h4>
-        <p style="font-size:13.5px;margin:0 0 10px">Everything in tier I, plus the market. Staking also carries slashing and, on most chains, an unbonding period where you cannot exit at any price.</p>
-        <p style="font-size:13.5px;margin:0"><b style="color:var(--fg)">Worst historical outcome:</b> <span class="drawdown">&minus;60% to &minus;75%</span> on the volatile leg in a cycle turn, while the unbonding queue was days long.</p>
       </div>
-    </div>
     <div class="tier-f"><b>The trap in this tier:</b> the quoted APY is in token terms. Earning 7% more of an asset that fell 70% is a 68% loss with a good-looking yield number printed on it.</div>
   </div>
 
@@ -791,12 +810,7 @@ footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40p
         <div class="legend"><span><i class="stable"></i>stablecoins 25%</span><span><i class="blue"></i>majors 35%</span><span><i class="vol"></i>smaller assets 40%</span></div>
         <p style="font-size:13.5px;margin:14px 0 0">Much of the headline yield here is source 04 &mdash; token emissions &mdash; which means the APY and the token price fall together, at the moment you most want to exit.</p>
       </div>
-      <div>
-        <h4>Who can take it</h4>
-        <p style="font-size:13.5px;margin:0 0 10px">Everything above, plus a contract bug, an upgrade key, a liquidity pool that empties, and a team that stops showing up. Smaller assets have thinner exits than their charts suggest.</p>
-        <p style="font-size:13.5px;margin:0"><b style="color:var(--fg)">Worst historical outcome:</b> <span class="drawdown">total loss of the volatile leg</span>, repeatedly, across every cycle on record.</p>
       </div>
-    </div>
     <div class="tier-f"><b>The trap in this tier:</b> rebalancing. The discipline that makes this shape work is selling the leg that went up, which is the single hardest thing to do and the reason most people end up holding tier IV without choosing it.</div>
   </div>
 
@@ -816,12 +830,7 @@ footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40p
         <div class="legend"><span><i class="deg"></i>whatever is paying most this week 100%</span></div>
         <p style="font-size:13.5px;margin:14px 0 0">Almost entirely source 04 and source 05. The highest advertised numbers in this tier have, without exception on the record below, been paid out of emissions or out of the next depositor.</p>
       </div>
-      <div>
-        <h4>Who can take it</h4>
-        <p style="font-size:13.5px;margin:0 0 10px">Everyone. The operator, the next bank run, a contract nobody audited, and the arithmetic itself.</p>
-        <p style="font-size:13.5px;margin:0"><b style="color:var(--fg)">Worst historical outcome:</b> <span class="drawdown">&minus;100%, with withdrawals frozen first</span> so you could watch it happen without acting.</p>
       </div>
-    </div>
     <div class="tier-f"><b>What we will not do:</b> put a million-dollar deposit target on this. The pitch &ldquo;put in a million and earn an enormous yield, but you might lose everything&rdquo; is the pitch every entry in the table below used, and it is the specific thing that sent one of their founders to prison for twelve years. The honest version of that marketing stunt is the table itself.</div>
   </div>
 </div></section>
@@ -874,47 +883,10 @@ footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40p
     <div class="callout warn">
       <b>The pattern, in one line.</b> Each of these took custody, promised a rate, invested the deposits at its own discretion, and let customers withdraw instantly while the assets behind them could not be sold instantly. That mismatch is the whole mechanism. It is not a crypto problem; it is the oldest problem in banking, rebuilt without any of the things banking added to survive it.
     </div>
-    <div class="callout">
-      <b>What this does not say.</b> It does not say yield is a scam. Lending and staking are real and people earn real returns from them every day. It says that an advertised rate tells you nothing on its own, and that the products with the biggest numbers on the banner were the ones that failed.
-    </div>
   </div>
 </div></section>
 
-<!-- ══════ the legal line ══════ -->
-<section id="legal"><div class="wrap">
-  <div class="sec-head">
-    <p class="eyebrow">Before anyone builds the custodial version</p>
-    <h2>Three facts that <em>decide the architecture.</em></h2>
-    <p>If Medici ever took deposits and paid a rate, these are not obstacles to work around. They are the shape of the thing.</p>
-  </div>
-  <div class="two">
-    <div>
-      <div class="panel">
-        <h3>One &middot; it is probably a security</h3>
-        <p style="font-size:14px;margin:0">Taking customer money, pooling it, and paying a return generated by your own efforts is the textbook description of an investment contract. The SEC charged BlockFi on exactly that basis in February 2022 and collected a $100m penalty, and no collapse was needed first &mdash; the product itself was the violation.</p>
-      </div>
-      <div class="panel">
-        <h3>Two &middot; stablecoin yield is now restricted by statute</h3>
-        <p style="font-size:14px;margin:0">The GENIUS Act, signed in July 2025, prohibits permitted payment stablecoin issuers from paying any form of interest or yield to holders simply for holding the coin. The safest-sounding tier on this page is the one the law moved most directly against. <b>[LAWYER]</b> &mdash; whether that reaches a third party paying yield on someone else's stablecoin is exactly the question counsel has to answer, and it is not one to guess at.</p>
-      </div>
-    </div>
-    <div>
-      <div class="panel">
-        <h3>Three &middot; the liability is personal</h3>
-        <p style="font-size:14px;margin:0">The consequences in the table above did not land on companies alone. A founder is serving twelve years. Running this product badly is not a business risk that resolves in bankruptcy court; it is a criminal exposure attached to a named individual who signed the marketing.</p>
-      </div>
-      <div class="panel" style="border-left:2px solid var(--gold)">
-        <h3>So what gets built instead</h3>
-        <p style="font-size:14px;margin:0 0 12px">A rating instrument, not a fund. We score other people's yield venues on the five sources, the custody question, and the exit path &mdash; and we publish the score whether or not the venue likes it, exactly as the launchpad does with token launches.</p>
-        <p style="font-size:14px;margin:0">Nobody deposits anything with us. There is no pool to run out, no rate to defend on a bad week, and nothing for a regulator to call an unregistered security. It is also the only version where the incentive points the right way: a rater that holds no deposits has no reason to flatter a venue.</p>
-      </div>
-    </div>
-  </div>
-  <div class="callout" style="margin-top:20px">
-    <b>This page is a preview and rates nothing yet.</b> Zero venues have been scored. The four tiers above are shapes, not offerings, and the bands shown are historical advertising rather than anything available now or anything we would stand behind. Nothing on this page is an offer, a solicitation, or investment advice.
-  </div>
-</div></section>
-
+<!-- cut: internal "why we did not build it" memo -->
 <section class="cta-band"><div class="wrap">
   <p class="eyebrow" style="justify-content:center">Nothing to deposit</p>
   <h2>Name the source. <em>Then decide.</em></h2>

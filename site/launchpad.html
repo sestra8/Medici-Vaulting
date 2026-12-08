@@ -494,6 +494,35 @@ footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40p
 #spendBtn[disabled]{opacity:1;background:var(--surf-2);border-color:var(--line-2);color:var(--fg-3)}
 #spendBtn[disabled]:hover{background:var(--surf-2);border-color:var(--line-2)}
 
+
+/* ─ bubble polish: rounded, lifted, breathable ─────────────────── */
+.card,.brief,.panel,.tier,.quiz,.tbl-wrap,.faq,.rules,.src5,.comp,.big,.chart{
+  border-radius:16px;
+  box-shadow:0 1px 0 rgba(255,255,255,.02) inset, 0 8px 24px rgba(0,0,0,.18);
+}
+.callout{border-radius:12px}
+.btn{border-radius:999px;padding:12px 20px}
+.btn.lg{padding:15px 24px}
+.badge{border-radius:999px;padding:6px 11px}
+.pill{padding:8px 14px}
+.fbtn{border-radius:999px;padding:9px 16px}
+.stat{padding:clamp(24px,3vw,34px)}
+.stat .n{font-weight:500}
+.card:hover,.brief:hover{transform:translateY(-1px);
+  box-shadow:0 1px 0 rgba(255,255,255,.03) inset, 0 12px 32px rgba(0,0,0,.22)}
+.card{transition:transform .18s cubic-bezier(.22,.61,.36,1),box-shadow .18s}
+.card-mk{border-radius:10px}
+.meter{border-radius:999px}
+.meter i{border-radius:999px}
+section{padding:clamp(72px,9vw,120px) 0}
+/* inner-card padding bump for air */
+.brief-h,.brief-b{padding:22px 24px}
+.brief-f{padding:14px 24px}
+.panel{padding:clamp(24px,3vw,32px)}
+/* tabular numbers stay crisp */
+.card-m .v,.stat .n,.comp-tot b{font-feature-settings:"tnum" 1}
+/* kill the reading lamp — not needed on this register */
+#lamp,.lamp-toggle{display:none !important}
 </style>
 </head>
 <body>
@@ -649,7 +678,7 @@ footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40p
     <div>SOLANA</div><div>ANCHOR</div><div>SHA&#8209;256</div>
     <div>WINTERNITZ OTS</div>
   </div>
-  <p class="note">That row is what the code is built on, not who is behind it. <b>We have no investors, no partners and no backers</b>, and until we do there is nothing to put here. Most launchpads put logos in this slot; we would rather leave it honest.</p>
+  <p class="note"><b>No investors, no partners, no backers.</b></p>
 </div></div>
 
 <!-- ══════════ two audiences ══════════ -->
@@ -885,7 +914,6 @@ footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40p
   </g>
   <text x="210" y="462" fill="var(--fg2, #9aa1b2)" font-size="10" letter-spacing="3.4" text-anchor="middle">SPHÆRA ARMILLARIS</text>
 </svg>
-        <figcaption>An armillary sphere measures a position by reading it off graduated rings anyone can inspect. The score works the same way: the rings are published, so you can check the reading.</figcaption>
       </figure>
     </div>
     <div>
@@ -1104,64 +1132,18 @@ footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40p
   </div>
 </div></section>
 
-<!-- ══════════ FAQ ══════════ -->
-<section id="faq"><div class="wrap">
+<!-- ══════════ one question that matters ══════════ -->
+<section id="safe-q"><div class="wrap">
   <div class="sec-head">
-    <p class="eyebrow">Questions</p>
-    <h2>Plain answers, <em>including the bad ones.</em></h2>
+    <p class="eyebrow">The question that matters</p>
+    <h2>Does this make my token <em>safe?</em></h2>
+    <p class="lead">No, and we will not say that it does.</p>
   </div>
-  <div class="narrow" style="width:100%;max-width:900px;margin:0">
-  <div class="faq">
-    <details open>
-      <summary><span class="qn">01</span>What is Medici?</summary>
-      <div class="a">
-        <p>A launchpad for Solana tokens with two unusual properties: the signing keys are hash-based rather than elliptic-curve, so they hold up against a quantum computer, and the checklist a project is measured against is published in advance instead of being decided behind a door.</p>
-        <p>It is a preview. The vault code is written and tested in two languages, and it has never been deployed to a live chain. Nothing has launched here.</p>
-      </div>
-    </details>
-    <details>
-      <summary><span class="qn">02</span>What is the Readiness Score?</summary>
-      <div class="a">
-        <p>One hundred points: 35 for signing and keys, 35 for code, token and audits, 30 for quantum readiness. Graduation needs 80 or more, all ten gates passed, and a named human signing off. The credential expires after six months because key hygiene decays.</p>
-        <p>Every point carries an evidence tag &mdash; observed, documented, stated or absent &mdash; so you can see which parts we verified ourselves and which parts somebody simply told us.</p>
-      </div>
-    </details>
-    <details>
-      <summary><span class="qn">03</span>Can a meme coin launch here?</summary>
-      <div class="a">
-        <p>Yes, if it meets the parameters. We check the keys, the authorities and the code. We do not check whether the idea is serious, and we are not the right people to judge that.</p>
-        <p>A joke token with renounced mint authority, offline signing and two signers is in genuinely better shape than a solemn protocol with a hot key on a laptop. The gates do not care which one made you laugh.</p>
-      </div>
-    </details>
-    <details>
-      <summary><span class="qn">04</span>What does it cost?</summary>
-      <div class="a">
-        <p>0.75% of launch volume, total, across all fees. Holders pay nothing. The preview tool, the Watch Desk, the published gates and the vault spec are free and stay free.</p>
-        <p>The graduation review price and the retrofit price are not set yet, and the fees page says so rather than guessing. Nothing is charged to anyone today.</p>
-      </div>
-    </details>
-    <details>
-      <summary><span class="qn">05</span>Does this make my token safe?</summary>
-      <div class="a">
-        <p>No, and we will not say that it does. What the signature scheme does is narrow: it removes one specific failure, which is an attacker with a quantum computer deriving your private key from your public key. That attack is real and it is coming. It is also not the attack that drains most wallets today.</p>
-        <p>Phishing, a hot key on a laptop, a malicious upgrade, a signing screen that shows one thing and signs another &mdash; none of those are fixed by better maths. The gates exist because the maths alone is not enough, and a score of 86 still means a project that can lose everything.</p>
-      </div>
-    </details>
-    <details>
-      <summary><span class="qn">06</span>Why would a project be refused?</summary>
-      <div class="a">
-        <p>Concrete reasons only, and the reason is published. A live mint authority nobody will explain. A single hot key. A team that will not say who holds the upgrade authority. A claim on a website the code does not actually do.</p>
-        <p>A refusal is not permanent. Example C on this page failed at gate 2 and may reapply the day it is fixed. We would rather publish our refusals than have you guess what our standards are.</p>
-      </div>
-    </details>
-    <details>
-      <summary><span class="qn">07</span>What does this not do yet?</summary>
-      <div class="a">
-        <p>A good deal. The vault has never run on a live chain &mdash; it is tested locally and on nothing else. There is no outside audit, because audits cost money we have not raised. There is no securities opinion, so there is no token and there will not be one until a lawyer writes one down.</p>
-        <p>The retrofit path is designed and not built. The Watch Desk runs when somebody runs it rather than on a schedule. Our own readiness score is 30 out of 100 and we publish it on the first screen of this page for that reason.</p>
-      </div>
-    </details>
-  </div>
+  <div class="narrow" style="width:100%;max-width:820px;margin:0">
+    <div class="callout" style="padding:24px 28px">
+      <p>What the signature scheme does is narrow: it removes one failure &mdash; an attacker with a quantum computer deriving your private key from your public key. That attack is real and it is coming.</p>
+      <p style="margin:0">It is not the attack that drains most wallets today. Phishing, a hot key on a laptop, a malicious upgrade, a signing screen that shows one thing and signs another &mdash; none of those are fixed by better maths. The gates exist because the maths alone is not enough, and a score of 86 still means a project that can lose everything.</p>
+    </div>
   </div>
 </div></section>
 
@@ -1182,7 +1164,7 @@ footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40p
   <div class="sec-head">
     <p class="eyebrow">Risk summary &middot; v0.1 draft &middot; December 2026</p>
     <h2>Five things that can <em>go wrong.</em></h2>
-    <p>This section is modelled on the summary a UK-regulated firm is required to put in front of a retail investor. We are not regulated by anybody and nothing obliges us to publish it. It is here because the five headings are the right five headings.</p>
+    <p>Five things that can go wrong, in order.</p>
   </div>
   <div class="tbl-wrap">
     <table class="tbl">

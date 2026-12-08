@@ -555,6 +555,35 @@ footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40p
   margin:0 0 10px;font-variant-numeric:tabular-nums}
 .big .l{font-size:14px;margin:0 0 7px;color:var(--fg)}
 .big .s{font:400 11px/1.45 var(--mono);letter-spacing:.04em;color:var(--fg-3);margin:0}
+
+/* ─ bubble polish: rounded, lifted, breathable ─────────────────── */
+.card,.brief,.panel,.tier,.quiz,.tbl-wrap,.faq,.rules,.src5,.comp,.big,.chart{
+  border-radius:16px;
+  box-shadow:0 1px 0 rgba(255,255,255,.02) inset, 0 8px 24px rgba(0,0,0,.18);
+}
+.callout{border-radius:12px}
+.btn{border-radius:999px;padding:12px 20px}
+.btn.lg{padding:15px 24px}
+.badge{border-radius:999px;padding:6px 11px}
+.pill{padding:8px 14px}
+.fbtn{border-radius:999px;padding:9px 16px}
+.stat{padding:clamp(24px,3vw,34px)}
+.stat .n{font-weight:500}
+.card:hover,.brief:hover{transform:translateY(-1px);
+  box-shadow:0 1px 0 rgba(255,255,255,.03) inset, 0 12px 32px rgba(0,0,0,.22)}
+.card{transition:transform .18s cubic-bezier(.22,.61,.36,1),box-shadow .18s}
+.card-mk{border-radius:10px}
+.meter{border-radius:999px}
+.meter i{border-radius:999px}
+section{padding:clamp(72px,9vw,120px) 0}
+/* inner-card padding bump for air */
+.brief-h,.brief-b{padding:22px 24px}
+.brief-f{padding:14px 24px}
+.panel{padding:clamp(24px,3vw,32px)}
+/* tabular numbers stay crisp */
+.card-m .v,.stat .n,.comp-tot b{font-feature-settings:"tnum" 1}
+/* kill the reading lamp — not needed on this register */
+#lamp,.lamp-toggle{display:none !important}
 </style>
 </head>
 <body>
@@ -747,9 +776,6 @@ footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40p
       <p>Says the brief is wrong. These are pinned to the top of the thread, not buried, and a sustained dispute becomes a correction with the disputer credited by name.</p>
     </div>
   </div>
-  <div class="callout warn" style="margin-top:20px">
-    <b>What the floor is not.</b> It is not a price channel, a shill board, or a place to post a contract address. Those three exclusions are enforced by the matching rules below and exist because every one of them is how people get robbed in a comment section. Scammers reply to breaking security news with an address within minutes, because panic is when people click.
-  </div>
 </div></section>
 
 <!-- ══════ matching rules ══════ -->
@@ -789,18 +815,9 @@ footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40p
   <div class="two">
     <div>
       <h3 style="font-size:18px;font-weight:500;letter-spacing:-.018em;margin-bottom:14px">The standing questions</h3>
-      <div class="prompt">
-        <p class="pq">If a key-recovery attack landed tomorrow, which of your addresses has already exposed its public key &mdash; and what is sitting in them right now?</p>
-        <p class="pm">Opens a thread &middot; answerable by anyone with a block explorer</p>
-      </div>
-      <div class="prompt">
-        <p class="pq">Name a project whose mint authority is live and explained well enough that you are fine with it. Then name one where it is live and nobody will say why.</p>
-        <p class="pm">Opens a thread &middot; produces a list worth keeping</p>
-      </div>
-      <div class="prompt">
-        <p class="pq">What is the most dangerous thing you still do with your seed phrase that you know you should not?</p>
-        <p class="pm">Opens a thread &middot; anonymous answers encouraged</p>
-      </div>
+      
+      
+      
       <div class="prompt">
         <p class="pq">Which of our ten briefs do you think will look wrong in a year, and what would have to happen for you to be right?</p>
         <p class="pm">Opens a thread &middot; the desk argues against itself</p>
@@ -818,8 +835,6 @@ footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40p
       <div class="callout" style="margin-top:16px">
         <b>The quiet-week test.</b> Before anything goes out we ask one question: would we still send this if nobody had noticed we had been silent? If the honest answer is no, it does not go out, and the week gets a question instead.
       </div>
-      <h3 style="font-size:18px;font-weight:500;letter-spacing:-.018em;margin:26px 0 14px">On a busy week</h3>
-      <p style="font-size:14px">The constraint inverts. At most three briefs a day, and anything at S3 or above needs a named editor to sign off before it leaves. The limit exists because a desk that fires twelve alerts in a day has told you nothing about which one mattered.</p>
     </div>
   </div>
 </div></section>
