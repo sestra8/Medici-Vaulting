@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security vulnerability (private)
+    url: https://github.com/sestra8/Medici-Vaulting/security/advisories/new
+    about: Anything that could forge a signature or move funds. Never open these publicly.
+  - name: How do I run this?
+    url: https://github.com/sestra8/Medici-Vaulting/blob/main/MANUAL.md
+    about: MANUAL.md installs and runs the whole thing, step by step, assuming nothing.

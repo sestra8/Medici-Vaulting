@@ -1,145 +1,236 @@
-# Medici-Vaulting
+<div align="center">
+
+<img src="site/art/banner.svg" width="620" alt="The six Medici palle set on orbital tracks about a common focus">
+
+# Medici Vaulting
+
+**A post-quantum vault for SOL, guarded by Winternitz one-time signatures over SHA-256.**
 
 [![tests](https://github.com/sestra8/Medici-Vaulting/actions/workflows/test.yml/badge.svg)](https://github.com/sestra8/Medici-Vaulting/actions/workflows/test.yml)
+[![licence](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
+[![status](https://img.shields.io/badge/status-unaudited%20·%20devnet%20only-d4a03c)](SECURITY.md)
+[![readiness](https://img.shields.io/badge/our%20own%20score-30%2F100-dd5f52)](#our-own-score)
 
-A post-quantum vault for SOL on Solana, guarded by Winternitz one-time
-signatures over SHA-256.
+</div>
 
-> **Status: unaudited. Devnet only. Do not put real funds behind this.**
-
-**→ [MANUAL.md](MANUAL.md)** is the whole thing in one document: installing it
-on a Mac assuming nothing, your wallet and free test SOL, building and
-deploying, every command with what success looks like, testing all seven vault
-functions, the weekly schedule, and what every error means.
+> [!WARNING]
+> **Unaudited. Devnet only. Never deployed to mainnet. Do not put real funds
+> behind this.** No third party has reviewed this code. Against our own ten
+> gates this project scores **30 out of 100**, and we publish that number
+> rather than hide it. See [SECURITY.md](SECURITY.md).
 
 ---
 
-## Why
+The Medici bank's advantage was never that it had the most money. It was
+double-entry bookkeeping, the *lettera di cambio*, and branch ledgers
+reconciled against a central book — instruments that made counterparty risk
+legible, so value could move between cities without moving metal.
 
-Solana accounts are protected by Ed25519, an elliptic-curve signature scheme.
-A large quantum computer running Shor's algorithm is expected to break that
-whole family. NIST IR 8547 puts dates on it: deprecated after 2030,
-disallowed after 2035.
+This is an instrument in that sense. It does not hold your funds, promise you
+a return, or make your token safe. It narrows one specific failure and
+publishes exactly how.
 
-Winternitz signatures are built only out of a hash function. The best known
-quantum attack on a hash is Grover's algorithm, which merely halves the
-security level — so SHA-256 still gives 128 bits of post-quantum security,
-which is the level NIST targets.
+---
+
+## What this is
+
+Solana accounts are secured by Ed25519, an elliptic-curve scheme. A large
+quantum computer running Shor's algorithm is expected to break that whole
+family. NIST IR 8547 puts dates on it: **deprecated after 2030, disallowed
+after 2035.**
+
+Winternitz signatures are built out of a hash function and nothing else. The
+best known quantum attack on a hash is Grover's algorithm, which merely halves
+the security level — so SHA-256 still leaves **128 bits** of post-quantum
+security, the level NIST targets.
 
 The trade-off is that a Winternitz key signs **exactly once**. This vault is
 built around that constraint rather than fighting it: every withdrawal burns
-the vault and sweeps the remainder into a successor vault with a fresh key, in
-the same instruction.
+the key and sweeps the remainder to a successor vault with a fresh one, in the
+same instruction.
 
-## How it works, in five steps
+---
 
-```
-  init_vault        a vault is created, committing to one Winternitz key
-       |
-    deposit         SOL goes in (anyone may deposit)
-       |
-  open_withdraw     the terms are fixed: amount, destination, successor key
-       |
-upload_signature    the 1088-byte signature arrives across five transactions,
-       |            because it does not fit in one
-       |
- execute_withdraw   the signature is checked on-chain, the destination is
-                    paid, the vault is marked spent forever, and the leftover
-                    moves into a brand new vault with a brand new key
-```
+## Run it
 
-Fixing the terms *before* any signature byte is revealed is what makes the
-multi-transaction upload safe: a signature over those terms is worthless for
-any other terms, so a watcher who sees the first chunk arrive cannot redirect
-the payment.
+Three ways in, from fastest to most complete.
 
-## Parameters
+### 1. In a browser — any device, nothing to install
 
-| | |
-|---|---|
-| Hash | SHA-256 (native `sol_sha256` syscall) |
-| Winternitz `w` | 8 bits per chunk, chain length 255 |
-| Message chunks | 32 |
-| Checksum chunks | 2 |
-| Signature size | 1088 bytes |
-| Post-quantum security | 128-bit (Grover-adjusted) |
+`site/console.html` runs the entire signature scheme and every vault
+instruction client-side on real SHA-256, and shows each of 24 checks passing
+or failing. It is one self-contained file with no framework, no build and no
+network calls.
 
-### Why the checksum is not optional
-
-Signing chunk `i` with value `v` reveals `H^(255-v)(sk[i])`. Anyone holding
-that can hash it **forward**, so they get the signature for any *larger* value
-free. Without a checksum, one signature forges any message whose every chunk
-is larger — which is exactly the flaw that made `solana-winternitz` v0.1.0 and
-v0.1.1 forgeable.
-
-The checksum sums `(255 - chunk)`, so raising a message chunk **lowers** it.
-Every forgery therefore needs a hash run backward somewhere, which is a
-preimage attack. `forward_walking_forgery_is_rejected` in
-`programs/medici-vault/src/winternitz.rs` re-creates that exact attack and
-checks it fails.
-
-## Running it
+Download that one file and open it, or serve the site locally:
 
 ```bash
 npm install
-npm test          # crypto tests: no chain, no validator, under a second
-npm run site      # the explainer page at http://localhost:8080
+npm run site        # http://localhost:8080
 ```
 
-`npm run site` serves `site/index.html`, a single self-contained page that
-explains the whole project at two reading levels, runs the Watch Desk with
-working filters, scores the ten gates live, and computes real SHA-256 in the
-browser so you can watch the Winternitz checksum move against the message
-chunks. It needs no packages and no chain.
+This works on a phone. It is also the honest way to check the claims on the
+site without taking anyone's word for them.
+
+### 2. In Codespaces — the full toolchain, from any device including a phone
+
+Press **`.`** on this repository, or **Code → Codespaces → Create codespace**.
+You get a Linux machine with Rust and Node already installed, in a browser tab,
+on whatever you are holding.
 
 ```bash
-anchor build
-anchor keys sync && anchor build
-anchor deploy --provider.cluster devnet
-anchor run chain  # the full on-chain walkthrough
+npm test                               # 12 tests, ~0.4s
+npm run site                           # port 8080 forwards automatically
+bash .devcontainer/install-solana.sh   # only if you want to build the program
 ```
 
-`npm test` needs nothing but Node 22+. Everything else needs the full Solana
-toolchain — see [START-HERE.md](START-HERE.md).
+The Solana CLI and Anchor are deliberately **not** in the container image —
+installing them takes 10–20 minutes and most work here does not need them.
+
+### 3. Locally
+
+```bash
+git clone https://github.com/sestra8/Medici-Vaulting.git
+cd Medici-Vaulting
+npm install
+npm run doctor      # 10 environment checks; names exactly what is missing
+npm test
+```
+
+**[MANUAL.md](MANUAL.md) is the whole thing in one document** — installing from
+nothing, getting a wallet and free test SOL, building, deploying, exercising
+all seven vault instructions, and what every error message means.
+
+---
+
+## What runs where
+
+| | 12 signature tests | Site + test console | Build & deploy the program |
+|---|:---:|:---:|:---:|
+| **macOS** — Apple Silicon or Intel | yes | yes | yes |
+| **Linux** | yes | yes | yes |
+| **Windows 11** | yes | yes | yes, **inside WSL2** |
+| **iPhone / iPad / Android** | via Codespaces | yes, directly in the browser | via Codespaces |
+| **Chromebook** | via Codespaces | yes | via Codespaces |
+
+Notes, stated rather than glossed over:
+
+- **Windows.** The Solana and Anchor toolchain is Unix-only in practice. Run it
+  under WSL2 (`wsl --install`, then follow the Linux path inside it). The tests,
+  the site and the console all run fine on native Windows with Node alone.
+- **Phones and tablets.** Nothing compiles Rust on a phone. What a phone *can*
+  do is open the test console, which is a real check and not a demo, and drive
+  a Codespace in a browser tab — which is a full Linux machine, so everything
+  works there.
+- **8GB Macs.** `anchor build` is memory-hungry. Close everything else; the
+  first build takes a while and then caches.
+
+---
+
+## How it works, in five steps
+
+1. **A key is a pile of hashes.** 34 random 32-byte secrets. The public key is
+   each secret hashed 255 times, and the hash of all of that is what the chain
+   stores.
+2. **A signature reveals partial chains.** The message digest is cut into 32
+   chunks of one byte. Chunk *i* releases secret *i* hashed *value* times.
+3. **A verifier walks each chain the rest of the way** and rebuilds the public
+   key. If it matches, the signature holds.
+4. **Two chunks of checksum stop the obvious forgery.** Signature elements can
+   always be walked *forward*, so without a checksum one signature forges any
+   message whose chunks all dominate it. Raising a message chunk lowers the
+   checksum, so every forgery needs a preimage. [A published Winternitz crate
+   shipped without this and was forgeable.](SECURITY.md#the-known-dangerous-parts)
+5. **The key is then dead.** `spent` is set on first withdrawal and the
+   remainder sweeps to a successor vault with a fresh key, in the same
+   instruction.
+
+### Parameters
+
+| | |
+|---|---|
+| Hash | SHA-256 |
+| Winternitz parameter *w* | 8 bits (255 hashes per chain) |
+| Chunks | 32 message + 2 checksum = **34** |
+| Signature size | **1,088 bytes** (34 × 32) |
+| Post-quantum security | 128 bits after Grover |
+
+1,088 bytes does not fit in one Solana transaction — the limit is 1,232 bytes
+including accounts and overhead — so a signature is uploaded in **five slices**
+and verified on the sixth instruction.
+
+---
+
+## Our own score
+
+The ten gates are a published instrument, and it would be strange to hand out
+a checklist and never stand on it. Scored against our own:
+
+| # | Gate | Points | Us |
+|---|---|---:|---|
+| 1 | Minting switched off | 8 | ✗ |
+| 2 | Freezing switched off | 7 | ✗ |
+| 3 | No hidden token mover | 8 | ✗ |
+| 4 | Liquidity locked | 6 | ✗ |
+| 5 | Top 10 holders under 35% | 6 | ✗ |
+| 6 | Upgrades behind a time lock | 12 | ✗ |
+| 7 | Live code matches an outside audit | 11 | ✗ |
+| 8 | Signers are separate people | 6 | ✗ |
+| 9 | Signing setup reviewed | 6 | ✗ |
+| 10 | Quantum key plan on file | 30 | **✓** |
+| | **Total** | **30 / 100** | |
+
+Five of those need a token, and no token has been launched. They score zero
+rather than being waived, because waiving a gate inflates a score and not
+inflating is the only thing the instrument is for.
+
+**[Dispute a gate →](https://github.com/sestra8/Medici-Vaulting/issues/new?template=gate_dispute.yml)**
+
+---
 
 ## Layout
 
 ```
 programs/medici-vault/src/
-  lib.rs            instructions and account validation
-  winternitz.rs     the signature scheme + its unit tests
-  state.rs          account layouts
-  errors.rs
-app/winternitz.ts   the same scheme, client side
-site/index.html     the explainer page: live hash demo, Watch Desk,
-                    readiness calculator, blackout plan
-scripts/
-  new-key.ts        generate a one-time key
-  serve.ts          serve the explainer page on localhost, no deps
-tests/
-  winternitz.test.ts    crypto tests, incl. Rust/TS agreement
-  vault.integration.ts  the on-chain walkthrough
-  vectors.json          cross-language test vectors
-docs/
-  WHERE-TO-GET-KEYS.md        wallets, faucets, the three kinds of key
-  HOW-THE-VAULT-WORKS.md      the scheme in plain English
-.github/workflows/test.yml    CI: both test suites + cross-language agreement
-```
+  winternitz.rs      the signature scheme + 6 unit tests
+  lib.rs             7 instructions: init, deposit, open, upload,
+                     execute, cancel, close
+  state.rs errors.rs
+  examples/vectors.rs  generates the cross-language test vectors
 
-This repository is public and holds the code, the tests and the explainer
-site. Operating and continuity documents are kept out of it on purpose —
-the continuity runbook describes how keys are held, which is a map for
-anyone planning to take them.
+app/winternitz.ts    the TypeScript mirror — must agree byte for byte
+tests/
+  vectors.json       committed output of the Rust generator
+  winternitz.test.ts 12 tests, enforce the two agree
+  vault.integration.ts
+
+scripts/
+  doctor.ts          10 environment checks
+  new-key.ts         generate a vault key
+  serve.ts           zero-dependency static server
+
+site/
+  index.html         the case
+  launchpad.html     the launchpad interface
+  console.html       the browser test console — 24 live checks
+  art/               six engraved plates, hand-authored SVG
+
+.devcontainer/       Codespaces: Rust + Node, Solana on demand
+MANUAL.md            install → deploy → test, assuming nothing
+```
 
 ### The Rust and the TypeScript must agree
 
-Both sides implement the same scheme. If they ever drift, a client could
-commit a public key it can never produce a valid signature for — funds in,
-nothing out, permanently.
+`examples/vectors.rs` generates; `winternitz.test.ts` reproduces exactly; CI
+fails if they diverge. Change one implementation and you change both, in the
+same commit:
 
-`tests/vectors.json` is generated by the Rust
-(`cargo run --example vectors`) and checked by the TypeScript tests. A drift
-fails the build instead of locking a vault.
+```bash
+cargo run --example vectors > tests/vectors.json
+npm test
+```
+
+---
 
 ## Toolchain
 
@@ -152,39 +243,38 @@ Pinned, because Anchor 1.x was a breaking release:
 | Rust | 1.97+ |
 | Node | 22+ |
 
-Notable Anchor 1.x changes this code already accounts for: the TypeScript
-package is `@anchor-lang/core` (not `@coral-xyz/anchor`), `CpiContext::new`
-takes a `Pubkey` rather than an `AccountInfo`, and
-`anchor_lang::solana_program::hash` is gone — SHA-256 now comes from the
-`solana-sha256-hasher` crate.
+Anchor 1.x changes this code already accounts for: the TypeScript package is
+`@anchor-lang/core` (not `@coral-xyz/anchor`), `CpiContext::new` takes a
+`Pubkey` rather than an `AccountInfo`, and `anchor_lang::solana_program::hash`
+is gone — SHA-256 now comes from the `solana-sha256-hasher` crate.
+
+> `solana airdrop` returns **HTTP 410** on devnet and the CLI misreports it as
+> a rate limit. Use a web faucet. Most tutorials still tell you otherwise.
+
+---
 
 ## What is not done
 
+- **Never deployed to any chain**, including devnet. Tested locally and
+  nowhere else.
 - Not audited by anyone outside this project
+- One maintainer, so no second signer — a real single point of failure that no
+  wording fixes
 - SOL only; no SPL token support
-- No front end
+- The retrofit path for existing tokens is designed and **not built**
 - No key-rotation tooling beyond `scripts/new-key.ts`
-- Worst-case verification is roughly 820k compute units, so
-  `execute_withdraw` needs an explicit compute-budget bump (the integration
-  test sets 1.4M)
+- Worst-case verification is ~820k compute units, so `execute_withdraw` needs
+  an explicit compute-budget bump (the integration test sets 1.4M)
+
+---
+
+## Contributing
+
+The most valuable contribution is a demonstration that part of this is wrong.
+See [CONTRIBUTING.md](CONTRIBUTING.md), and
+[SECURITY.md](SECURITY.md) first if it could move funds.
 
 ## Licence
 
-Apache-2.0
-
-## Shorts
-
-`tools/shorts/` renders vertical 1080×1920 H.264 video from an HTML
-template, for YouTube Shorts and the like.
-
-```bash
-python3 tools/shorts/render.py out/short.mp4 --fps 30
-```
-
-The animation is driven by `seek(t)` rather than by the clock, so rendering
-is deterministic: the same source always produces the same frames, and a
-short can be regenerated after a copy change instead of being re-edited.
-The figures on screen are computed by the page from a real SHA-256 digest,
-so they are the real values rather than a mock-up.
-
-Needs `playwright` (chromium) and `ffmpeg` with `libx264`.
+[Apache-2.0](LICENSE). The vault spec is published so it can be copied,
+broken, and built on.

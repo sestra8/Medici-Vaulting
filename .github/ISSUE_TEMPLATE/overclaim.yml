@@ -1,0 +1,29 @@
+name: We overclaimed
+description: A sentence on the site or in the docs says more than the code does
+labels: ["overclaim"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This project has a rule: **the word "safe" is never used as a promise**,
+        and nothing is described as protected, guaranteed or unhackable. If we
+        broke our own rule, that is a bug and this is the right place for it.
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: Page and section, or file and line.
+    validations:
+      required: true
+  - type: textarea
+    id: quote
+    attributes:
+      label: What it says
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why that is more than the code does
+    validations:
+      required: true

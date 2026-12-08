@@ -1,0 +1,57 @@
+name: Gate dispute
+description: One of the ten gates is wrong, weighted wrong, or gameable
+labels: ["gate-dispute"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The ten gates are a published instrument. If the instrument is wrong,
+        every score it produces is wrong — including our own 30/100. These
+        issues are wanted.
+  - type: dropdown
+    id: gate
+    attributes:
+      label: Which gate
+      options:
+        - "1 — Minting switched off (8)"
+        - "2 — Freezing switched off (7)"
+        - "3 — No hidden token mover (8)"
+        - "4 — Liquidity locked (6)"
+        - "5 — Top 10 holders under 35% (6)"
+        - "6 — Upgrades behind a time lock (12)"
+        - "7 — Live code matches an outside audit (11)"
+        - "8 — Signers are separate people (6)"
+        - "9 — Signing setup reviewed (6)"
+        - "10 — Quantum key plan on file (30)"
+        - The scoring as a whole
+        - The 80-point graduation threshold
+        - The six-month expiry
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong with it
+      options:
+        - It can be passed without doing the thing it claims to check
+        - It is weighted too heavily
+        - It is weighted too lightly
+        - It checks the wrong thing entirely
+        - It is unmeasurable as written
+        - It is missing — there should be a gate that is not there
+    validations:
+      required: true
+  - type: textarea
+    id: case
+    attributes:
+      label: The case
+      description: Concretely, how would a project pass this gate while still being dangerous? Or what does the weighting get wrong?
+    validations:
+      required: true
+  - type: textarea
+    id: instead
+    attributes:
+      label: What it should say instead
+      description: Optional. A replacement wording, or a weighting, if you have one.
+    validations:
+      required: false

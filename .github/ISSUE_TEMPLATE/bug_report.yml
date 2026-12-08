@@ -1,0 +1,66 @@
+name: Bug report
+description: Something does not do what it says it does
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **If this could be used to take funds or forge a signature, stop.**
+        Report it privately instead: [open a draft advisory](https://github.com/sestra8/Medici-Vaulting/security/advisories/new).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, and what it did instead of what you expected.
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Commit
+      description: Output of `git rev-parse --short HEAD`. This repo uses SHA-256 object IDs, so it will be long.
+    validations:
+      required: false
+  - type: dropdown
+    id: where
+    attributes:
+      label: Which part
+      options:
+        - winternitz.rs (the signature scheme, Rust)
+        - app/winternitz.ts (the signature scheme, TypeScript)
+        - lib.rs (the vault program)
+        - the test console in the browser
+        - the site
+        - MANUAL.md or the setup instructions
+        - something else
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where you were running it
+      options:
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Linux
+        - Windows via WSL2
+        - GitHub Codespaces
+        - a phone or tablet browser
+        - other
+    validations:
+      required: false
+  - type: textarea
+    id: output
+    attributes:
+      label: Exact output
+      description: Paste the real error. Paraphrasing an error message loses the part that identifies it.
+      render: shell
+    validations:
+      required: false
+  - type: textarea
+    id: checked
+    attributes:
+      label: What you checked, and what you did not
+      description: An honest gap is more useful than a confident guess. "I did not try it on devnet" is a good answer.
+    validations:
+      required: false
