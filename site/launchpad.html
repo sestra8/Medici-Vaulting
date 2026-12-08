@@ -448,6 +448,51 @@ footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40p
 .lamp-toggle svg{width:17px;height:17px}
 @media (max-width:760px){.lamp-toggle{display:none}}
 
+
+/* ═══════════ the florin ═══════════ */
+.florin-rig{display:grid;grid-template-columns:300px 1fr;gap:clamp(26px,5vw,56px);align-items:start}
+@media (max-width:860px){.florin-rig{grid-template-columns:1fr}.coin-stage{max-width:300px;margin-inline:auto}}
+.coin-stage{position:sticky;top:84px}
+.coin{position:relative;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 36% 30%, #2a2416 0%, #15120c 62%, #0c0a07 100%);
+  border:2px solid var(--gold);box-shadow:0 0 0 7px var(--surf-2),0 0 0 8px var(--line-2),
+  0 24px 50px rgba(0,0,0,.6);transition:filter .5s,border-color .5s,opacity .5s}
+.coin.spent{filter:grayscale(.85) brightness(.55);border-color:var(--line-3)}
+.coin-face{position:relative;display:grid;place-items:center}
+/* no CSS sizing: any fractional scale smears the modules and breaks scanning */
+#coinQR{background:#fff;border-radius:4px;display:block;image-rendering:pixelated;transition:opacity .5s}
+.coin.spent #coinQR{opacity:.2}
+.void-stamp{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;
+  font:500 30px/1 var(--mono);letter-spacing:.22em;color:var(--bad);opacity:0;
+  transform:rotate(-15deg) scale(1.5);transition:opacity .45s,transform .45s}
+.coin.spent .void-stamp{opacity:1;transform:rotate(-15deg) scale(1)}
+.coin-rim{position:absolute;inset:0;border-radius:50%;pointer-events:none}
+.roman{position:absolute;top:13px;left:50%;transform:translateX(-50%);
+  font:500 17px/1 var(--serif);color:var(--gold);letter-spacing:.1em}
+.coin-id{position:absolute;bottom:13px;left:50%;transform:translateX(-50%);
+  font:400 9.5px/1 var(--mono);letter-spacing:.11em;color:var(--fg-3);white-space:nowrap}
+.coin-state{margin:20px auto 0;max-width:30ch;text-align:center;font:400 12.5px/1.6 var(--mono);
+  letter-spacing:.05em;color:var(--fg-3)}
+.coin-state .led{display:inline-block;vertical-align:middle;margin-right:7px}
+.coin-state b{color:var(--ok)}
+.coin-state.spent b{color:var(--bad)}
+.coin-state .led{width:7px;height:7px;border-radius:50%;background:var(--ok);
+  box-shadow:0 0 0 3px var(--ok-bg);flex:none}
+.coin-state.spent .led{background:var(--bad);box-shadow:0 0 0 3px var(--bad-bg)}
+.step{padding:0 0 20px 44px;position:relative}
+.step::before{content:attr(data-n);position:absolute;left:0;top:-2px;width:28px;height:28px;
+  border:1px solid var(--line-2);border-radius:50%;display:grid;place-items:center;
+  font:500 12px/1 var(--mono);color:var(--gold);background:var(--surf-2)}
+.step h4{font:500 16px/1.3 var(--sans);letter-spacing:-.014em;margin:4px 0 8px;color:var(--fg)}
+.step p{font-size:14px;margin:0}
+.florin-log{font:400 12.5px/1.6 var(--mono);letter-spacing:.04em;color:var(--fg-3);
+  margin:16px 0 0;min-height:3em;border-left:2px solid var(--line-2);padding-left:14px}
+.florin-log b{color:var(--gold);font-weight:500}
+
+/* a disabled gold button must stay readable, not vanish */
+#spendBtn[disabled]{opacity:1;background:var(--surf-2);border-color:var(--line-2);color:var(--fg-3)}
+#spendBtn[disabled]:hover{background:var(--surf-2);border-color:var(--line-2)}
+
 </style>
 </head>
 <body>
@@ -485,7 +530,8 @@ footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40p
   <nav id="nav">
     <a href="#projects" class="on">Projects</a>
     <a href="#score">Readiness Score</a>
-    <a href="#for-projects">For projects</a>
+    <a href="#florin">The Florin</a>
+    <a href="#for-projects">Pricing</a>
     <a href="#risk">Risk</a>
     <a href="#faq">FAQ</a>
     <span class="navsep"></span>
@@ -877,6 +923,62 @@ footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40p
         <a class="btn gold" href="index.html#gates">Read all ten in full</a>
         <button class="btn" id="openSign2">Watch a signature get made</button>
       </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ══════════ THE FLORIN ══════════ -->
+<section id="florin"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">The Florin</p>
+    <h2>A key you can <em>hold.</em></h2>
+    <p>Every vault key here signs exactly once. That is not a rule we chose &mdash; it is how the mathematics works. The Florin makes it visible: a struck coin carrying one key, which is spent the moment you use it, and succeeded by the next.</p>
+  </div>
+
+  <div class="florin-rig">
+    <div class="coin-stage">
+      <div class="coin" id="coinWrap">
+        <div class="coin-face">
+          <canvas id="coinQR" width="220" height="220" aria-label="One-time key, encoded"></canvas>
+          <div class="void-stamp" id="voidStamp">SPENT</div>
+        </div>
+        <div class="coin-rim">
+          <span class="roman" id="coinNum">I</span>
+          <span class="coin-id" id="coinId">—</span>
+        </div>
+      </div>
+      <div class="coin-state" id="coinState">
+        <span class="led ok"></span><b>Live</b> &middot; this key has never signed
+      </div>
+    </div>
+
+    <div class="florin-copy">
+      <div class="step" data-n="1">
+        <h4>It is struck with a public key, not a serial number</h4>
+        <p>The etched code is the hash of one Winternitz public key. Anyone can read it and check it against the chain. Nothing secret is on the coin &mdash; the secret never leaves the machine you signed on.</p>
+      </div>
+      <div class="step" data-n="2">
+        <h4>Using it spends it, permanently</h4>
+        <p>A Winternitz key reveals part of itself every time it signs. Sign twice and the second signature leaks enough to forge a third. So the vault burns the key on first use and sweeps the remainder to a successor in the same instruction. The coin is now a record, not an instrument.</p>
+      </div>
+      <div class="step" data-n="3">
+        <h4>The next coin is already waiting</h4>
+        <p>The successor key exists before the first one is spent &mdash; it has to, or the sweep has nowhere to go. So a Florin is minted in series. What you end up holding is not a token. It is a ledger of ceremonies, in metal.</p>
+      </div>
+      <div class="btnrow" style="margin-top:22px">
+        <button class="btn gold" id="spendBtn">Authorise a withdrawal</button>
+        <button class="btn" id="resetBtn">Reset</button>
+      </div>
+      <p class="florin-log" id="florinLog">Press the button. Watch what happens to the key.</p>
+    </div>
+  </div>
+
+  <div class="two" style="margin-top:26px">
+    <div class="callout">
+      <b>Why metal.</b> A seed phrase on paper burns, fades and gets thrown out by someone clearing a drawer. In one peer-reviewed survey, over half of crypto users kept theirs in cloud storage or email, and 7% kept no backup at all. The coin carries only a public key, so losing it exposes nothing &mdash; but it survives the house fire that takes the paper.
+    </div>
+    <div class="callout warn">
+      <b>What the Florin is not.</b> It is not an investment, a collectible, or a store of value, and we will never describe it as one. It is a receipt for a key ceremony. If we told you it was worth something beyond the metal, we would be selling the exact thing this site exists to warn you about.
     </div>
   </div>
 </div></section>
@@ -1524,6 +1626,59 @@ document.getElementById('mnext').onclick = () => {
     if (r.top < innerHeight) { t.classList.add('rise-in', 'seen'); return; } // already visible: no flash
     t.classList.add('rise-in'); io.observe(t);
   });
+})();
+
+
+/* ══ the Florin: a one-time key you can hold ══ */
+(() => {
+  const coin = document.getElementById('coinWrap');
+  if (!coin || typeof QR === 'undefined') return;
+  const cv = document.getElementById('coinQR'), numEl = document.getElementById('coinNum'),
+        idEl = document.getElementById('coinId'), stateEl = document.getElementById('coinState'),
+        log = document.getElementById('florinLog'),
+        spendBtn = document.getElementById('spendBtn'), resetBtn = document.getElementById('resetBtn');
+  const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+  let n = 0, spent = false, busy = false;
+
+  // stand-in for a real public-key hash; the live system derives this from the seed
+  const freshKey = () => Array.from({length:16}, () =>
+    '0123456789abcdef'[Math.floor(Math.random()*16)]).join('');
+
+  function mint() {
+    const k = freshKey();
+    numEl.textContent = ROMAN[n] || (n + 1);
+    idEl.textContent = 'MDF-' + k.slice(0, 8).toUpperCase();
+    try { QR.draw(cv, 'medici:florin:' + (n + 1) + ':' + k, 5); }
+    catch (e) { log.innerHTML = 'Could not draw the key: ' + e.message; return; }
+    coin.classList.remove('spent'); stateEl.classList.remove('spent');
+    stateEl.innerHTML = '<span class="led"></span><b>Live</b> &middot; this key has never signed';
+    spent = false; spendBtn.disabled = false;
+  }
+
+  spendBtn.onclick = () => {
+    if (spent || busy) return;
+    busy = true; spendBtn.disabled = true;
+    log.innerHTML = 'Signing with key <b>' + idEl.textContent + '</b>&hellip;';
+    setTimeout(() => {
+      coin.classList.add('spent'); stateEl.classList.add('spent');
+      stateEl.innerHTML = '<span class="led"></span><b>Spent</b> &middot; signed once, cannot sign again';
+      spent = true;
+      log.innerHTML = 'Signed. The key revealed enough of itself that a second signature '
+        + 'would be forgeable, so the vault marked it <b>spent</b> and swept the remainder '
+        + 'to its successor in the same instruction.';
+      setTimeout(() => {
+        n++;
+        log.innerHTML += '<br><br>Minting <b>Florin ' + (ROMAN[n] || (n+1)) + '</b> on a fresh key.';
+        setTimeout(() => { mint(); busy = false; }, 420);
+      }, 1500);
+    }, 620);
+  };
+
+  resetBtn.onclick = () => { if (busy) return; n = 0; mint();
+    log.innerHTML = 'Back to the first coin. Press the button again.'; };
+
+  mint();
+  log.innerHTML = 'Press the button. Watch what happens to the key.';
 })();
 
 </script>
