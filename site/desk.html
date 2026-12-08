@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Medici · The Watch Desk</title>
+<meta name="description" content="Post-quantum and key-custody threat intelligence, scored for confidence and severity, with the argument attached.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════
+   Register: institutional. Near-black ground, hairline rules,
+   monospace for anything that is data, one accent. The type
+   does the work; nothing glows.
+   ═══════════════════════════════════════════════════════════ */
+:root{
+  --bg:#070910; --surf:#0b0e16; --surf-2:#10141e; --surf-3:#161b28;
+  --line:#1c2230; --line-2:#28303f; --line-3:#39445a;
+  --fg:#edeff4; --fg-2:#98a0b2; --fg-3:#5f6779;
+  --gold:#c9a356; --gold-hi:#e3c383; --gold-dim:rgba(201,163,86,.14);
+  --ok:#3fb981;  --ok-bg:rgba(63,185,129,.09);
+  --wait:#d4a03c; --wait-bg:rgba(212,160,60,.09);
+  --bad:#dd5f52; --bad-bg:rgba(221,95,82,.09);
+  --info:#5b93d4; --info-bg:rgba(91,147,212,.09);
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --serif:"EB Garamond",Georgia,serif;
+  --gut:clamp(18px,4vw,34px);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--fg);
+  font:400 15.5px/1.65 var(--sans);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+img,svg,canvas{max-width:100%;display:block}
+a{color:inherit}
+button{font-family:inherit;color:inherit}
+::selection{background:var(--gold);color:#07090f}
+
+/* ── the sky: one faint field, drawn once, never animated ── */
+#sky{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.34}
+.page{position:relative;z-index:1}
+
+.wrap{width:min(1240px,100% - var(--gut)*2);margin-inline:auto}
+.narrow{width:min(760px,100% - var(--gut)*2);margin-inline:auto}
+
+/* ── typography scale ── */
+.eyebrow{
+  font:500 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;
+  color:var(--fg-3);margin:0 0 18px;display:flex;align-items:center;gap:10px;
+}
+.eyebrow::before{content:"";width:22px;height:1px;background:var(--line-3);flex:none}
+h1{
+  font:500 clamp(38px,7.2vw,84px)/0.99 var(--sans);
+  letter-spacing:-.038em;margin:0 0 20px;
+}
+h1 em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--gold);letter-spacing:-.01em}
+h2{
+  font:500 clamp(26px,3.9vw,42px)/1.08 var(--sans);
+  letter-spacing:-.028em;margin:0 0 16px;
+}
+h2 em{font-family:var(--serif);font-style:italic;color:var(--gold);letter-spacing:-.005em}
+h3{font:500 17px/1.3 var(--sans);letter-spacing:-.008em;margin:0 0 10px}
+h4{font:500 13.5px/1.4 var(--sans);letter-spacing:0;margin:0 0 8px}
+p{margin:0 0 14px;color:var(--fg-2);max-width:68ch}
+p.lead{font-size:17.5px;line-height:1.6;color:var(--fg);max-width:60ch}
+.mono{font-family:var(--mono)}
+b,strong{color:var(--fg);font-weight:500}
+hr.rule{border:0;border-top:1px solid var(--line);margin:0}
+
+section{padding:clamp(56px,8vw,104px) 0;border-top:1px solid var(--line)}
+section.flush{border-top:0}
+
+/* ── announcement bar ── */
+.annc{
+  background:var(--surf-2);border-bottom:1px solid var(--line);
+  font:500 11.5px/1 var(--mono);letter-spacing:.06em;
+}
+.annc .wrap{display:flex;align-items:center;gap:12px;padding:11px 0;flex-wrap:wrap}
+.annc .dot{width:6px;height:6px;border-radius:50%;background:var(--wait);flex:none;
+  box-shadow:0 0 0 3px var(--wait-bg)}
+.annc b{color:var(--gold);font-weight:500}
+.annc .sep{color:var(--fg-3)}
+
+/* ── nav ── */
+header{
+  position:sticky;top:0;z-index:40;background:rgba(7,9,16,.86);
+  backdrop-filter:blur(14px) saturate(1.3);border-bottom:1px solid var(--line);
+}
+header .wrap{display:flex;align-items:center;gap:26px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex:none}
+.brand .mk{width:28px;height:28px;flex:none}
+.brand b{font-family:var(--serif);font-size:19.5px;font-weight:500;letter-spacing:.005em}
+.brand span{font:500 9px/1 var(--mono);letter-spacing:.17em;color:var(--fg-3);
+  border:1px solid var(--line-2);padding:3px 5px;border-radius:2px}
+nav{display:flex;align-items:center;gap:3px;margin-left:auto}
+nav a{
+  font:400 13px/1 var(--sans);letter-spacing:0;color:var(--fg-2);
+  text-decoration:none;padding:9px 11px;border-radius:3px;transition:color .14s,background .14s;
+}
+nav a:hover{color:var(--fg);background:var(--surf-2)}
+nav a.on{color:var(--fg)}
+.navsep{width:1px;height:20px;background:var(--line-2);margin:0 8px;flex:none}
+
+/* ── buttons ── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font:500 13px/1 var(--sans);letter-spacing:0;
+  padding:11px 17px;border:1px solid var(--line-2);background:transparent;
+  color:var(--fg);border-radius:3px;cursor:pointer;text-decoration:none;
+  transition:border-color .15s,background .15s,color .15s;white-space:nowrap;
+}
+.btn:hover{border-color:var(--line-3);background:var(--surf-2)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#0a0c12;font-weight:600}
+.btn.gold:hover{background:var(--gold-hi);border-color:var(--gold-hi)}
+.btn.lg{padding:14px 22px;font-size:14px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn[disabled]:hover{border-color:var(--line-2);background:transparent}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* ── status pill ── */
+.pill{
+  display:inline-flex;align-items:center;gap:9px;
+  font:500 11px/1 var(--mono);letter-spacing:.07em;
+  border:1px solid var(--line-2);background:var(--surf-2);
+  padding:7px 12px;border-radius:999px;color:var(--fg-2);
+}
+.pill .led{width:6px;height:6px;border-radius:50%;flex:none}
+.pill .led.wait{background:var(--wait);box-shadow:0 0 0 3px var(--wait-bg)}
+.pill .led.ok{background:var(--ok);box-shadow:0 0 0 3px var(--ok-bg)}
+.pill b{color:var(--fg);font-weight:500}
+.pill .d{color:var(--fg-3)}
+
+/* ── badges ── */
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  font:500 10.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;
+  padding:5px 8px;border-radius:2px;border:1px solid;
+}
+.badge.ok{color:var(--ok);border-color:rgba(63,185,129,.3);background:var(--ok-bg)}
+.badge.wait{color:var(--wait);border-color:rgba(212,160,60,.3);background:var(--wait-bg)}
+.badge.bad{color:var(--bad);border-color:rgba(221,95,82,.3);background:var(--bad-bg)}
+.badge.none{color:var(--fg-3);border-color:var(--line-2);background:transparent}
+.badge.info{color:var(--info);border-color:rgba(91,147,212,.3);background:var(--info-bg)}
+
+/* ── hero ── */
+.hero{padding:clamp(60px,10vw,128px) 0 clamp(46px,6vw,74px);position:relative}
+.hero-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:clamp(28px,5vw,64px);align-items:center}
+.hero h1{max-width:15ch}
+.hero p.lead{margin-bottom:26px}
+.hero-art{position:relative}
+.hero-art svg{width:100%;height:auto;display:block}
+
+/* ── "built on" strip ── */
+.strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  background:var(--surf);padding:22px 0}
+.strip-l{font:500 10px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;
+  color:var(--fg-3);margin:0 0 14px}
+.strip-items{display:flex;gap:0;flex-wrap:wrap;align-items:stretch}
+.strip-items div{
+  font:500 13px/1 var(--mono);letter-spacing:.04em;color:var(--fg-2);
+  padding:7px 20px 7px 0;margin-right:20px;border-right:1px solid var(--line-2);
+}
+.strip-items div:last-child{border-right:0}
+.strip .note{font-size:12.5px;color:var(--fg-3);margin:14px 0 0;max-width:none}
+
+/* ── two-audience split ── */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line)}
+.split > div{padding:clamp(24px,3.4vw,38px)}
+.split > div + div{border-left:1px solid var(--line)}
+.split .who{font:500 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;
+  color:var(--gold);margin:0 0 14px}
+.split h3{font-size:clamp(19px,2.4vw,25px);font-weight:400;letter-spacing:-.022em;line-height:1.2}
+
+/* ── stat triplet ── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line)}
+.stat{padding:clamp(20px,2.8vw,32px);border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat .n{
+  font:500 clamp(30px,5.2vw,54px)/1 var(--mono);letter-spacing:-.03em;
+  color:var(--fg);margin:0 0 9px;font-variant-numeric:tabular-nums;
+}
+.stat.hl .n{color:var(--gold)}
+.stat .l{font:400 12.5px/1.4 var(--sans);color:var(--fg-2);margin:0}
+.stat .s{font:400 11px/1.4 var(--mono);letter-spacing:.04em;color:var(--fg-3);margin:6px 0 0}
+
+/* ── feature triad ── */
+.triad{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
+  border:1px solid var(--line)}
+.triad > div{background:var(--bg);padding:clamp(22px,3vw,32px)}
+.triad .ico{width:30px;height:30px;margin:0 0 18px;color:var(--gold)}
+.triad p{font-size:14.5px;margin:0}
+
+/* ── project cards ── */
+.filters{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 22px}
+.fbtn{
+  font:500 11.5px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;
+  padding:8px 13px;border:1px solid var(--line-2);background:transparent;
+  color:var(--fg-3);border-radius:2px;cursor:pointer;transition:all .14s;
+}
+.fbtn:hover{color:var(--fg-2);border-color:var(--line-3)}
+.fbtn.on{color:#0a0c12;background:var(--gold);border-color:var(--gold)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(316px,1fr));gap:16px}
+.card{
+  border:1px solid var(--line);background:var(--surf);
+  display:flex;flex-direction:column;transition:border-color .16s;
+}
+.card:hover{border-color:var(--line-3)}
+.card.hidden{display:none}
+.card-h{display:flex;align-items:flex-start;gap:13px;padding:19px 19px 15px;min-height:92px}
+.card-mk{
+  width:40px;height:40px;flex:none;border:1px solid var(--line-2);border-radius:3px;
+  display:grid;place-items:center;font:500 15px/1 var(--serif);color:var(--gold);
+  background:var(--surf-2);
+}
+.card-h .t{flex:1;min-width:0}
+.card-h h3{margin:0 0 4px;font-size:15.5px}
+.card-h .sub{font:400 11.5px/1.3 var(--mono);letter-spacing:.05em;color:var(--fg-3)}
+.card-m{border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr}
+.card-m > div{padding:13px 19px;border-top:1px solid var(--line);min-height:74px}
+.card-m > div:nth-child(1),.card-m > div:nth-child(2){border-top:0}
+.card-m > div:nth-child(odd){border-right:1px solid var(--line)}
+.card-m .k{font:400 10.5px/1 var(--mono);letter-spacing:.11em;text-transform:uppercase;
+  color:var(--fg-3);margin:0 0 6px}
+.card-m .v{font:500 15px/1 var(--mono);letter-spacing:-.01em;color:var(--fg);
+  font-variant-numeric:tabular-nums}
+.card-m .v.ok{color:var(--ok)} .card-m .v.bad{color:var(--bad)} .card-m .v.wait{color:var(--wait)}
+.card-f{padding:14px 19px;border-top:1px solid var(--line);margin-top:auto;
+  display:flex;align-items:center;gap:10px;justify-content:space-between}
+
+/* score meter */
+.meter{height:3px;background:var(--surf-3);border-radius:2px;overflow:hidden;margin:8px 0 0}
+.meter i{display:block;height:100%;background:var(--gold);border-radius:2px}
+.meter i.ok{background:var(--ok)} .meter i.bad{background:var(--bad)}
+
+/* ── readiness score (the Legion Score analogue) ── */
+.score-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(28px,5vw,56px);align-items:start}
+.comp{border:1px solid var(--line);background:var(--surf)}
+.comp-row{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:flex-start}
+.comp-row:last-child{border-bottom:0}
+.comp-row .w{font:400 22px/1 var(--mono);color:var(--gold);flex:none;width:44px;
+  letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.comp-row .b{flex:1;min-width:0}
+.comp-row h4{margin:0 0 5px}
+.comp-row p{font-size:13.5px;margin:0;color:var(--fg-3)}
+.comp-tot{padding:15px 20px;background:var(--surf-2);border-top:1px solid var(--line-2);
+  display:flex;justify-content:space-between;align-items:baseline;gap:18px;
+  font:500 10.5px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3)}
+.comp-tot b{font:500 14px/1.35 var(--sans);color:var(--fg);letter-spacing:0;
+  text-transform:none;text-align:right}
+.plate{margin:34px 0 0;padding:0;max-width:280px}
+.plate svg{width:100%;height:auto;display:block;opacity:.9}
+.plate figcaption{font:400 12.5px/1.6 var(--sans);color:var(--fg-3);margin:14px 0 0;max-width:34ch}
+.comp-tot b.fig{font-family:var(--mono);font-size:17px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+
+/* ── gates table ── */
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{
+  font:500 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;
+  color:var(--fg-3);text-align:left;padding:11px 13px;border-bottom:1px solid var(--line-2);
+  white-space:nowrap;
+}
+.tbl td{padding:12px 13px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--fg-2)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.n{font-family:var(--mono);color:var(--fg-3);width:30px;font-variant-numeric:tabular-nums}
+.tbl td.r{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--fg)}
+.tbl td b{color:var(--fg)}
+.tbl-wrap{border:1px solid var(--line);background:var(--surf);overflow-x:auto}
+
+/* ── FAQ accordion ── */
+.faq{border:1px solid var(--line);background:var(--surf)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq details:last-child{border-bottom:0}
+.faq summary{
+  padding:19px 22px;cursor:pointer;list-style:none;display:flex;gap:16px;align-items:center;
+  font:400 16px/1.35 var(--sans);letter-spacing:-.015em;color:var(--fg);
+  transition:background .14s;
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{background:var(--surf-2)}
+.faq summary::after{
+  content:"+";margin-left:auto;font:400 20px/1 var(--mono);color:var(--gold);flex:none;
+  transition:transform .18s;
+}
+.faq details[open] summary::after{content:"\2212"}
+.faq .a{padding:0 22px 20px 54px}
+.faq .a p{font-size:14.5px;margin:0 0 11px}
+.faq .a p:last-child{margin:0}
+.faq summary .qn{font:500 11px/1 var(--mono);color:var(--fg-3);flex:none;letter-spacing:.06em}
+
+/* ── callout ── */
+.callout{
+  border:1px solid var(--line-2);border-left:2px solid var(--gold);
+  background:var(--surf-2);padding:15px 18px;margin:0 0 16px;
+  font-size:14px;line-height:1.6;color:var(--fg-2);
+}
+.callout b{color:var(--fg)}
+.callout.warn{border-left-color:var(--bad)}
+
+/* ── footer ── */
+footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40px,6vw,64px) 0 32px}
+.fcols{display:grid;grid-template-columns:1.5fr repeat(4,1fr);gap:clamp(20px,3vw,36px);
+  padding-bottom:34px;border-bottom:1px solid var(--line)}
+.fcol h5{font:500 10.5px/1 var(--mono);letter-spacing:.17em;text-transform:uppercase;
+  color:var(--fg-3);margin:0 0 15px}
+.fcol a,.fcol span{display:block;font-size:13.5px;color:var(--fg-2);text-decoration:none;
+  padding:4px 0;transition:color .14s}
+.fcol a:hover{color:var(--fg)}
+.fcol span{color:var(--fg-3)}
+.fcol span::after{content:" — not yet";font-family:var(--mono);font-size:10.5px;letter-spacing:.06em}
+.fbrand p{font-size:13px;color:var(--fg-3);margin:14px 0 0;max-width:38ch}
+.fdisc{padding-top:26px;font-size:12.5px;line-height:1.75;color:var(--fg-3);max-width:none}
+.fdisc b{color:var(--fg-2);font-weight:500}
+.fbot{padding-top:20px;margin-top:20px;border-top:1px solid var(--line);
+  display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;
+  font:400 11.5px/1.6 var(--mono);letter-spacing:.05em;color:var(--fg-3)}
+
+/* ── deal page / panels ── */
+.panel{border:1px solid var(--line);background:var(--surf);padding:clamp(20px,2.8vw,30px);margin:0 0 16px}
+.panel > h3{display:flex;align-items:center;gap:11px;margin:0 0 18px;
+  font:500 11px/1 var(--mono);letter-spacing:.17em;text-transform:uppercase;color:var(--fg-3)}
+.panel > h3::after{content:"";flex:1;height:1px;background:var(--line)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:9px 20px;font-size:13.5px}
+.kv .k{color:var(--fg-3)}
+.kv .v{font-family:var(--mono);text-align:right;color:var(--fg);font-variant-numeric:tabular-nums}
+.att{display:grid;gap:9px}
+.att-row{display:flex;align-items:center;gap:13px;padding:13px 15px;border:1px solid var(--line);
+  background:var(--surf-2);border-radius:3px}
+.att-row .t{flex:1;min-width:0}
+.att-row .t b{display:block;font-size:14px;font-weight:500;letter-spacing:0}
+.att-row .t i{font-style:normal;font-size:12.5px;color:var(--fg-3)}
+.att-row.absent{opacity:.62}
+
+/* ── signing modal ── */
+.scrim{
+  position:fixed;inset:0;z-index:90;background:rgba(3,4,8,.86);
+  backdrop-filter:blur(5px);display:none;place-items:center;padding:20px;
+}
+.scrim.on{display:grid}
+.modal{
+  width:min(600px,100%);max-height:90vh;display:flex;flex-direction:column;
+  background:var(--bg);border:1px solid var(--line-2);border-radius:4px;
+  box-shadow:0 40px 90px rgba(0,0,0,.6);
+}
+.mhead{display:flex;align-items:center;gap:14px;padding:18px 22px;border-bottom:1px solid var(--line)}
+.mhead h3{margin:0;font:500 11px/1 var(--mono);letter-spacing:.17em;text-transform:uppercase;color:var(--fg-3)}
+.x{margin-left:auto;background:none;border:0;color:var(--fg-3);font-size:24px;line-height:1;
+  cursor:pointer;padding:0 2px;transition:color .14s}
+.x:hover{color:var(--fg)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+.stp{
+  font:500 10.5px/1 var(--mono);letter-spacing:.07em;padding:12px 6px;text-align:center;
+  color:var(--fg-3);border-right:1px solid var(--line);border-bottom:2px solid transparent;
+}
+.stp:last-child{border-right:0}
+.stp.on{color:var(--gold);border-bottom-color:var(--gold)}
+.stp.done{color:var(--ok)}
+.mbody{padding:24px 22px;overflow-y:auto;flex:1}
+.mbody h4{font-size:19px;font-weight:400;letter-spacing:-.022em;margin:0 0 14px;color:var(--fg)}
+.mbody p{font-size:14px}
+.mbody table{width:100%;border-collapse:collapse;font-size:13.5px;margin:0}
+.mbody table td{padding:9px 0;border-bottom:1px solid var(--line);color:var(--fg-2)}
+.mbody table td.r{text-align:right;font-family:var(--mono);color:var(--fg)}
+.mbody table tr:last-child td{border-bottom:0}
+.qrbox{background:#fff;padding:14px;border-radius:3px;width:fit-content;margin:0 auto 10px}
+.qrbox canvas{display:block;image-rendering:pixelated}
+.qrcap{font:400 11px/1.5 var(--mono);letter-spacing:.05em;color:var(--fg-3);
+  text-align:center;margin:0 0 18px}
+.mfoot{display:flex;align-items:center;gap:10px;padding:16px 22px;border-top:1px solid var(--line)}
+.mfoot .sp{flex:1}
+
+/* ── misc ── */
+.hr-lbl{display:flex;align-items:center;gap:14px;margin:0 0 26px}
+.hr-lbl span{font:500 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--fg-3)}
+.hr-lbl::after{content:"";flex:1;height:1px;background:var(--line)}
+.sec-head{margin:0 0 clamp(26px,4vw,42px);max-width:72ch}
+.sec-head p{margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,4vw,46px)}
+.cta-band{text-align:center;padding:clamp(56px,9vw,110px) 0}
+.cta-band h2{max-width:22ch;margin-inline:auto}
+.cta-band .btnrow{justify-content:center;margin-top:26px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ── responsive ── */
+@media (max-width:1000px){
+  .hero-grid{grid-template-columns:1fr;gap:34px}
+  .hero-art{max-width:460px}
+  .score-grid{grid-template-columns:1fr}
+  .fcols{grid-template-columns:1fr 1fr 1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat:nth-child(2){border-right:0}
+  .stat:nth-child(3),.stat:nth-child(4){border-top:1px solid var(--line)}
+}
+@media (max-width:760px){
+  .triad{grid-template-columns:1fr}
+  .split{grid-template-columns:1fr}
+  .split > div + div{border-left:0;border-top:1px solid var(--line)}
+  .two{grid-template-columns:1fr}
+  nav{display:none}
+  nav.m{display:flex;position:fixed;inset:62px 0 auto;background:var(--bg);
+    border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;padding:8px;gap:2px}
+  nav.m a{padding:13px 14px;font-size:15px}
+  .navsep{display:none}
+  .burger{display:grid !important}
+  .faq .a{padding-left:22px}
+}
+@media (max-width:560px){
+  .fcols{grid-template-columns:1fr 1fr}
+  .stats{grid-template-columns:1fr}
+  .stat{border-right:0;border-top:1px solid var(--line)}
+  .stat:first-child{border-top:0}
+}
+.burger{display:none;width:34px;height:34px;place-items:center;background:none;
+  border:1px solid var(--line-2);border-radius:3px;cursor:pointer;margin-left:auto}
+.burger svg{width:16px;height:16px}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;scroll-behavior:auto}}
+
+/* ═══════════════ the desk ═══════════════ */
+.desk-grid{display:grid;grid-template-columns:1fr 352px;gap:clamp(20px,3vw,34px);align-items:start}
+@media (max-width:1020px){.desk-grid{grid-template-columns:1fr}}
+
+/* brief card */
+.brief{border:1px solid var(--line);background:var(--surf);margin:0 0 14px}
+.brief-h{padding:17px 20px;display:flex;gap:14px;align-items:flex-start;border-bottom:1px solid var(--line)}
+.marks{display:flex;flex-direction:column;gap:5px;flex:none;width:52px}
+.mk{font:500 10.5px/1 var(--mono);letter-spacing:.08em;padding:5px 6px;border-radius:2px;
+  text-align:center;border:1px solid}
+.mk.q{color:var(--info);border-color:rgba(91,147,212,.3);background:var(--info-bg)}
+.mk.s1,.mk.s2{color:var(--fg-3);border-color:var(--line-2);background:transparent}
+.mk.s3{color:var(--wait);border-color:rgba(212,160,60,.3);background:var(--wait-bg)}
+.mk.s4{color:var(--bad);border-color:rgba(221,95,82,.3);background:var(--bad-bg)}
+.brief-h .t{flex:1;min-width:0}
+.brief-h h3{font:400 16.5px/1.33 var(--sans);letter-spacing:-.016em;margin:0 0 7px;color:var(--fg)}
+.brief-meta{font:400 11px/1 var(--mono);letter-spacing:.06em;color:var(--fg-3);
+  display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.brief-meta .id{color:var(--gold)}
+.brief-b{padding:17px 20px}
+.brief-b p{font-size:14px;margin:0 0 11px}
+.brief-b p:last-child{margin:0}
+.brief-b .sowhat{border-left:2px solid var(--gold);padding:0 0 0 14px;margin:14px 0 0}
+.brief-b .sowhat b{display:block;font:500 10px/1 var(--mono);letter-spacing:.17em;
+  text-transform:uppercase;color:var(--fg-3);margin:0 0 7px}
+.brief-f{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:9px;
+  flex-wrap:wrap;align-items:center}
+.brief-f .sp{flex:1}
+.tiny{font:500 11px/1 var(--mono);letter-spacing:.06em;color:var(--fg-3);
+  background:none;border:0;cursor:pointer;padding:6px 0;transition:color .14s}
+.tiny:hover{color:var(--gold)}
+
+/* the floor — community */
+.floor{border-top:1px solid var(--line);background:var(--surf-2);display:none}
+.floor.open{display:block}
+.floor-h{padding:13px 20px;border-bottom:1px solid var(--line);
+  font:500 10.5px/1 var(--mono);letter-spacing:.17em;text-transform:uppercase;color:var(--fg-3);
+  display:flex;align-items:center;gap:10px}
+.floor-h .ct{color:var(--gold)}
+.post{padding:15px 20px;border-bottom:1px solid var(--line);display:flex;gap:13px}
+.post:last-of-type{border-bottom:0}
+.av{width:32px;height:32px;flex:none;border-radius:50%;border:1px solid var(--line-2);
+  background:var(--surf-3);display:grid;place-items:center;
+  font:500 12px/1 var(--mono);color:var(--fg-3)}
+.post .b{flex:1;min-width:0}
+.post .who{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:0 0 6px}
+.post .who b{font:500 13.5px/1 var(--sans);color:var(--fg)}
+.post .who span{font:400 11.5px/1 var(--mono);color:var(--fg-3)}
+.post .txt{font-size:14px;line-height:1.55;color:var(--fg-2);margin:0}
+.post .why{margin:9px 0 0;font:400 10.5px/1.4 var(--mono);letter-spacing:.05em;color:var(--fg-3);
+  display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.why code{background:var(--surf-3);border:1px solid var(--line);border-radius:2px;
+  padding:3px 6px;color:var(--gold);font-size:10px}
+.stance{font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  padding:4px 7px;border-radius:2px;border:1px solid;flex:none}
+.stance.agree{color:var(--ok);border-color:rgba(63,185,129,.3);background:var(--ok-bg)}
+.stance.dispute{color:var(--bad);border-color:rgba(221,95,82,.3);background:var(--bad-bg)}
+.stance.context{color:var(--info);border-color:rgba(91,147,212,.3);background:var(--info-bg)}
+
+/* join strip */
+.join{border:1px solid var(--line-2);background:var(--surf-2);padding:15px 18px;
+  display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:0 0 20px}
+.join .k{font:500 13px/1 var(--mono);letter-spacing:.06em;color:var(--gold);
+  border:1px solid var(--line-3);border-radius:3px;padding:8px 12px;background:var(--bg)}
+.join p{margin:0;font-size:13.5px;flex:1;min-width:240px}
+
+/* rule table */
+.rules{border:1px solid var(--line);background:var(--surf)}
+.rule{padding:13px 17px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:flex-start}
+.rule:last-child{border-bottom:0}
+.rule .op{font:500 10px/1 var(--mono);letter-spacing:.1em;flex:none;width:62px;padding-top:2px}
+.rule .op.inc{color:var(--ok)} .rule .op.exc{color:var(--bad)}
+.rule .d{flex:1;min-width:0;font-size:13.5px;color:var(--fg-2)}
+.rule .d code{font-family:var(--mono);font-size:12px;color:var(--gold);
+  background:var(--surf-3);padding:2px 5px;border-radius:2px;border:1px solid var(--line)}
+
+/* side rail */
+.rail{position:sticky;top:76px}
+.rail .panel{margin-bottom:14px}
+.rail .panel:last-child{margin-bottom:0}
+.statline{display:flex;justify-content:space-between;align-items:baseline;
+  padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.statline:last-child{border-bottom:0}
+.statline span{color:var(--fg-3)}
+.statline b{font-family:var(--mono);color:var(--fg);font-variant-numeric:tabular-nums}
+
+/* debate prompt */
+.prompt{border:1px solid var(--line-2);border-left:2px solid var(--gold);background:var(--surf-2);
+  padding:16px 18px;margin:0 0 12px}
+.prompt .pq{font:400 15.5px/1.4 var(--sans);letter-spacing:-.012em;color:var(--fg);margin:0 0 9px}
+.prompt .pm{font:400 11px/1 var(--mono);letter-spacing:.07em;color:var(--fg-3)}
+
+/* cadence bars */
+.cadence{display:flex;gap:3px;align-items:flex-end;height:46px;margin:14px 0 8px}
+.cadence i{flex:1;background:var(--surf-3);border-radius:1px;min-height:3px;display:block}
+.cadence i.on{background:var(--gold)}
+.cadence i.lo{background:var(--line-3)}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="page">
+
+<div class="annc"><div class="wrap">
+  <span class="dot"></span>
+  <span>Desk status: <b>live, publishing</b></span>
+  <span class="sep">&middot;</span>
+  <span>last brief <b>6 days ago</b></span>
+  <span class="sep">&middot;</span>
+  <span>slow-week protocol <b>armed</b></span>
+</div></div>
+
+<header><div class="wrap">
+  <a class="brand" href="index.html">
+    <svg class="mk" viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="16" cy="16" r="15" fill="none" stroke="var(--line-3)" stroke-width="1"/>
+      <circle cx="16" cy="6.6" r="3.1" fill="var(--gold)"/>
+      <circle cx="8.2" cy="12.4" r="3.1" fill="var(--gold)" opacity=".82"/>
+      <circle cx="23.8" cy="12.4" r="3.1" fill="var(--gold)" opacity=".82"/>
+      <circle cx="8.2" cy="20.6" r="3.1" fill="var(--gold)" opacity=".64"/>
+      <circle cx="23.8" cy="20.6" r="3.1" fill="var(--gold)" opacity=".64"/>
+      <circle cx="16" cy="26" r="3.1" fill="var(--gold)" opacity=".46"/>
+    </svg>
+    <b>Medici</b><span>DESK</span>
+  </a>
+  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 4h14M1 8h14M1 12h14"/></svg>
+  </button>
+  <nav id="nav">
+    <a href="#feed" class="on">Feed</a>
+    <a href="#floor">The Floor</a>
+    <a href="#rules">Matching rules</a>
+    <a href="#slow">Slow weeks</a>
+    <span class="navsep"></span>
+    <a href="launchpad.html">Launchpad</a>
+    <a href="yield.html">Yield</a>
+    <a href="index.html">The case</a>
+  </nav>
+</div></header>
+
+<!-- ══════ hero ══════ -->
+<div class="hero" style="padding-bottom:40px"><div class="wrap">
+  <p class="eyebrow">Threat intelligence &middot; free, always</p>
+  <h1 style="max-width:18ch">The news, <em>and the argument about it.</em></h1>
+  <p class="lead">Every brief carries how sure we are and how much it matters, scored separately. Then it gets handed to the people who disagree with it.</p>
+  <div class="btnrow">
+    <a class="btn gold lg" href="#floor">See how the floor works</a>
+    <a class="btn lg" href="#rules">Read the matching rules</a>
+  </div>
+</div></div>
+
+<!-- ══════ the join key ══════ -->
+<div class="strip"><div class="wrap">
+  <p class="strip-l">How a post reaches this page</p>
+  <div class="join">
+    <span class="k">#MediciDesk</span>
+    <p>Put that tag in a public post on X along with a brief's ID, and the post is eligible to appear here. That is the whole mechanism. There is no application, no allowlist, and <b>no secret</b>.</p>
+  </div>
+  <p class="note" style="margin:0"><b>We were asked for a private filter and decided against it.</b> A desk whose selection rule is hidden cannot be audited, and an unauditable filter is indistinguishable from a rigged one &mdash; which is the exact failure this desk exists to report on. So the rule is public, versioned in the repository, and every post displayed shows the clause that matched it. You can disagree with the rule. You cannot be confused about what it was.</p>
+</div></div>
+
+<!-- ══════ feed + floor ══════ -->
+<section id="feed"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">The feed</p>
+    <h2>Ten briefs. <em>One scale we got wrong.</em></h2>
+    <p>Filter by how certain we are and how much it matters. Corrections appear in the same place as the original and are never edited away.</p>
+  </div>
+
+  <div class="deskbar" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:22px">
+    <div class="field" style="flex:1;min-width:190px">
+      <label for="q" class="eyebrow" style="margin-bottom:8px">Search</label>
+      <input id="q" type="search" placeholder="quantum, authority, exchange&hellip;"
+        style="width:100%;background:var(--surf-2);border:1px solid var(--line-2);border-radius:3px;
+        padding:10px 12px;color:var(--fg);font:400 13.5px/1 var(--sans)">
+    </div>
+    <div class="field">
+      <label for="fsev" class="eyebrow" style="margin-bottom:8px">Severity</label>
+      <select id="fsev" style="background:var(--surf-2);border:1px solid var(--line-2);border-radius:3px;
+        padding:10px 12px;color:var(--fg);font:400 13.5px/1 var(--sans)">
+        <option value="0">Any</option><option value="2">S2+</option>
+        <option value="3">S3+</option><option value="4">S4 only</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="fconf" class="eyebrow" style="margin-bottom:8px">Confidence</label>
+      <select id="fconf" style="background:var(--surf-2);border:1px solid var(--line-2);border-radius:3px;
+        padding:10px 12px;color:var(--fg);font:400 13.5px/1 var(--sans)">
+        <option value="0">Any</option><option value="3">Q3+</option><option value="4">Q4 only</option>
+      </select>
+    </div>
+    <span class="deskcount eyebrow" id="deskCount" style="margin:0 0 12px"></span>
+  </div>
+
+  <div class="desk-grid">
+    <div id="briefs"></div>
+    <aside class="rail">
+      <div class="panel">
+        <h3>Desk record</h3>
+        <div class="statline"><span>Briefs published</span><b>10</b></div>
+        <div class="statline"><span>Corrections issued</span><b>1</b></div>
+        <div class="statline"><span>At Q4 (primary source)</span><b>8 of 10</b></div>
+        <div class="statline"><span>Median days to publish</span><b>1</b></div>
+        <div class="statline"><span>Floor posts shown</span><b>0 &mdash; preview</b></div>
+        <p style="font-size:13px;margin:14px 0 0;color:var(--fg-3)">The correction was ours and it was about this desk: the severity scale defined S4 as &ldquo;money lost&rdquo;, so a brief where nothing was lost displayed that label anyway. The rating was right and the scale was wrong. S4 now reads &ldquo;critical&rdquo;.</p>
+      </div>
+      <div class="panel">
+        <h3>Publishing cadence</h3>
+        <div class="cadence" aria-hidden="true">
+          <i class="on" style="height:70%"></i><i class="lo" style="height:18%"></i>
+          <i class="on" style="height:44%"></i><i class="on" style="height:92%"></i>
+          <i class="lo" style="height:12%"></i><i class="lo" style="height:12%"></i>
+          <i class="on" style="height:58%"></i><i class="lo" style="height:26%"></i>
+          <i class="on" style="height:80%"></i><i class="lo" style="height:12%"></i>
+          <i class="on" style="height:36%"></i><i class="lo" style="height:18%"></i>
+        </div>
+        <p style="font-size:13px;margin:0;color:var(--fg-3)">Twelve weeks. The short bars are weeks where nothing happened worth reporting, and we did not invent anything to fill them.</p>
+      </div>
+      <div class="panel" style="border-left:2px solid var(--gold)">
+        <h3>Verify it yourself</h3>
+        <p style="font-size:13.5px;margin:0 0 12px">Every brief links its primary sources. Do not take the summary &mdash; open the document.</p>
+        <p style="font-size:13.5px;margin:0">On X you can reply to any post with <b>@grok is this accurate</b> and get a second reading in the thread. We do not run that, cannot influence it, and will not remove a reply that contradicts us.</p>
+      </div>
+    </aside>
+  </div>
+</div></section>
+
+<!-- ══════ the floor ══════ -->
+<section id="floor"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">The Floor</p>
+    <h2>Three stances, <em>and dispute is one of them.</em></h2>
+    <p>A post that reaches the floor is tagged by what it is doing to the brief, not by whether we liked it. The three tags are agree, add context, and dispute &mdash; and dispute is deliberately the easiest one to earn.</p>
+  </div>
+  <div class="triad">
+    <div>
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+        <path d="M4 12.6l5 5L20 6.6"/>
+      </svg>
+      <h3>Agree</h3>
+      <p>Confirms the brief, usually with a second source or first-hand observation. The least interesting of the three, and we show it last.</p>
+    </div>
+    <div>
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+        <circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.4v.9"/>
+      </svg>
+      <h3>Add context</h3>
+      <p>Something true the brief left out: a prior incident, an upstream dependency, a number we rounded badly. Most of the value on the floor lands here.</p>
+    </div>
+    <div>
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+        <path d="M12 3.2L21 19H3z"/><path d="M12 9.6v4M12 16.3v.9"/>
+      </svg>
+      <h3>Dispute</h3>
+      <p>Says the brief is wrong. These are pinned to the top of the thread, not buried, and a sustained dispute becomes a correction with the disputer credited by name.</p>
+    </div>
+  </div>
+  <div class="callout warn" style="margin-top:20px">
+    <b>What the floor is not.</b> It is not a price channel, a shill board, or a place to post a contract address. Those three exclusions are enforced by the matching rules below and exist because every one of them is how people get robbed in a comment section. Scammers reply to breaking security news with an address within minutes, because panic is when people click.
+  </div>
+</div></section>
+
+<!-- ══════ matching rules ══════ -->
+<section id="rules"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">Matching rules &middot; v1.0 &middot; versioned in the repository</p>
+    <h2>Why your post <em>did or did not</em> appear.</h2>
+    <p>Mechanical, public, and checkable. Every post on the floor is shown with the clause that let it in. Change the rules and the version number changes with them, in a commit anybody can read.</p>
+  </div>
+  <div class="rules">
+    <div class="rule"><span class="op inc">INCLUDE</span><div class="d">Post is public and contains <code>#MediciDesk</code>. Protected accounts are never fetched.</div></div>
+    <div class="rule"><span class="op inc">INCLUDE</span><div class="d">Post references a live brief ID, format <code>MD-0000</code>, or one of the tracked terms below.</div></div>
+    <div class="rule"><span class="op inc">INCLUDE</span><div class="d">Tracked terms, published in full: <code>post-quantum</code> <code>W-OTS</code> <code>seed phrase</code> <code>approval phishing</code> <code>wallet drainer</code> <code>mint authority</code> <code>upgrade authority</code> <code>address poisoning</code> <code>bridge exploit</code> <code>rug pull</code></div></div>
+    <div class="rule"><span class="op exc">EXCLUDE</span><div class="d">Post contains a contract address or wallet address. No exceptions, including from us. This is the single most abused vector in a crypto comment thread.</div></div>
+    <div class="rule"><span class="op exc">EXCLUDE</span><div class="d">Post contains a price target, a buy or sell call, or any variant of <code>$TICKER to the moon</code>. The desk reports risk, not price.</div></div>
+    <div class="rule"><span class="op exc">EXCLUDE</span><div class="d">Post contains a referral link, airdrop claim link, or an invitation to direct message.</div></div>
+    <div class="rule"><span class="op exc">EXCLUDE</span><div class="d">Account is under 14 days old, or has posted the same text more than twice. Both are cheap and both catch most of the bot floor.</div></div>
+    <div class="rule"><span class="op exc">EXCLUDE</span><div class="d">Post names a private individual, or alleges a specific named person committed a crime. Projects and companies are fair game; people are not, and that line is where a defamation claim starts. <b>[LAWYER]</b></div></div>
+  </div>
+  <div class="two" style="margin-top:22px">
+    <div class="callout">
+      <b>Deletions propagate.</b> If you delete a post on X, it comes off this page on the next refresh. We cache only what we are permitted to and never keep a copy of something you removed.
+    </div>
+    <div class="callout">
+      <b>Appearing here is not endorsement.</b> A post on the floor matched a mechanical rule. It was not checked for truth by us &mdash; checking it is what the floor is for.
+    </div>
+  </div>
+</div></section>
+
+<!-- ══════ slow weeks ══════ -->
+<section id="slow"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">The slow-week protocol</p>
+    <h2>Nothing happened. <em>That is also a finding.</em></h2>
+    <p>Most weeks in security are quiet. A desk that manufactures an alarm to fill a quiet week trains its readers to ignore it, and then the alarm is worthless on the week that matters. So on a quiet week the desk does not publish news. It publishes a question.</p>
+  </div>
+  <div class="two">
+    <div>
+      <h3 style="font-size:18px;font-weight:500;letter-spacing:-.018em;margin-bottom:14px">The standing questions</h3>
+      <div class="prompt">
+        <p class="pq">If a key-recovery attack landed tomorrow, which of your addresses has already exposed its public key &mdash; and what is sitting in them right now?</p>
+        <p class="pm">Opens a thread &middot; answerable by anyone with a block explorer</p>
+      </div>
+      <div class="prompt">
+        <p class="pq">Name a project whose mint authority is live and explained well enough that you are fine with it. Then name one where it is live and nobody will say why.</p>
+        <p class="pm">Opens a thread &middot; produces a list worth keeping</p>
+      </div>
+      <div class="prompt">
+        <p class="pq">What is the most dangerous thing you still do with your seed phrase that you know you should not?</p>
+        <p class="pm">Opens a thread &middot; anonymous answers encouraged</p>
+      </div>
+      <div class="prompt">
+        <p class="pq">Which of our six briefs do you think will look wrong in a year, and what would have to happen for you to be right?</p>
+        <p class="pm">Opens a thread &middot; the desk argues against itself</p>
+      </div>
+    </div>
+    <div>
+      <h3 style="font-size:18px;font-weight:500;letter-spacing:-.018em;margin-bottom:14px">What never fills a quiet week</h3>
+      <div class="rules">
+        <div class="rule"><span class="op exc">NEVER</span><div class="d">A recycled incident reported as if it is new.</div></div>
+        <div class="rule"><span class="op exc">NEVER</span><div class="d">A vendor's blog post repackaged as a finding.</div></div>
+        <div class="rule"><span class="op exc">NEVER</span><div class="d">A severity rating raised to make a brief worth sending.</div></div>
+        <div class="rule"><span class="op exc">NEVER</span><div class="d">A prediction dressed as intelligence. We mark forecasts Q0 and label them forecasts.</div></div>
+        <div class="rule"><span class="op exc">NEVER</span><div class="d">An alert sent because it has been a while since the last one.</div></div>
+      </div>
+      <div class="callout" style="margin-top:16px">
+        <b>The quiet-week test.</b> Before anything goes out we ask one question: would we still send this if nobody had noticed we had been silent? If the honest answer is no, it does not go out, and the week gets a question instead.
+      </div>
+      <h3 style="font-size:18px;font-weight:500;letter-spacing:-.018em;margin:26px 0 14px">On a busy week</h3>
+      <p style="font-size:14px">The constraint inverts. At most three briefs a day, and anything at S3 or above needs a named editor to sign off before it leaves. The limit exists because a desk that fires twelve alerts in a day has told you nothing about which one mattered.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- ══════ footer ══════ -->
+<footer><div class="wrap">
+  <div class="fcols">
+    <div class="fcol fbrand">
+      <a class="brand" href="index.html" style="margin-bottom:0">
+        <svg class="mk" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="15" fill="none" stroke="var(--line-3)" stroke-width="1"/>
+          <circle cx="16" cy="6.6" r="3.1" fill="var(--gold)"/>
+          <circle cx="8.2" cy="12.4" r="3.1" fill="var(--gold)" opacity=".82"/>
+          <circle cx="23.8" cy="12.4" r="3.1" fill="var(--gold)" opacity=".82"/>
+          <circle cx="8.2" cy="20.6" r="3.1" fill="var(--gold)" opacity=".64"/>
+          <circle cx="23.8" cy="20.6" r="3.1" fill="var(--gold)" opacity=".64"/>
+          <circle cx="16" cy="26" r="3.1" fill="var(--gold)" opacity=".46"/>
+        </svg>
+        <b>Medici</b>
+      </a>
+      <p>The Watch Desk is free and stays free. An OMNICLO LLC venture, Addison, Illinois.</p>
+    </div>
+    <div class="fcol"><h5>Desk</h5>
+      <a href="#feed">Feed</a><a href="#floor">The Floor</a>
+      <a href="#rules">Matching rules</a><a href="#slow">Slow weeks</a></div>
+    <div class="fcol"><h5>Pages</h5>
+      <a href="index.html">The case</a><a href="launchpad.html">Launchpad</a>
+      <a href="yield.html">Yield ratings</a><a href="console.html">Test console</a></div>
+    <div class="fcol"><h5>Security</h5>
+      <a href="https://github.com/sestra8/Medici-Vaulting">Source code</a>
+      <a href="https://github.com/sestra8/Medici-Vaulting/blob/main/SECURITY.md">Report a vulnerability</a>
+      <span>Audit report</span></div>
+    <div class="fcol"><h5>Updates</h5>
+      <span>X / Twitter</span><span>Mailing list</span></div>
+  </div>
+  <p class="eyebrow" style="margin:26px 0 12px">Disclosure &middot; v0.1 draft &middot; December 2026 &middot; written by the operator, not by counsel</p>
+  <p class="fdisc">
+    <b>The Watch Desk is journalism about security incidents, not advice.</b> A brief is an opinion about what happened and what it means, formed from the sources listed on it, at the time it was written. It can be wrong, and when it is, the correction appears in the same place. Nothing here is an offer, a solicitation, or investment, legal or tax advice.
+    <br><br>
+    Posts shown on the Floor are written by third parties and republished mechanically under the published matching rules. They are not checked for accuracy before appearing and are not endorsed. Views in them are the authors' own. <b>[LAWYER]</b> &mdash; the republication posture on this page needs review by counsel before any live feed is switched on.
+  </p>
+  <div class="fbot">
+    <span>&copy; 2026 OMNICLO LLC</span>
+    <span>Matching rules v1.0 &middot; desk preview &middot; no live feed</span>
+  </div>
+</div></footer>
+
+</div><!-- /.page -->
+
+<script>
+/* ── static sky ── */
+(() => {
+  const c = document.getElementById('sky'); if (!c) return;
+  const ctx = c.getContext('2d'), DPR = Math.min(devicePixelRatio || 1, 2);
+  let stars = [];
+  const seed = () => {
+    const n = Math.round(innerWidth * innerHeight / 13000);
+    stars = Array.from({ length: Math.min(n, 300) }, () => ({
+      x: Math.random(), y: Math.random(),
+      r: Math.random() * 0.85 + 0.2, a: Math.random() * 0.34 + 0.08 }));
+  };
+  const draw = () => {
+    c.width = innerWidth * DPR; c.height = innerHeight * DPR;
+    c.style.width = innerWidth + 'px'; c.style.height = innerHeight + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    for (const s of stars) {
+      ctx.globalAlpha = s.a;
+      ctx.fillStyle = s.r > 0.8 ? '#c9a356' : '#dfe3ec';
+      ctx.beginPath(); ctx.arc(s.x * innerWidth, s.y * innerHeight, s.r, 0, 6.2832); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  };
+  seed(); draw();
+  let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { seed(); draw(); }, 180); });
+})();
+
+/* ── mobile nav ── */
+(() => {
+  const b = document.getElementById('burger'), n = document.getElementById('nav');
+  if (!b || !n) return;
+  b.onclick = () => { const o = n.classList.toggle('m'); b.setAttribute('aria-expanded', o ? 'true' : 'false'); };
+  n.querySelectorAll('a').forEach(a => a.addEventListener('click', () => n.classList.remove('m')));
+})();
+
+/* ══ the floor: illustrative posts, not a live feed ══════════════════
+   Each carries the matching-rule clause that admitted it, because a
+   filter you cannot inspect is the thing this desk exists to report on. */
+const FLOOR = {
+  'MD-0001': [
+    {h:'k_valsorda_rdr', n:'Petra R.', st:'context',
+     x:'The advisory does not name an algorithm. Everyone quoting the 256-bit curve reading is quoting one cryptographer’s interpretation of a document that is deliberately vague. Worth saying out loud every time this is shared.',
+     w:'tracked term: post-quantum'},
+    {h:'ops_mel', n:'Mel O.', st:'agree',
+     x:'Confirming the joint statement is real, our compliance team got the same text through a vendor channel the same morning. Timeline in the brief matches what we saw.',
+     w:'brief ID: MD-0001'},
+    {h:'deadlift_dev', n:'J. Okonkwo', st:'dispute',
+     x:'Calling this S4 is wrong. Nothing was lost and nothing is confirmed broken. S4 should mean realised loss or forced action and this is neither — it is a schedule change. You are grading urgency, not severity.',
+     w:'brief ID: MD-0001'}
+  ],
+  'MD-0004': [
+    {h:'chainwatch_r', n:'R. Haddad', st:'context',
+     x:'Third exchange this year where the contract was fine and the signer was not. Nobody is breaking the maths. They are breaking the person holding the key, or the screen that person is reading.',
+     w:'tracked term: upgrade authority'},
+    {h:'seoul_desk', n:'Anon', st:'agree',
+     x:'Local reporting had the revised figure before the English coverage did. The 44.5 billion won number in the brief is the corrected one, which is the right one to use.',
+     w:'brief ID: MD-0004'}
+  ],
+  'MD-0010': [
+    {h:'blindsign', n:'T. Marchetti', st:'context',
+     x:'The lesson people keep missing on Bybit: the signers did everything their procedure told them to. The procedure was the vulnerability. If your control is “the human checks the screen”, you do not have a control.',
+     w:'tracked term: approval phishing'}
+  ]
+};
+
+const BRIEFS = [
+{id:'MD-0001',q:4,s:4,iso:'2026-12-02',d:'Dec 2, 2026',
+ t:'The NSA told national security systems to move off current cryptography immediately, and eight major tech companies said the same day',
+ p:'The NSA published Cybersecurity Advisory PP-26-4956 telling owners and operators of National Security Systems to immediately accelerate their transition to post-quantum cryptography, citing disclosures from frontier AI companies about "recent discoveries that impact the security of some cryptographic systems currently in use". The same day, Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle issued a joint statement urging every organisation to accelerate migration. Officials said this is not an immediate and widespread threat, and the affected algorithms have not been named. Cryptographer Filippo Valsorda read the advisory as pointing at 256-bit elliptic curves being weaker than previously believed, while the lattice-based post-quantum standards are fine. That reading is an expert interpretation, not a confirmed fact, and nobody has stated that any specific curve is broken.',
+ a:'Solana accounts use Ed25519, a 256-bit elliptic curve. Nothing published says it is broken, and you should not act as though it is. What changed is the timeline: a migration that was a 2030 problem last month is now one the NSA wants started this quarter. If you hold anything you expect to still matter in five years, the design decision is now, not later.',
+ src:[['NSA via The Hacker News','https://thehackernews.com/2026/12/nsa-urges-immediate-post-quantum.html'],['The Quantum Insider','https://thequantuminsider.com/2026/12/02/nsa-faster-post-quantum-cryptography-migration/']]},
+{id:'MD-0002',q:4,s:2,iso:'2026-11-30',d:'Nov 30, 2026',
+ t:'Anthropic published a theoretical quantum attack on the maths behind the post-quantum standards, and said plainly it is not practical',
+ p:'Anthropic released four papers on lattice cryptography, produced with an unreleased Claude model. The main result is a quantum algorithm that solves the module-lattice problems underlying ML-KEM (FIPS 203) and ML-DSA (FIPS 204) in quasi-polynomial time for fixed rank, which is a different shape of cost from the exponential one lattice cryptography has assumed. Anthropic states in its own README that the results are asymptotic and the algorithms are not practical for the parameter sets of ML-KEM and ML-DSA. Applied to real parameters it needs vastly more computation than existing attacks, which are themselves already out of reach. One widely quoted reaction called it a complete nothingburger.',
+ a:'Do not let a headline convince you the post-quantum standards fell over, because the authors say they did not. The useful lesson is narrower and more durable: a security margin that looked permanent moved in a week, on paper, because a model found something people had not. Build so you can change algorithm later, whatever you pick now.',
+ src:[['The Block','https://www.theblock.co/news/ecosystems/2026-12-01-a-complete-nothingburger-anthropic-releases-lattice-cryptography-research-says-findings-pose-no-practical-threat-today-448218'],['TNW','https://thenextweb.com/news/anthropic-claude-theoretical-attack-post-quantum-encryption']]},
+{id:'MD-0003',q:3,s:2,iso:'2026-12-03',d:'Dec 3, 2026',
+ t:'Bitcoin core developers made post-quantum signatures their top priority',
+ p:'Nine Bitcoin core developers, among them Pieter Wuille and Matt Corallo, published a statement making post-quantum signatures their top priority, targeting January 2027 for drafting proposals. This follows the NSA advisory and the eight-company statement the previous day. Bitcoin faces the same underlying exposure as Solana: ordinary wallets whose public keys are already visible on-chain cannot be protected retroactively once a key-recovery attack exists.',
+ a:'Watch this rather than act on it. Bitcoin moving is the clearest signal that this stopped being a research topic and became an engineering deadline. If the most conservative chain in the industry is drafting proposals in January, the question for everyone else is not whether but how fast.',
+ src:[['Quantum and cryptography roundup','https://eylon.substack.com/p/december-2026-quantum-and-cryptography']]},
+{id:'MD-0004',q:4,s:4,iso:'2026-11-27',d:'Nov 27, 2026',
+ t:'Upbit lost about $30 million in Solana assets, a day after a $10.3 billion takeover was announced',
+ p:'South Korea\'s largest exchange, Upbit, detected an unauthorised transfer of Solana-network assets initially estimated at about 54 billion won and later revised to roughly 44.5 billion won, around $30 million at prices when the transfer happened. Deposits and withdrawals were paused. The breach landed the day after Naver announced a $10.3 billion plan to acquire Upbit\'s parent company.',
+ a:'This is the same shape as Bybit and Drift: not a broken contract, a compromised authority. If you run anything with an admin key, the question is never whether your code is correct. It is who can sign, from which machine, and whether you would notice in the first hour.',
+ src:[['Inventrium','https://www.inventrium.net/magazine/upbit-hit-by-30m-solana-exploit-days-after-navers-10-3b-takeover-announcement-what-it-means-for-crypto-ma-and-exchange-security']]},
+{id:'MD-0005',q:3,s:3,iso:'2026-11-24',d:'Nov 24, 2026',
+ t:'A pump.fun token fell 60% in an hour on a suspected $2.15 million stablecoin exploit',
+ p:'A token launched on pump.fun lost about 60% of its value in roughly one hour after community members flagged a suspected exploit involving around $2.15 million in USDC. Neither the developers nor on-chain investigators had confirmed the exploit at the time of reporting, and USDC was the only asset tied directly to the incident. SOL and USDC themselves were unaffected.',
+ a:'Note the sequence, because it is the whole argument for checking things before launch rather than after. The market priced in a 60% loss before anybody had confirmed an exploit happened at all. When nothing about a project is verifiable, rumour and fact move the price identically.',
+ src:[['Crypto Briefing','https://cryptobriefing.com/solana-token-crashes-suspected-usdc-hack/']]},
+{id:'MD-0006',q:4,s:3,iso:'2026-12-01',d:'Dec 1, 2026',
+ t:'A tool now exists to protect signatures made with the broken post-quantum library',
+ p:'A Solana Foundation researcher released winternitz-shield, which protects signatures made with solana-winternitz v0.1.0 and v0.1.1. Those versions left out the checksum the Winternitz scheme depends on, and without it one published signature can be reworked into a valid signature on a different message. Fixed releases 0.2.0 and 0.3.0 came out on November 14. The old versions are still downloadable, so anyone who built on them earlier needs to check what they are running.',
+ a:'If you hold anything in a vault built on the 0.1 design, find out which version it uses before you move funds.',
+ src:[['Solana Compass','https://solanacompass.com/news/winternitz-shield-solana-foundation-researcher-releases-tool-for-the-missing-checksum-in-solana-winternitz-v01']]},
+{id:'MD-0007',q:4,s:3,iso:'2026-10-13',d:'Oct 13, 2026',
+ t:'The FBI says North Korean IT workers are using more facilitators to get hired',
+ p:'A public service announcement from the FBI describes North Korean IT workers getting hired under false identities, increasingly with help from people inside the countries they are targeting. The listed warning signs include remote-access and KVM-over-IP tools, bank accounts and home addresses that change often, and identity documents that do not match. The notice is explicit that no single signal is reliable on its own.',
+ a:'Layer your hiring checks and have whoever handles IT, hiring and security compare notes. One check on its own will not catch this.',
+ src:[['FBI IC3','https://www.ic3.gov/PSA/2026/PSA261013']]},
+{id:'MD-0008',q:4,s:1,iso:'2026-10-27',d:'Oct 27, 2026',
+ t:'NIST has put dates on retiring the signature scheme Solana uses',
+ p:'NIST published IR 8547 in final form. It sets out the transition away from signature schemes a future quantum computer is expected to break, EdDSA among them. Solana accounts use Ed25519, which is in that family. The schedule deprecates it after 2030 and disallows it after 2035.',
+ a:'Nothing breaks tomorrow. But anything you expect to still be holding value in 2030 needs a migration path, and that is a design decision you make now, not then.',
+ src:[['Cloud Security Alliance','https://labs.cloudsecurityalliance.org/research/csa-research-note-nist-ir8547-pqc-transition-20261030-csa-st/']]},
+{id:'MD-0009',q:4,s:4,iso:'2026-04-01',d:'Apr 1, 2026',
+ t:'Drift lost about $285 million to approvals that had been signed weeks earlier',
+ p:'Attackers collected pre-signed transactions that used durable nonces, which do not expire the way a normal Solana transaction does, and executed them later to take admin control. Drift said there was no bug in its code and no leaked seed phrase. Reporting puts the loss between $270 and $285 million. The council was 2-of-5 with no time lock, so two signatures obtained patiently were enough.',
+ a:'Two questions for your own setup today. Does anything you control sit behind a threshold two people could reach? And can a transaction you signed last month still execute?',
+ src:[['The Hacker News','https://thehackernews.com/2026/04/drift-loses-285-million-in-durable.html'],['CoinDesk','https://www.coindesk.com/tech/2026/04/02/how-a-solana-feature-designed-for-convenience-let-an-attacker-drain-usd270-million-from-drift']]},
+{id:'MD-0010',q:4,s:4,iso:'2025-02-21',d:'Feb 21, 2025',
+ t:'Bybit lost about $1.5 billion because the signing screen told signers the wrong thing',
+ p:'Attackers tampered with the front-end code of the wallet interface. Experienced signers using a multisig and hardware wallets followed their normal process and approved what the screen showed them, which was a routine transfer. What they actually signed handed over control of a cold wallet. The FBI attributed it to North Korea. No smart contract was broken.',
+ a:'Check every privileged transaction somewhere other than the screen that asked you to sign it. That is the entire lesson, and it is why the preview tool exists.',
+ src:[['FBI IC3','https://www.ic3.gov/PSA/2025/psa250226'],['SlowMist','https://slowmist.medium.com/bybits-1-5-billion-theft-unveiled-safe-wallet-front-end-code-tampered-84b78f0fa9c2']]}];
+
+
+const briefsEl = document.getElementById('briefs');
+const countEl  = document.getElementById('deskCount');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SEVWORD = {1:'minor',2:'notable',3:'serious',4:'critical'};
+
+function floorHTML(id){
+  const posts = FLOOR[id];
+  if (!posts) return `<div class="floor" id="fl-${id}">
+      <div class="floor-h">The Floor <span class="ct">&middot; no posts yet</span></div>
+      <div style="padding:18px 20px;font-size:13.5px;color:var(--fg-3)">
+        Nothing has been posted against this brief. Tag a public post <code style="font-family:var(--mono);color:var(--gold)">#MediciDesk ${id}</code> and it appears here under the matching rules.
+      </div></div>`;
+  // dispute first, deliberately
+  const order = {dispute:0, context:1, agree:2};
+  const sorted = [...posts].sort((a,b) => order[a.st] - order[b.st]);
+  return `<div class="floor" id="fl-${id}">
+    <div class="floor-h">The Floor <span class="ct">&middot; ${sorted.length} post${sorted.length>1?'s':''}</span>
+      <span style="margin-left:auto;color:var(--fg-3);text-transform:none;letter-spacing:.04em">disputes pinned first</span></div>
+    ${sorted.map(p => `<div class="post">
+      <div class="av">${esc(p.n.slice(0,1))}</div>
+      <div class="b">
+        <div class="who"><b>${esc(p.n)}</b><span>@${esc(p.h)}</span>
+          <span class="stance ${p.st}">${p.st === 'context' ? 'adds context' : esc(p.st)}</span></div>
+        <p class="txt">${esc(p.x)}</p>
+        <p class="why">matched <code>${esc(p.w)}</code> &middot; not checked for accuracy by the desk</p>
+      </div></div>`).join('')}
+    <div style="padding:13px 20px;border-top:1px solid var(--line);font:400 11.5px/1.5 var(--mono);letter-spacing:.04em;color:var(--fg-3)">
+      Illustrative. No live feed is connected &mdash; see the matching rules for what would appear.
+    </div></div>`;
+}
+
+function render(){
+  const term = (document.getElementById('q').value || '').toLowerCase().trim();
+  const minS = +document.getElementById('fsev').value;
+  const minQ = +document.getElementById('fconf').value;
+  const onlyS4 = minS === 4;
+  const onlyQ4 = minQ === 4;
+  const list = BRIEFS.filter(b =>
+    (onlyS4 ? b.s === 4 : b.s >= minS) &&
+    (onlyQ4 ? b.q === 4 : b.q >= minQ) &&
+    (!term || (b.t + ' ' + b.p + ' ' + b.a + ' ' + b.id).toLowerCase().includes(term))
+  ).sort((x, y) => y.iso.localeCompare(x.iso));
+
+  countEl.textContent = `${list.length} of ${BRIEFS.length} briefs`;
+  briefsEl.innerHTML = list.map(b => {
+    const n = (FLOOR[b.id] || []).length;
+    return `<article class="brief">
+      <div class="brief-h">
+        <div class="marks"><span class="mk q">Q${b.q}</span><span class="mk s${b.s}">S${b.s}</span></div>
+        <div class="t">
+          <h3>${esc(b.t)}</h3>
+          <div class="brief-meta"><span class="id">${esc(b.id)}</span><span>${esc(b.d)}</span>
+            <span>&middot;</span><span>${SEVWORD[b.s]}</span></div>
+        </div>
+      </div>
+      <div class="brief-b">
+        <p>${esc(b.p)}</p>
+        <div class="sowhat"><b>So what</b><p style="margin:0">${esc(b.a)}</p></div>
+      </div>
+      <div class="brief-f">
+        ${b.src.map(s => `<a class="btn" style="padding:7px 11px;font-size:11.5px" href="${esc(s[1])}" rel="noopener">${esc(s[0])}</a>`).join('')}
+        <span class="sp"></span>
+        <button class="tiny" data-floor="${b.id}">The Floor (${n})</button>
+      </div>
+      ${floorHTML(b.id)}
+    </article>`;
+  }).join('') || `<div class="panel" style="text-align:center;color:var(--fg-3)">No brief matches those filters.</div>`;
+
+  briefsEl.querySelectorAll('[data-floor]').forEach(btn => btn.onclick = () => {
+    const el = document.getElementById('fl-' + btn.dataset.floor);
+    const open = el.classList.toggle('open');
+    btn.textContent = (open ? 'Hide the Floor' : 'The Floor') +
+      ` (${(FLOOR[btn.dataset.floor] || []).length})`;
+  });
+}
+['q','fsev','fconf'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', render);
+});
+render();
+</script>
+</body>
+</html>

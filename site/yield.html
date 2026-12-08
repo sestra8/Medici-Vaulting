@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Medici · Yield ratings</title>
+<meta name="description" content="We do not offer yield. We rate it: where the return actually comes from, and who can take your money.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════
+   Register: institutional. Near-black ground, hairline rules,
+   monospace for anything that is data, one accent. The type
+   does the work; nothing glows.
+   ═══════════════════════════════════════════════════════════ */
+:root{
+  --bg:#070910; --surf:#0b0e16; --surf-2:#10141e; --surf-3:#161b28;
+  --line:#1c2230; --line-2:#28303f; --line-3:#39445a;
+  --fg:#edeff4; --fg-2:#98a0b2; --fg-3:#5f6779;
+  --gold:#c9a356; --gold-hi:#e3c383; --gold-dim:rgba(201,163,86,.14);
+  --ok:#3fb981;  --ok-bg:rgba(63,185,129,.09);
+  --wait:#d4a03c; --wait-bg:rgba(212,160,60,.09);
+  --bad:#dd5f52; --bad-bg:rgba(221,95,82,.09);
+  --info:#5b93d4; --info-bg:rgba(91,147,212,.09);
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --serif:"EB Garamond",Georgia,serif;
+  --gut:clamp(18px,4vw,34px);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--fg);
+  font:400 15.5px/1.65 var(--sans);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+img,svg,canvas{max-width:100%;display:block}
+a{color:inherit}
+button{font-family:inherit;color:inherit}
+::selection{background:var(--gold);color:#07090f}
+
+/* ── the sky: one faint field, drawn once, never animated ── */
+#sky{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.34}
+.page{position:relative;z-index:1}
+
+.wrap{width:min(1240px,100% - var(--gut)*2);margin-inline:auto}
+.narrow{width:min(760px,100% - var(--gut)*2);margin-inline:auto}
+
+/* ── typography scale ── */
+.eyebrow{
+  font:500 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;
+  color:var(--fg-3);margin:0 0 18px;display:flex;align-items:center;gap:10px;
+}
+.eyebrow::before{content:"";width:22px;height:1px;background:var(--line-3);flex:none}
+h1{
+  font:500 clamp(38px,7.2vw,84px)/0.99 var(--sans);
+  letter-spacing:-.038em;margin:0 0 20px;
+}
+h1 em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--gold);letter-spacing:-.01em}
+h2{
+  font:500 clamp(26px,3.9vw,42px)/1.08 var(--sans);
+  letter-spacing:-.028em;margin:0 0 16px;
+}
+h2 em{font-family:var(--serif);font-style:italic;color:var(--gold);letter-spacing:-.005em}
+h3{font:500 17px/1.3 var(--sans);letter-spacing:-.008em;margin:0 0 10px}
+h4{font:500 13.5px/1.4 var(--sans);letter-spacing:0;margin:0 0 8px}
+p{margin:0 0 14px;color:var(--fg-2);max-width:68ch}
+p.lead{font-size:17.5px;line-height:1.6;color:var(--fg);max-width:60ch}
+.mono{font-family:var(--mono)}
+b,strong{color:var(--fg);font-weight:500}
+hr.rule{border:0;border-top:1px solid var(--line);margin:0}
+
+section{padding:clamp(56px,8vw,104px) 0;border-top:1px solid var(--line)}
+section.flush{border-top:0}
+
+/* ── announcement bar ── */
+.annc{
+  background:var(--surf-2);border-bottom:1px solid var(--line);
+  font:500 11.5px/1 var(--mono);letter-spacing:.06em;
+}
+.annc .wrap{display:flex;align-items:center;gap:12px;padding:11px 0;flex-wrap:wrap}
+.annc .dot{width:6px;height:6px;border-radius:50%;background:var(--wait);flex:none;
+  box-shadow:0 0 0 3px var(--wait-bg)}
+.annc b{color:var(--gold);font-weight:500}
+.annc .sep{color:var(--fg-3)}
+
+/* ── nav ── */
+header{
+  position:sticky;top:0;z-index:40;background:rgba(7,9,16,.86);
+  backdrop-filter:blur(14px) saturate(1.3);border-bottom:1px solid var(--line);
+}
+header .wrap{display:flex;align-items:center;gap:26px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex:none}
+.brand .mk{width:28px;height:28px;flex:none}
+.brand b{font-family:var(--serif);font-size:19.5px;font-weight:500;letter-spacing:.005em}
+.brand span{font:500 9px/1 var(--mono);letter-spacing:.17em;color:var(--fg-3);
+  border:1px solid var(--line-2);padding:3px 5px;border-radius:2px}
+nav{display:flex;align-items:center;gap:3px;margin-left:auto}
+nav a{
+  font:400 13px/1 var(--sans);letter-spacing:0;color:var(--fg-2);
+  text-decoration:none;padding:9px 11px;border-radius:3px;transition:color .14s,background .14s;
+}
+nav a:hover{color:var(--fg);background:var(--surf-2)}
+nav a.on{color:var(--fg)}
+.navsep{width:1px;height:20px;background:var(--line-2);margin:0 8px;flex:none}
+
+/* ── buttons ── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font:500 13px/1 var(--sans);letter-spacing:0;
+  padding:11px 17px;border:1px solid var(--line-2);background:transparent;
+  color:var(--fg);border-radius:3px;cursor:pointer;text-decoration:none;
+  transition:border-color .15s,background .15s,color .15s;white-space:nowrap;
+}
+.btn:hover{border-color:var(--line-3);background:var(--surf-2)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#0a0c12;font-weight:600}
+.btn.gold:hover{background:var(--gold-hi);border-color:var(--gold-hi)}
+.btn.lg{padding:14px 22px;font-size:14px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn[disabled]:hover{border-color:var(--line-2);background:transparent}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* ── status pill ── */
+.pill{
+  display:inline-flex;align-items:center;gap:9px;
+  font:500 11px/1 var(--mono);letter-spacing:.07em;
+  border:1px solid var(--line-2);background:var(--surf-2);
+  padding:7px 12px;border-radius:999px;color:var(--fg-2);
+}
+.pill .led{width:6px;height:6px;border-radius:50%;flex:none}
+.pill .led.wait{background:var(--wait);box-shadow:0 0 0 3px var(--wait-bg)}
+.pill .led.ok{background:var(--ok);box-shadow:0 0 0 3px var(--ok-bg)}
+.pill b{color:var(--fg);font-weight:500}
+.pill .d{color:var(--fg-3)}
+
+/* ── badges ── */
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  font:500 10.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;
+  padding:5px 8px;border-radius:2px;border:1px solid;
+}
+.badge.ok{color:var(--ok);border-color:rgba(63,185,129,.3);background:var(--ok-bg)}
+.badge.wait{color:var(--wait);border-color:rgba(212,160,60,.3);background:var(--wait-bg)}
+.badge.bad{color:var(--bad);border-color:rgba(221,95,82,.3);background:var(--bad-bg)}
+.badge.none{color:var(--fg-3);border-color:var(--line-2);background:transparent}
+.badge.info{color:var(--info);border-color:rgba(91,147,212,.3);background:var(--info-bg)}
+
+/* ── hero ── */
+.hero{padding:clamp(60px,10vw,128px) 0 clamp(46px,6vw,74px);position:relative}
+.hero-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:clamp(28px,5vw,64px);align-items:center}
+.hero h1{max-width:15ch}
+.hero p.lead{margin-bottom:26px}
+.hero-art{position:relative}
+.hero-art svg{width:100%;height:auto;display:block}
+
+/* ── "built on" strip ── */
+.strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  background:var(--surf);padding:22px 0}
+.strip-l{font:500 10px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;
+  color:var(--fg-3);margin:0 0 14px}
+.strip-items{display:flex;gap:0;flex-wrap:wrap;align-items:stretch}
+.strip-items div{
+  font:500 13px/1 var(--mono);letter-spacing:.04em;color:var(--fg-2);
+  padding:7px 20px 7px 0;margin-right:20px;border-right:1px solid var(--line-2);
+}
+.strip-items div:last-child{border-right:0}
+.strip .note{font-size:12.5px;color:var(--fg-3);margin:14px 0 0;max-width:none}
+
+/* ── two-audience split ── */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line)}
+.split > div{padding:clamp(24px,3.4vw,38px)}
+.split > div + div{border-left:1px solid var(--line)}
+.split .who{font:500 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;
+  color:var(--gold);margin:0 0 14px}
+.split h3{font-size:clamp(19px,2.4vw,25px);font-weight:400;letter-spacing:-.022em;line-height:1.2}
+
+/* ── stat triplet ── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line)}
+.stat{padding:clamp(20px,2.8vw,32px);border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat .n{
+  font:500 clamp(30px,5.2vw,54px)/1 var(--mono);letter-spacing:-.03em;
+  color:var(--fg);margin:0 0 9px;font-variant-numeric:tabular-nums;
+}
+.stat.hl .n{color:var(--gold)}
+.stat .l{font:400 12.5px/1.4 var(--sans);color:var(--fg-2);margin:0}
+.stat .s{font:400 11px/1.4 var(--mono);letter-spacing:.04em;color:var(--fg-3);margin:6px 0 0}
+
+/* ── feature triad ── */
+.triad{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
+  border:1px solid var(--line)}
+.triad > div{background:var(--bg);padding:clamp(22px,3vw,32px)}
+.triad .ico{width:30px;height:30px;margin:0 0 18px;color:var(--gold)}
+.triad p{font-size:14.5px;margin:0}
+
+/* ── project cards ── */
+.filters{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 22px}
+.fbtn{
+  font:500 11.5px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;
+  padding:8px 13px;border:1px solid var(--line-2);background:transparent;
+  color:var(--fg-3);border-radius:2px;cursor:pointer;transition:all .14s;
+}
+.fbtn:hover{color:var(--fg-2);border-color:var(--line-3)}
+.fbtn.on{color:#0a0c12;background:var(--gold);border-color:var(--gold)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(316px,1fr));gap:16px}
+.card{
+  border:1px solid var(--line);background:var(--surf);
+  display:flex;flex-direction:column;transition:border-color .16s;
+}
+.card:hover{border-color:var(--line-3)}
+.card.hidden{display:none}
+.card-h{display:flex;align-items:flex-start;gap:13px;padding:19px 19px 15px;min-height:92px}
+.card-mk{
+  width:40px;height:40px;flex:none;border:1px solid var(--line-2);border-radius:3px;
+  display:grid;place-items:center;font:500 15px/1 var(--serif);color:var(--gold);
+  background:var(--surf-2);
+}
+.card-h .t{flex:1;min-width:0}
+.card-h h3{margin:0 0 4px;font-size:15.5px}
+.card-h .sub{font:400 11.5px/1.3 var(--mono);letter-spacing:.05em;color:var(--fg-3)}
+.card-m{border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr}
+.card-m > div{padding:13px 19px;border-top:1px solid var(--line);min-height:74px}
+.card-m > div:nth-child(1),.card-m > div:nth-child(2){border-top:0}
+.card-m > div:nth-child(odd){border-right:1px solid var(--line)}
+.card-m .k{font:400 10.5px/1 var(--mono);letter-spacing:.11em;text-transform:uppercase;
+  color:var(--fg-3);margin:0 0 6px}
+.card-m .v{font:500 15px/1 var(--mono);letter-spacing:-.01em;color:var(--fg);
+  font-variant-numeric:tabular-nums}
+.card-m .v.ok{color:var(--ok)} .card-m .v.bad{color:var(--bad)} .card-m .v.wait{color:var(--wait)}
+.card-f{padding:14px 19px;border-top:1px solid var(--line);margin-top:auto;
+  display:flex;align-items:center;gap:10px;justify-content:space-between}
+
+/* score meter */
+.meter{height:3px;background:var(--surf-3);border-radius:2px;overflow:hidden;margin:8px 0 0}
+.meter i{display:block;height:100%;background:var(--gold);border-radius:2px}
+.meter i.ok{background:var(--ok)} .meter i.bad{background:var(--bad)}
+
+/* ── readiness score (the Legion Score analogue) ── */
+.score-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(28px,5vw,56px);align-items:start}
+.comp{border:1px solid var(--line);background:var(--surf)}
+.comp-row{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:flex-start}
+.comp-row:last-child{border-bottom:0}
+.comp-row .w{font:400 22px/1 var(--mono);color:var(--gold);flex:none;width:44px;
+  letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.comp-row .b{flex:1;min-width:0}
+.comp-row h4{margin:0 0 5px}
+.comp-row p{font-size:13.5px;margin:0;color:var(--fg-3)}
+.comp-tot{padding:15px 20px;background:var(--surf-2);border-top:1px solid var(--line-2);
+  display:flex;justify-content:space-between;align-items:baseline;gap:18px;
+  font:500 10.5px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3)}
+.comp-tot b{font:500 14px/1.35 var(--sans);color:var(--fg);letter-spacing:0;
+  text-transform:none;text-align:right}
+.plate{margin:34px 0 0;padding:0;max-width:280px}
+.plate svg{width:100%;height:auto;display:block;opacity:.9}
+.plate figcaption{font:400 12.5px/1.6 var(--sans);color:var(--fg-3);margin:14px 0 0;max-width:34ch}
+.comp-tot b.fig{font-family:var(--mono);font-size:17px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+
+/* ── gates table ── */
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{
+  font:500 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;
+  color:var(--fg-3);text-align:left;padding:11px 13px;border-bottom:1px solid var(--line-2);
+  white-space:nowrap;
+}
+.tbl td{padding:12px 13px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--fg-2)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.n{font-family:var(--mono);color:var(--fg-3);width:30px;font-variant-numeric:tabular-nums}
+.tbl td.r{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--fg)}
+.tbl td b{color:var(--fg)}
+.tbl-wrap{border:1px solid var(--line);background:var(--surf);overflow-x:auto}
+
+/* ── FAQ accordion ── */
+.faq{border:1px solid var(--line);background:var(--surf)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq details:last-child{border-bottom:0}
+.faq summary{
+  padding:19px 22px;cursor:pointer;list-style:none;display:flex;gap:16px;align-items:center;
+  font:400 16px/1.35 var(--sans);letter-spacing:-.015em;color:var(--fg);
+  transition:background .14s;
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{background:var(--surf-2)}
+.faq summary::after{
+  content:"+";margin-left:auto;font:400 20px/1 var(--mono);color:var(--gold);flex:none;
+  transition:transform .18s;
+}
+.faq details[open] summary::after{content:"\2212"}
+.faq .a{padding:0 22px 20px 54px}
+.faq .a p{font-size:14.5px;margin:0 0 11px}
+.faq .a p:last-child{margin:0}
+.faq summary .qn{font:500 11px/1 var(--mono);color:var(--fg-3);flex:none;letter-spacing:.06em}
+
+/* ── callout ── */
+.callout{
+  border:1px solid var(--line-2);border-left:2px solid var(--gold);
+  background:var(--surf-2);padding:15px 18px;margin:0 0 16px;
+  font-size:14px;line-height:1.6;color:var(--fg-2);
+}
+.callout b{color:var(--fg)}
+.callout.warn{border-left-color:var(--bad)}
+
+/* ── footer ── */
+footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40px,6vw,64px) 0 32px}
+.fcols{display:grid;grid-template-columns:1.5fr repeat(4,1fr);gap:clamp(20px,3vw,36px);
+  padding-bottom:34px;border-bottom:1px solid var(--line)}
+.fcol h5{font:500 10.5px/1 var(--mono);letter-spacing:.17em;text-transform:uppercase;
+  color:var(--fg-3);margin:0 0 15px}
+.fcol a,.fcol span{display:block;font-size:13.5px;color:var(--fg-2);text-decoration:none;
+  padding:4px 0;transition:color .14s}
+.fcol a:hover{color:var(--fg)}
+.fcol span{color:var(--fg-3)}
+.fcol span::after{content:" — not yet";font-family:var(--mono);font-size:10.5px;letter-spacing:.06em}
+.fbrand p{font-size:13px;color:var(--fg-3);margin:14px 0 0;max-width:38ch}
+.fdisc{padding-top:26px;font-size:12.5px;line-height:1.75;color:var(--fg-3);max-width:none}
+.fdisc b{color:var(--fg-2);font-weight:500}
+.fbot{padding-top:20px;margin-top:20px;border-top:1px solid var(--line);
+  display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;
+  font:400 11.5px/1.6 var(--mono);letter-spacing:.05em;color:var(--fg-3)}
+
+/* ── deal page / panels ── */
+.panel{border:1px solid var(--line);background:var(--surf);padding:clamp(20px,2.8vw,30px);margin:0 0 16px}
+.panel > h3{display:flex;align-items:center;gap:11px;margin:0 0 18px;
+  font:500 11px/1 var(--mono);letter-spacing:.17em;text-transform:uppercase;color:var(--fg-3)}
+.panel > h3::after{content:"";flex:1;height:1px;background:var(--line)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:9px 20px;font-size:13.5px}
+.kv .k{color:var(--fg-3)}
+.kv .v{font-family:var(--mono);text-align:right;color:var(--fg);font-variant-numeric:tabular-nums}
+.att{display:grid;gap:9px}
+.att-row{display:flex;align-items:center;gap:13px;padding:13px 15px;border:1px solid var(--line);
+  background:var(--surf-2);border-radius:3px}
+.att-row .t{flex:1;min-width:0}
+.att-row .t b{display:block;font-size:14px;font-weight:500;letter-spacing:0}
+.att-row .t i{font-style:normal;font-size:12.5px;color:var(--fg-3)}
+.att-row.absent{opacity:.62}
+
+/* ── signing modal ── */
+.scrim{
+  position:fixed;inset:0;z-index:90;background:rgba(3,4,8,.86);
+  backdrop-filter:blur(5px);display:none;place-items:center;padding:20px;
+}
+.scrim.on{display:grid}
+.modal{
+  width:min(600px,100%);max-height:90vh;display:flex;flex-direction:column;
+  background:var(--bg);border:1px solid var(--line-2);border-radius:4px;
+  box-shadow:0 40px 90px rgba(0,0,0,.6);
+}
+.mhead{display:flex;align-items:center;gap:14px;padding:18px 22px;border-bottom:1px solid var(--line)}
+.mhead h3{margin:0;font:500 11px/1 var(--mono);letter-spacing:.17em;text-transform:uppercase;color:var(--fg-3)}
+.x{margin-left:auto;background:none;border:0;color:var(--fg-3);font-size:24px;line-height:1;
+  cursor:pointer;padding:0 2px;transition:color .14s}
+.x:hover{color:var(--fg)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+.stp{
+  font:500 10.5px/1 var(--mono);letter-spacing:.07em;padding:12px 6px;text-align:center;
+  color:var(--fg-3);border-right:1px solid var(--line);border-bottom:2px solid transparent;
+}
+.stp:last-child{border-right:0}
+.stp.on{color:var(--gold);border-bottom-color:var(--gold)}
+.stp.done{color:var(--ok)}
+.mbody{padding:24px 22px;overflow-y:auto;flex:1}
+.mbody h4{font-size:19px;font-weight:400;letter-spacing:-.022em;margin:0 0 14px;color:var(--fg)}
+.mbody p{font-size:14px}
+.mbody table{width:100%;border-collapse:collapse;font-size:13.5px;margin:0}
+.mbody table td{padding:9px 0;border-bottom:1px solid var(--line);color:var(--fg-2)}
+.mbody table td.r{text-align:right;font-family:var(--mono);color:var(--fg)}
+.mbody table tr:last-child td{border-bottom:0}
+.qrbox{background:#fff;padding:14px;border-radius:3px;width:fit-content;margin:0 auto 10px}
+.qrbox canvas{display:block;image-rendering:pixelated}
+.qrcap{font:400 11px/1.5 var(--mono);letter-spacing:.05em;color:var(--fg-3);
+  text-align:center;margin:0 0 18px}
+.mfoot{display:flex;align-items:center;gap:10px;padding:16px 22px;border-top:1px solid var(--line)}
+.mfoot .sp{flex:1}
+
+/* ── misc ── */
+.hr-lbl{display:flex;align-items:center;gap:14px;margin:0 0 26px}
+.hr-lbl span{font:500 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--fg-3)}
+.hr-lbl::after{content:"";flex:1;height:1px;background:var(--line)}
+.sec-head{margin:0 0 clamp(26px,4vw,42px);max-width:72ch}
+.sec-head p{margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,4vw,46px)}
+.cta-band{text-align:center;padding:clamp(56px,9vw,110px) 0}
+.cta-band h2{max-width:22ch;margin-inline:auto}
+.cta-band .btnrow{justify-content:center;margin-top:26px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ── responsive ── */
+@media (max-width:1000px){
+  .hero-grid{grid-template-columns:1fr;gap:34px}
+  .hero-art{max-width:460px}
+  .score-grid{grid-template-columns:1fr}
+  .fcols{grid-template-columns:1fr 1fr 1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat:nth-child(2){border-right:0}
+  .stat:nth-child(3),.stat:nth-child(4){border-top:1px solid var(--line)}
+}
+@media (max-width:760px){
+  .triad{grid-template-columns:1fr}
+  .split{grid-template-columns:1fr}
+  .split > div + div{border-left:0;border-top:1px solid var(--line)}
+  .two{grid-template-columns:1fr}
+  nav{display:none}
+  nav.m{display:flex;position:fixed;inset:62px 0 auto;background:var(--bg);
+    border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;padding:8px;gap:2px}
+  nav.m a{padding:13px 14px;font-size:15px}
+  .navsep{display:none}
+  .burger{display:grid !important}
+  .faq .a{padding-left:22px}
+}
+@media (max-width:560px){
+  .fcols{grid-template-columns:1fr 1fr}
+  .stats{grid-template-columns:1fr}
+  .stat{border-right:0;border-top:1px solid var(--line)}
+  .stat:first-child{border-top:0}
+}
+.burger{display:none;width:34px;height:34px;place-items:center;background:none;
+  border:1px solid var(--line-2);border-radius:3px;cursor:pointer;margin-left:auto}
+.burger svg{width:16px;height:16px}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;scroll-behavior:auto}}
+
+/* ═══════════════ the desk ═══════════════ */
+.desk-grid{display:grid;grid-template-columns:1fr 352px;gap:clamp(20px,3vw,34px);align-items:start}
+@media (max-width:1020px){.desk-grid{grid-template-columns:1fr}}
+
+/* brief card */
+.brief{border:1px solid var(--line);background:var(--surf);margin:0 0 14px}
+.brief-h{padding:17px 20px;display:flex;gap:14px;align-items:flex-start;border-bottom:1px solid var(--line)}
+.marks{display:flex;flex-direction:column;gap:5px;flex:none;width:52px}
+.mk{font:500 10.5px/1 var(--mono);letter-spacing:.08em;padding:5px 6px;border-radius:2px;
+  text-align:center;border:1px solid}
+.mk.q{color:var(--info);border-color:rgba(91,147,212,.3);background:var(--info-bg)}
+.mk.s1,.mk.s2{color:var(--fg-3);border-color:var(--line-2);background:transparent}
+.mk.s3{color:var(--wait);border-color:rgba(212,160,60,.3);background:var(--wait-bg)}
+.mk.s4{color:var(--bad);border-color:rgba(221,95,82,.3);background:var(--bad-bg)}
+.brief-h .t{flex:1;min-width:0}
+.brief-h h3{font:400 16.5px/1.33 var(--sans);letter-spacing:-.016em;margin:0 0 7px;color:var(--fg)}
+.brief-meta{font:400 11px/1 var(--mono);letter-spacing:.06em;color:var(--fg-3);
+  display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.brief-meta .id{color:var(--gold)}
+.brief-b{padding:17px 20px}
+.brief-b p{font-size:14px;margin:0 0 11px}
+.brief-b p:last-child{margin:0}
+.brief-b .sowhat{border-left:2px solid var(--gold);padding:0 0 0 14px;margin:14px 0 0}
+.brief-b .sowhat b{display:block;font:500 10px/1 var(--mono);letter-spacing:.17em;
+  text-transform:uppercase;color:var(--fg-3);margin:0 0 7px}
+.brief-f{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:9px;
+  flex-wrap:wrap;align-items:center}
+.brief-f .sp{flex:1}
+.tiny{font:500 11px/1 var(--mono);letter-spacing:.06em;color:var(--fg-3);
+  background:none;border:0;cursor:pointer;padding:6px 0;transition:color .14s}
+.tiny:hover{color:var(--gold)}
+
+/* the floor — community */
+.floor{border-top:1px solid var(--line);background:var(--surf-2);display:none}
+.floor.open{display:block}
+.floor-h{padding:13px 20px;border-bottom:1px solid var(--line);
+  font:500 10.5px/1 var(--mono);letter-spacing:.17em;text-transform:uppercase;color:var(--fg-3);
+  display:flex;align-items:center;gap:10px}
+.floor-h .ct{color:var(--gold)}
+.post{padding:15px 20px;border-bottom:1px solid var(--line);display:flex;gap:13px}
+.post:last-of-type{border-bottom:0}
+.av{width:32px;height:32px;flex:none;border-radius:50%;border:1px solid var(--line-2);
+  background:var(--surf-3);display:grid;place-items:center;
+  font:500 12px/1 var(--mono);color:var(--fg-3)}
+.post .b{flex:1;min-width:0}
+.post .who{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:0 0 6px}
+.post .who b{font:500 13.5px/1 var(--sans);color:var(--fg)}
+.post .who span{font:400 11.5px/1 var(--mono);color:var(--fg-3)}
+.post .txt{font-size:14px;line-height:1.55;color:var(--fg-2);margin:0}
+.post .why{margin:9px 0 0;font:400 10.5px/1.4 var(--mono);letter-spacing:.05em;color:var(--fg-3);
+  display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.why code{background:var(--surf-3);border:1px solid var(--line);border-radius:2px;
+  padding:3px 6px;color:var(--gold);font-size:10px}
+.stance{font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  padding:4px 7px;border-radius:2px;border:1px solid;flex:none}
+.stance.agree{color:var(--ok);border-color:rgba(63,185,129,.3);background:var(--ok-bg)}
+.stance.dispute{color:var(--bad);border-color:rgba(221,95,82,.3);background:var(--bad-bg)}
+.stance.context{color:var(--info);border-color:rgba(91,147,212,.3);background:var(--info-bg)}
+
+/* join strip */
+.join{border:1px solid var(--line-2);background:var(--surf-2);padding:15px 18px;
+  display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:0 0 20px}
+.join .k{font:500 13px/1 var(--mono);letter-spacing:.06em;color:var(--gold);
+  border:1px solid var(--line-3);border-radius:3px;padding:8px 12px;background:var(--bg)}
+.join p{margin:0;font-size:13.5px;flex:1;min-width:240px}
+
+/* rule table */
+.rules{border:1px solid var(--line);background:var(--surf)}
+.rule{padding:13px 17px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:flex-start}
+.rule:last-child{border-bottom:0}
+.rule .op{font:500 10px/1 var(--mono);letter-spacing:.1em;flex:none;width:62px;padding-top:2px}
+.rule .op.inc{color:var(--ok)} .rule .op.exc{color:var(--bad)}
+.rule .d{flex:1;min-width:0;font-size:13.5px;color:var(--fg-2)}
+.rule .d code{font-family:var(--mono);font-size:12px;color:var(--gold);
+  background:var(--surf-3);padding:2px 5px;border-radius:2px;border:1px solid var(--line)}
+
+/* side rail */
+.rail{position:sticky;top:76px}
+.rail .panel{margin-bottom:14px}
+.rail .panel:last-child{margin-bottom:0}
+.statline{display:flex;justify-content:space-between;align-items:baseline;
+  padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.statline:last-child{border-bottom:0}
+.statline span{color:var(--fg-3)}
+.statline b{font-family:var(--mono);color:var(--fg);font-variant-numeric:tabular-nums}
+
+/* debate prompt */
+.prompt{border:1px solid var(--line-2);border-left:2px solid var(--gold);background:var(--surf-2);
+  padding:16px 18px;margin:0 0 12px}
+.prompt .pq{font:400 15.5px/1.4 var(--sans);letter-spacing:-.012em;color:var(--fg);margin:0 0 9px}
+.prompt .pm{font:400 11px/1 var(--mono);letter-spacing:.07em;color:var(--fg-3)}
+
+/* cadence bars */
+.cadence{display:flex;gap:3px;align-items:flex-end;height:46px;margin:14px 0 8px}
+.cadence i{flex:1;background:var(--surf-3);border-radius:1px;min-height:3px;display:block}
+.cadence i.on{background:var(--gold)}
+.cadence i.lo{background:var(--line-3)}
+
+/* ═══════════ yield ═══════════ */
+.tier{border:1px solid var(--line);background:var(--surf);margin:0 0 16px;overflow:hidden}
+.tier-h{padding:20px 22px;display:flex;gap:18px;align-items:flex-start;border-bottom:1px solid var(--line)}
+.tier-n{font:400 34px/1 var(--mono);color:var(--line-3);flex:none;width:40px;letter-spacing:-.03em}
+.tier-h .t{flex:1;min-width:0}
+.tier-h h3{font:500 20px/1.2 var(--sans);letter-spacing:-.022em;margin:0 0 7px}
+.tier-h .who{font-size:14px;color:var(--fg-2);margin:0}
+.tier-apy{flex:none;text-align:right}
+.tier-apy .n{font:500 26px/1 var(--mono);letter-spacing:-.02em;font-variant-numeric:tabular-nums;
+  display:block;margin:0 0 5px}
+.tier-apy .l{font:400 10px/1 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--fg-3)}
+.t1 .n{color:var(--ok)} .t2 .n{color:var(--info)}
+.t3 .n{color:var(--wait)} .t4 .n{color:var(--bad)}
+.tier-body{display:grid;grid-template-columns:1fr 1fr}
+@media (max-width:820px){.tier-body{grid-template-columns:1fr}}
+.tier-body > div{padding:18px 22px}
+.tier-body > div + div{border-left:1px solid var(--line)}
+@media (max-width:820px){.tier-body > div + div{border-left:0;border-top:1px solid var(--line)}}
+.tier-body h4{font:500 10px/1 var(--mono);letter-spacing:.17em;text-transform:uppercase;
+  color:var(--fg-3);margin:0 0 13px}
+.alloc{display:flex;height:9px;border-radius:2px;overflow:hidden;margin:0 0 13px;background:var(--surf-3)}
+.alloc i{display:block;height:100%}
+.alloc i.stable{background:var(--ok)} .alloc i.blue{background:var(--info)}
+.alloc i.vol{background:var(--wait)} .alloc i.deg{background:var(--bad)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font:400 11.5px/1 var(--mono);color:var(--fg-3)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:8px;height:8px;border-radius:2px;flex:none}
+.tier-f{padding:14px 22px;border-top:1px solid var(--line);background:var(--surf-2);
+  font-size:13.5px;color:var(--fg-2)}
+.tier-f b{color:var(--fg)}
+.drawdown{font:500 13px/1 var(--mono);color:var(--bad)}
+
+/* source-of-yield taxonomy */
+.src5{border:1px solid var(--line);background:var(--surf)}
+.src5 > div{padding:17px 20px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:flex-start}
+.src5 > div:last-child{border-bottom:0}
+.src5 .num{font:500 12px/1 var(--mono);color:var(--gold);flex:none;width:20px;padding-top:3px}
+.src5 .c{flex:1;min-width:0}
+.src5 h4{font:500 15.5px/1.3 var(--sans);letter-spacing:-.012em;margin:0 0 6px;color:var(--fg)}
+.src5 p{font-size:13.5px;margin:0}
+.src5 .verdict{font:500 10.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;
+  flex:none;padding:5px 8px;border-radius:2px;border:1px solid;align-self:flex-start}
+.src5 .verdict.real{color:var(--ok);border-color:rgba(63,185,129,.3);background:var(--ok-bg)}
+.src5 .verdict.mixed{color:var(--wait);border-color:rgba(212,160,60,.3);background:var(--wait-bg)}
+.src5 .verdict.fake{color:var(--bad);border-color:rgba(221,95,82,.3);background:var(--bad-bg)}
+
+/* graveyard */
+.grave{width:100%;border-collapse:collapse;font-size:13.5px}
+.grave th{font:500 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3);
+  text-align:left;padding:11px 13px;border-bottom:1px solid var(--line-2);white-space:nowrap}
+.grave td{padding:13px 13px;border-bottom:1px solid var(--line);color:var(--fg-2);vertical-align:top}
+.grave tr:last-child td{border-bottom:0}
+.grave td.r{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.grave td:first-child b{color:var(--fg);display:block;margin-bottom:3px}
+.grave td b{color:var(--fg)}
+.grave .adv{color:var(--wait);font-family:var(--mono)}
+.grave .got{color:var(--bad);font-family:var(--mono)}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="page">
+
+<div class="annc"><div class="wrap">
+  <span class="dot"></span>
+  <span>We do not take deposits, hold funds, or pay yield &mdash; <b>we rate other people's</b></span>
+  <span class="sep">&middot;</span>
+  <span>ratings <b>preview &mdash; 0 venues rated</b></span>
+</div></div>
+
+<header><div class="wrap">
+  <a class="brand" href="index.html">
+    <svg class="mk" viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="16" cy="16" r="15" fill="none" stroke="var(--line-3)" stroke-width="1"/>
+      <circle cx="16" cy="6.6" r="3.1" fill="var(--gold)"/>
+      <circle cx="8.2" cy="12.4" r="3.1" fill="var(--gold)" opacity=".82"/>
+      <circle cx="23.8" cy="12.4" r="3.1" fill="var(--gold)" opacity=".82"/>
+      <circle cx="8.2" cy="20.6" r="3.1" fill="var(--gold)" opacity=".64"/>
+      <circle cx="23.8" cy="20.6" r="3.1" fill="var(--gold)" opacity=".64"/>
+      <circle cx="16" cy="26" r="3.1" fill="var(--gold)" opacity=".46"/>
+    </svg>
+    <b>Medici</b><span>YIELD</span>
+  </a>
+  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 4h14M1 8h14M1 12h14"/></svg>
+  </button>
+  <nav id="nav">
+    <a href="#where" class="on">Where yield comes from</a>
+    <a href="#tiers">The four tiers</a>
+    <a href="#graveyard">The graveyard</a>
+    <span class="navsep"></span>
+    <a href="desk.html">Watch Desk</a>
+    <a href="launchpad.html">Launchpad</a>
+    <a href="index.html">The case</a>
+  </nav>
+</div></header>
+
+<!-- ══════ hero ══════ -->
+<div class="hero" style="padding-bottom:40px"><div class="wrap">
+  <p class="eyebrow">Yield ratings &middot; free, always</p>
+  <h1 style="max-width:17ch">Somebody is paying you. <em>Find out who.</em></h1>
+  <p class="lead">Every advertised APY has a source. If you cannot name it in one sentence, the source is you &mdash; or the person who deposits after you.</p>
+  <div class="btnrow">
+    <a class="btn gold lg" href="#where">The five sources</a>
+    <a class="btn lg" href="#graveyard">What 20% APY cost last time</a>
+  </div>
+</div></div>
+
+<div class="strip"><div class="wrap">
+  <p class="strip-l">What this page is</p>
+  <div class="strip-items">
+    <div>A RATING</div><div>NOT AN OFFER</div><div>NON&#8209;CUSTODIAL</div><div>NOTHING TO DEPOSIT</div>
+  </div>
+  <p class="note"><b>Medici does not hold your money and will not.</b> There is no pool here, no account to fund, and no button that moves your funds anywhere. What this page does is score other people's yield products the same way the launchpad scores token launches: where the return comes from, who can take the principal, and what happened the last time this exact structure was tried. You keep custody from the first click to the last.</p>
+</div></div>
+
+<!-- ══════ where yield comes from ══════ -->
+<section id="where"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">The five sources</p>
+    <h2>There are five. <em>One of them is not real.</em></h2>
+    <p>Every yield in crypto is one of these, or a blend. The number on the banner tells you almost nothing; which of these five is paying it tells you nearly everything.</p>
+  </div>
+  <div class="src5">
+    <div>
+      <span class="num">01</span>
+      <div class="c">
+        <h4>Someone borrowed it</h4>
+        <p>A borrower posts collateral, takes your asset, and pays interest. The return is real and it comes from a person with an obligation. Your risk is that they default and the collateral does not cover it &mdash; which is precisely what happened when a hedge fund failed in 2022 and took four lenders down with it.</p>
+      </div>
+      <span class="verdict real">Real</span>
+    </div>
+    <div>
+      <span class="num">02</span>
+      <div class="c">
+        <h4>The chain is paying you to secure it</h4>
+        <p>Staking rewards. Real, and paid for doing real work. But understand what it is: the chain issues new tokens, so everyone who did not stake is diluted and you are diluted less. In token terms you gain; in share-of-network terms you are standing still faster than everyone else.</p>
+      </div>
+      <span class="verdict real">Real</span>
+    </div>
+    <div>
+      <span class="num">03</span>
+      <div class="c">
+        <h4>Traders are paying you fees</h4>
+        <p>You supply liquidity to a pool and take a cut of the trades. Real income &mdash; but the pool rebalances against you as prices move, and that loss can be larger than every fee you earned. The advertised APY almost never nets it off.</p>
+      </div>
+      <span class="verdict mixed">Real, partly offset</span>
+    </div>
+    <div>
+      <span class="num">04</span>
+      <div class="c">
+        <h4>The protocol is printing its own token to pay you</h4>
+        <p>This is what most eye-catching APYs actually are. The yield is paid in a token the protocol creates at will. It is not income, it is dilution with your name on it, and the number falls as soon as emissions slow or the token price does. A 40% APY of this kind is a 40% bet on that token.</p>
+      </div>
+      <span class="verdict mixed">Not income</span>
+    </div>
+    <div>
+      <span class="num">05</span>
+      <div class="c">
+        <h4>The next depositor is paying you</h4>
+        <p>There is no source. New deposits fund old withdrawals and the arrangement works until redemptions exceed inflows on one bad week. Everybody who got out early was paid by somebody who did not. This is not a risky investment, it is a different thing wearing its clothes.</p>
+      </div>
+      <span class="verdict fake">Not yield</span>
+    </div>
+  </div>
+  <div class="callout warn" style="margin-top:20px">
+    <b>The one-sentence test.</b> Ask any yield product which of these five it is. A straight answer is the minimum bar, not a good sign. No answer, a vague answer, or an answer that is really five answers braided together is the finding &mdash; and you can stop reading the APY at that point.
+  </div>
+</div></section>
+
+<!-- ══════ four tiers ══════ -->
+<section id="tiers"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">Four allocation shapes</p>
+    <h2>Pick your risk, <em>not your APY.</em></h2>
+    <p>Four archetypes, from everything-in-stablecoins to the one built purely to chase a number. These are shapes we rate venues against &mdash; not products, not offers, and nothing here takes a deposit. Every band shown is what products of this shape have historically advertised. It is not a forecast, not a promise, and not verified by us.</p>
+  </div>
+
+  <div class="tier t1">
+    <div class="tier-h">
+      <span class="tier-n">I</span>
+      <div class="t">
+        <h3>Preservation</h3>
+        <p class="who">For someone who wants the dollar value to still be there. The yield is a bonus and losing the principal is the only thing that matters.</p>
+      </div>
+      <div class="tier-apy"><span class="n">4&ndash;9%</span><span class="l">advertised band</span></div>
+    </div>
+    <div class="tier-body">
+      <div>
+        <h4>Shape</h4>
+        <div class="alloc"><i class="stable" style="width:100%"></i></div>
+        <div class="legend"><span><i class="stable"></i>stablecoins 100%</span></div>
+        <p style="font-size:13.5px;margin:14px 0 0">Major fiat-backed stablecoins, lent against overcollateralised borrowers on venues with a public reserve attestation.</p>
+      </div>
+      <div>
+        <h4>Who can take it</h4>
+        <p style="font-size:13.5px;margin:0 0 10px">The stablecoin issuer, if its reserves are not what it says. The lending venue, if a borrower defaults past the collateral. A freeze function, if the issuer has one &mdash; and most do.</p>
+        <p style="font-size:13.5px;margin:0"><b style="color:var(--fg)">Worst historical outcome:</b> <span class="drawdown">&minus;100%</span> &mdash; an algorithmic stablecoin advertised as safe lost essentially all of its peg in under a month in May 2022.</p>
+      </div>
+    </div>
+    <div class="tier-f"><b>The trap in this tier:</b> &ldquo;stablecoin&rdquo; is a marketing word, not a category. Fiat-backed, overcollateralised and algorithmic are three different instruments and only the first two have ever survived a run.</div>
+  </div>
+
+  <div class="tier t2">
+    <div class="tier-h">
+      <span class="tier-n">II</span>
+      <div class="t">
+        <h3>Ballast</h3>
+        <p class="who">For someone who wants some exposure to the asset class but wants most of the position to stop moving when the market does.</p>
+      </div>
+      <div class="tier-apy"><span class="n">6&ndash;14%</span><span class="l">advertised band</span></div>
+    </div>
+    <div class="tier-body">
+      <div>
+        <h4>Shape</h4>
+        <div class="alloc"><i class="stable" style="width:70%"></i><i class="blue" style="width:30%"></i></div>
+        <div class="legend"><span><i class="stable"></i>stablecoins 70%</span><span><i class="blue"></i>staked major assets 30%</span></div>
+        <p style="font-size:13.5px;margin:14px 0 0">The volatile leg is staked rather than lent, so the yield is source 02 &mdash; the chain paying for real work &mdash; rather than someone's credit.</p>
+      </div>
+      <div>
+        <h4>Who can take it</h4>
+        <p style="font-size:13.5px;margin:0 0 10px">Everything in tier I, plus the market. Staking also carries slashing and, on most chains, an unbonding period where you cannot exit at any price.</p>
+        <p style="font-size:13.5px;margin:0"><b style="color:var(--fg)">Worst historical outcome:</b> <span class="drawdown">&minus;60% to &minus;75%</span> on the volatile leg in a cycle turn, while the unbonding queue was days long.</p>
+      </div>
+    </div>
+    <div class="tier-f"><b>The trap in this tier:</b> the quoted APY is in token terms. Earning 7% more of an asset that fell 70% is a 68% loss with a good-looking yield number printed on it.</div>
+  </div>
+
+  <div class="tier t3">
+    <div class="tier-h">
+      <span class="tier-n">III</span>
+      <div class="t">
+        <h3>Exposure</h3>
+        <p class="who">For someone who actually wants the upside and is keeping one leg in stablecoins so there is something left to rebuild from.</p>
+      </div>
+      <div class="tier-apy"><span class="n">10&ndash;30%</span><span class="l">advertised band</span></div>
+    </div>
+    <div class="tier-body">
+      <div>
+        <h4>Shape</h4>
+        <div class="alloc"><i class="stable" style="width:25%"></i><i class="blue" style="width:35%"></i><i class="vol" style="width:40%"></i></div>
+        <div class="legend"><span><i class="stable"></i>stablecoins 25%</span><span><i class="blue"></i>majors 35%</span><span><i class="vol"></i>smaller assets 40%</span></div>
+        <p style="font-size:13.5px;margin:14px 0 0">Much of the headline yield here is source 04 &mdash; token emissions &mdash; which means the APY and the token price fall together, at the moment you most want to exit.</p>
+      </div>
+      <div>
+        <h4>Who can take it</h4>
+        <p style="font-size:13.5px;margin:0 0 10px">Everything above, plus a contract bug, an upgrade key, a liquidity pool that empties, and a team that stops showing up. Smaller assets have thinner exits than their charts suggest.</p>
+        <p style="font-size:13.5px;margin:0"><b style="color:var(--fg)">Worst historical outcome:</b> <span class="drawdown">total loss of the volatile leg</span>, repeatedly, across every cycle on record.</p>
+      </div>
+    </div>
+    <div class="tier-f"><b>The trap in this tier:</b> rebalancing. The discipline that makes this shape work is selling the leg that went up, which is the single hardest thing to do and the reason most people end up holding tier IV without choosing it.</div>
+  </div>
+
+  <div class="tier t4">
+    <div class="tier-h">
+      <span class="tier-n">IV</span>
+      <div class="t">
+        <h3>The Graveyard Tier</h3>
+        <p class="who">The maximum-APY chase. You asked for this one as a marketing stunt. Here it is, advertised honestly &mdash; which turns out to be the most striking version of it.</p>
+      </div>
+      <div class="tier-apy"><span class="n">30%+</span><span class="l">advertised, historically</span></div>
+    </div>
+    <div class="tier-body">
+      <div>
+        <h4>Shape</h4>
+        <div class="alloc"><i class="deg" style="width:100%"></i></div>
+        <div class="legend"><span><i class="deg"></i>whatever is paying most this week 100%</span></div>
+        <p style="font-size:13.5px;margin:14px 0 0">Almost entirely source 04 and source 05. The highest advertised numbers in this tier have, without exception on the record below, been paid out of emissions or out of the next depositor.</p>
+      </div>
+      <div>
+        <h4>Who can take it</h4>
+        <p style="font-size:13.5px;margin:0 0 10px">Everyone. The operator, the next bank run, a contract nobody audited, and the arithmetic itself.</p>
+        <p style="font-size:13.5px;margin:0"><b style="color:var(--fg)">Worst historical outcome:</b> <span class="drawdown">&minus;100%, with withdrawals frozen first</span> so you could watch it happen without acting.</p>
+      </div>
+    </div>
+    <div class="tier-f"><b>What we will not do:</b> put a million-dollar deposit target on this. The pitch &ldquo;put in a million and earn an enormous yield, but you might lose everything&rdquo; is the pitch every entry in the table below used, and it is the specific thing that sent one of their founders to prison for twelve years. The honest version of that marketing stunt is the table itself.</div>
+  </div>
+</div></section>
+
+<!-- ══════ the graveyard ══════ -->
+<section id="graveyard"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">The graveyard &middot; the marketing stunt, done honestly</p>
+    <h2>Every one of these <em>advertised a number.</em></h2>
+    <p>These are the large consumer yield products that stopped paying. They were not obscure. They had audits, institutional backers, television advertising and hundreds of thousands of customers who were not reckless people.</p>
+  </div>
+  <div class="tbl-wrap">
+    <table class="grave">
+      <thead><tr><th>Product</th><th>What it promised</th><th>What happened</th><th class="r">Scale</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><b>Celsius</b>Earn accounts</td>
+          <td class="adv">High yield on deposits,<br>marketed as safer than a bank</td>
+          <td>Froze withdrawals June 2022, bankrupt the following month. The SEC and FTC both acted. The founder pleaded guilty and was sentenced to <b>12 years in prison</b>; prosecutors said he had made $48m while assuring customers the platform was sound.</td>
+          <td class="r"><span class="got">$5bn</span><br>customer losses<br><span style="color:var(--fg-3);font-size:11px">$4.7bn FTC settlement</span></td>
+        </tr>
+        <tr>
+          <td><b>BlockFi</b>Interest Accounts</td>
+          <td class="adv">Interest on deposited crypto,<br>paid monthly</td>
+          <td>The SEC charged it in February 2022 because the interest accounts were unregistered securities &mdash; before any collapse. It then failed anyway, through a $680m exposure to a single counterparty. Notably, its customers were eventually made whole on allowed claims.</td>
+          <td class="r"><span class="got">$100m</span><br>SEC penalty<br><span style="color:var(--ok);font-size:11px">claims later recovered</span></td>
+        </tr>
+        <tr>
+          <td><b>Genesis</b>via Gemini Earn</td>
+          <td class="adv">Yield on crypto lent out<br>through a trusted exchange</td>
+          <td>Halted withdrawals November 2022 holding roughly $900m belonging to about 340,000 retail customers who had reached it through a consumer brand they trusted. Bankrupt January 2023.</td>
+          <td class="r"><span class="got">~$900m</span><br>frozen<br><span style="color:var(--fg-3);font-size:11px">~340,000 people</span></td>
+        </tr>
+        <tr>
+          <td><b>Anchor</b>on TerraUSD</td>
+          <td class="adv">A famous, widely advertised<br>near-20% on a &ldquo;stable&rdquo; coin</td>
+          <td>The stablecoin lost its peg in May 2022 and fell about 98% within the month. It was the trigger for most of the rest of this table.</td>
+          <td class="r"><span class="got">&minus;98%</span><br>peg loss<br><span style="color:var(--fg-3);font-size:11px">in under a month</span></td>
+        </tr>
+        <tr>
+          <td><b>The sector</b>2022 as a whole</td>
+          <td class="adv">Yield, from five separate<br>well-funded companies</td>
+          <td>Celsius, BlockFi, Genesis, Voyager and Hodlnaut all froze withdrawals and filed for bankruptcy in the same year. Depositors became unsecured creditors, which means they queued behind everyone else.</td>
+          <td class="r"><span class="got">&gt;$10bn</span><br>customer assets<br><span style="color:var(--fg-3);font-size:11px">one year</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="two" style="margin-top:20px">
+    <div class="callout warn">
+      <b>The pattern, in one line.</b> Each of these took custody, promised a rate, invested the deposits at its own discretion, and let customers withdraw instantly while the assets behind them could not be sold instantly. That mismatch is the whole mechanism. It is not a crypto problem; it is the oldest problem in banking, rebuilt without any of the things banking added to survive it.
+    </div>
+    <div class="callout">
+      <b>What this does not say.</b> It does not say yield is a scam. Lending and staking are real and people earn real returns from them every day. It says that an advertised rate tells you nothing on its own, and that the products with the biggest numbers on the banner were the ones that failed.
+    </div>
+  </div>
+</div></section>
+
+<!-- ══════ the legal line ══════ -->
+<section id="legal"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">Before anyone builds the custodial version</p>
+    <h2>Three facts that <em>decide the architecture.</em></h2>
+    <p>If Medici ever took deposits and paid a rate, these are not obstacles to work around. They are the shape of the thing.</p>
+  </div>
+  <div class="two">
+    <div>
+      <div class="panel">
+        <h3>One &middot; it is probably a security</h3>
+        <p style="font-size:14px;margin:0">Taking customer money, pooling it, and paying a return generated by your own efforts is the textbook description of an investment contract. The SEC charged BlockFi on exactly that basis in February 2022 and collected a $100m penalty, and no collapse was needed first &mdash; the product itself was the violation.</p>
+      </div>
+      <div class="panel">
+        <h3>Two &middot; stablecoin yield is now restricted by statute</h3>
+        <p style="font-size:14px;margin:0">The GENIUS Act, signed in July 2025, prohibits permitted payment stablecoin issuers from paying any form of interest or yield to holders simply for holding the coin. The safest-sounding tier on this page is the one the law moved most directly against. <b>[LAWYER]</b> &mdash; whether that reaches a third party paying yield on someone else's stablecoin is exactly the question counsel has to answer, and it is not one to guess at.</p>
+      </div>
+    </div>
+    <div>
+      <div class="panel">
+        <h3>Three &middot; the liability is personal</h3>
+        <p style="font-size:14px;margin:0">The consequences in the table above did not land on companies alone. A founder is serving twelve years. Running this product badly is not a business risk that resolves in bankruptcy court; it is a criminal exposure attached to a named individual who signed the marketing.</p>
+      </div>
+      <div class="panel" style="border-left:2px solid var(--gold)">
+        <h3>So what gets built instead</h3>
+        <p style="font-size:14px;margin:0 0 12px">A rating instrument, not a fund. We score other people's yield venues on the five sources, the custody question, and the exit path &mdash; and we publish the score whether or not the venue likes it, exactly as the launchpad does with token launches.</p>
+        <p style="font-size:14px;margin:0">Nobody deposits anything with us. There is no pool to run out, no rate to defend on a bad week, and nothing for a regulator to call an unregistered security. It is also the only version where the incentive points the right way: a rater that holds no deposits has no reason to flatter a venue.</p>
+      </div>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:20px">
+    <b>This page is a preview and rates nothing yet.</b> Zero venues have been scored. The four tiers above are shapes, not offerings, and the bands shown are historical advertising rather than anything available now or anything we would stand behind. Nothing on this page is an offer, a solicitation, or investment advice.
+  </div>
+</div></section>
+
+<section class="cta-band"><div class="wrap">
+  <p class="eyebrow" style="justify-content:center">Nothing to deposit</p>
+  <h2>Name the source. <em>Then decide.</em></h2>
+  <p style="margin:16px auto 0;max-width:54ch;text-align:center">If a product cannot tell you which of the five is paying you, you already have the answer, and it did not require a rating from us.</p>
+  <div class="btnrow">
+    <a class="btn gold lg" href="#where">The five sources</a>
+    <a class="btn lg" href="desk.html">The Watch Desk</a>
+  </div>
+</div></section>
+
+<!-- ══════ footer ══════ -->
+<footer><div class="wrap">
+  <div class="fcols">
+    <div class="fcol fbrand">
+      <a class="brand" href="index.html" style="margin-bottom:0">
+        <svg class="mk" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="15" fill="none" stroke="var(--line-3)" stroke-width="1"/>
+          <circle cx="16" cy="6.6" r="3.1" fill="var(--gold)"/>
+          <circle cx="8.2" cy="12.4" r="3.1" fill="var(--gold)" opacity=".82"/>
+          <circle cx="23.8" cy="12.4" r="3.1" fill="var(--gold)" opacity=".82"/>
+          <circle cx="8.2" cy="20.6" r="3.1" fill="var(--gold)" opacity=".64"/>
+          <circle cx="23.8" cy="20.6" r="3.1" fill="var(--gold)" opacity=".64"/>
+          <circle cx="16" cy="26" r="3.1" fill="var(--gold)" opacity=".46"/>
+        </svg>
+        <b>Medici</b>
+      </a>
+      <p>Yield ratings are free and stay free. An OMNICLO LLC venture, Addison, Illinois.</p>
+    </div>
+    <div class="fcol"><h5>Yield</h5>
+      <a href="#where">Five sources</a><a href="#tiers">Four tiers</a>
+      <a href="#graveyard">The graveyard</a><a href="#legal">The legal line</a></div>
+    <div class="fcol"><h5>Pages</h5>
+      <a href="index.html">The case</a><a href="launchpad.html">Launchpad</a>
+      <a href="desk.html">Watch Desk</a><a href="console.html">Test console</a></div>
+    <div class="fcol"><h5>Security</h5>
+      <a href="https://github.com/sestra8/Medici-Vaulting">Source code</a>
+      <a href="https://github.com/sestra8/Medici-Vaulting/blob/main/SECURITY.md">Report a vulnerability</a>
+      <span>Audit report</span></div>
+    <div class="fcol"><h5>Updates</h5>
+      <span>X / Twitter</span><span>Mailing list</span></div>
+  </div>
+  <p class="eyebrow" style="margin:26px 0 12px">Disclosure &middot; v0.1 draft &middot; December 2026 &middot; written by the operator, not by counsel</p>
+  <p class="fdisc">
+    <b>Nothing on this page is an offer, a solicitation, or investment, legal or tax advice.</b> Medici does not take deposits, hold customer funds, or pay yield, and nothing on this page can be purchased. The four allocation shapes are illustrations of risk, not products. Advertised bands are historical ranges for products of that shape and are neither current, available, nor verified by us. Past outcomes do not predict future ones, and digital assets can lose all of their value.<br><br><b>[LAWYER]</b> &mdash; if this ever becomes a custodial product that accepts deposits and pays a rate, it needs a written securities opinion before a line of code is written, not after. See the legal section above.
+  </p>
+  <div class="fbot">
+    <span>&copy; 2026 OMNICLO LLC</span>
+    <span>Yield ratings preview &middot; 0 venues rated &middot; non-custodial</span>
+  </div>
+</div></footer>
+
+</div><!-- /.page -->
+
+<script>
+/* ── static sky ── */
+(() => {
+  const c = document.getElementById('sky'); if (!c) return;
+  const ctx = c.getContext('2d'), DPR = Math.min(devicePixelRatio || 1, 2);
+  let stars = [];
+  const seed = () => {
+    const n = Math.round(innerWidth * innerHeight / 13000);
+    stars = Array.from({ length: Math.min(n, 300) }, () => ({
+      x: Math.random(), y: Math.random(),
+      r: Math.random() * 0.85 + 0.2, a: Math.random() * 0.34 + 0.08 }));
+  };
+  const draw = () => {
+    c.width = innerWidth * DPR; c.height = innerHeight * DPR;
+    c.style.width = innerWidth + 'px'; c.style.height = innerHeight + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    for (const s of stars) {
+      ctx.globalAlpha = s.a;
+      ctx.fillStyle = s.r > 0.8 ? '#c9a356' : '#dfe3ec';
+      ctx.beginPath(); ctx.arc(s.x * innerWidth, s.y * innerHeight, s.r, 0, 6.2832); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  };
+  seed(); draw();
+  let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { seed(); draw(); }, 180); });
+})();
+
+/* ── mobile nav ── */
+(() => {
+  const b = document.getElementById('burger'), n = document.getElementById('nav');
+  if (!b || !n) return;
+  b.onclick = () => { const o = n.classList.toggle('m'); b.setAttribute('aria-expanded', o ? 'true' : 'false'); };
+  n.querySelectorAll('a').forEach(a => a.addEventListener('click', () => n.classList.remove('m')));
+})();
+
+</script>
+</body>
+</html>
