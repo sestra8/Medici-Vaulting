@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Medici · Content studio</title>
+<meta name="description" content="Every finding on the site, as a copy-ready post. Pick one, paste it, go.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500;600&family=Inter+Tight:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* reuse the shared token system by inlining it */
+:root{
+  --bg:#070910; --surf:#0b0e16; --surf-2:#10141e; --surf-3:#161b28;
+  --line:#1c2230; --line-2:#28303f; --line-3:#39445a;
+  --fg:#edeff4; --fg-2:#98a0b2; --fg-3:#5f6779;
+  --gold:#c9a356; --gold-hi:#e3c383; --gold-dim:rgba(201,163,86,.14);
+  --ok:#3fb981;  --ok-bg:rgba(63,185,129,.09);
+  --wait:#d4a03c; --wait-bg:rgba(212,160,60,.09);
+  --bad:#dd5f52; --bad-bg:rgba(221,95,82,.09);
+  --info:#5b93d4; --info-bg:rgba(91,147,212,.09);
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --display:"Inter Tight","Inter",-apple-system,BlinkMacSystemFont,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --serif:"EB Garamond",Georgia,serif;
+  --gut:clamp(18px,4vw,34px);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font:400 17px/1.47 var(--sans);letter-spacing:-.014em;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{width:min(1180px,100% - var(--gut)*2);margin-inline:auto}
+.eyebrow{font:500 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;
+  color:var(--fg-3);margin:0 0 18px;display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:22px;height:1px;background:var(--line-3)}
+h1{font:600 clamp(40px,7.4vw,88px)/1.05 var(--display);letter-spacing:-.025em;margin:0 0 20px}
+h1 em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--gold)}
+h2{font:600 clamp(28px,4.1vw,46px)/1.1 var(--display);letter-spacing:-.02em;margin:0 0 16px}
+h2 em{font-family:var(--serif);font-style:italic;color:var(--gold)}
+h3{font:600 19px/1.25 var(--display);letter-spacing:-.016em;margin:0 0 10px}
+p{margin:0 0 14px;color:var(--fg-2);max-width:68ch}
+p.lead{font-size:21px;line-height:1.35;color:var(--fg);max-width:46ch;letter-spacing:-.011em}
+section{padding:clamp(48px,6vw,80px) 0}
+
+.hero{padding:clamp(60px,10vw,128px) 0 clamp(46px,6vw,74px)}
+
+/* studio layout */
+.studio{display:grid;grid-template-columns:260px 1fr 380px;gap:22px;align-items:start}
+@media (max-width:1180px){.studio{grid-template-columns:240px 1fr}
+  .composer{grid-column:1 / -1}}
+@media (max-width:860px){.studio{grid-template-columns:1fr}
+  .filters-panel{display:none}}
+
+.filters-panel{position:sticky;top:calc(var(--top-h, 60px) + 14px);
+  border:1px solid var(--line);border-radius:16px;background:var(--surf);padding:18px}
+.filters-panel h4{font:500 10.5px/1 var(--mono);letter-spacing:.17em;text-transform:uppercase;
+  color:var(--fg-3);margin:0 0 12px}
+.filters-panel .chip-grp{display:flex;flex-direction:column;gap:5px;margin:0 0 18px}
+.fchip{text-align:left;display:flex;align-items:center;gap:8px;
+  padding:9px 13px;background:var(--surf-2);border:1px solid transparent;border-radius:999px;
+  color:var(--fg-2);font:500 13px/1 var(--sans);letter-spacing:-.005em;cursor:pointer;
+  transition:all .14s}
+.fchip:hover{color:var(--fg);border-color:var(--line-2)}
+.fchip.on{background:var(--gold-dim);color:var(--fg);border-color:var(--gold)}
+.fchip .ct{margin-left:auto;font:500 11px/1 var(--mono);color:var(--fg-3)}
+
+.feed{display:flex;flex-direction:column;gap:12px}
+.post{
+  border:1px solid var(--line);border-radius:16px;background:var(--surf);padding:20px 22px;
+  cursor:pointer;transition:border-color .14s,transform .18s,box-shadow .18s;
+  box-shadow:0 1px 0 rgba(255,255,255,.02) inset,0 6px 20px rgba(0,0,0,.14);
+}
+.post:hover{transform:translateY(-1px);border-color:var(--line-3);
+  box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 28px rgba(0,0,0,.2)}
+.post.on{border-color:var(--gold);background:linear-gradient(180deg,rgba(201,163,86,.08),var(--surf))}
+.post-h{display:flex;gap:9px;align-items:center;margin:0 0 10px;flex-wrap:wrap}
+.post-h .ft{font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  padding:4px 8px;border-radius:999px}
+.post-h .ft.data{background:var(--info-bg);color:var(--info)}
+.post-h .ft.refusal{background:var(--bad-bg);color:var(--bad)}
+.post-h .ft.finding{background:var(--ok-bg);color:var(--ok)}
+.post-h .ft.verify{background:var(--gold-dim);color:var(--gold)}
+.post-h .ft.quote{background:var(--wait-bg);color:var(--wait)}
+.post-h .ft.correction{background:var(--surf-3);color:var(--fg-2)}
+.post-h .src{font:400 11px/1 var(--mono);color:var(--fg-3);letter-spacing:.04em}
+.post .body{font:500 15.5px/1.5 var(--sans);letter-spacing:-.011em;color:var(--fg);
+  white-space:pre-wrap;margin:0 0 10px}
+.post .foot{display:flex;align-items:center;gap:10px;font:400 11.5px/1 var(--mono);
+  color:var(--fg-3);letter-spacing:.04em}
+.post .foot .ch{margin-left:auto}
+.post .foot .ch.over{color:var(--bad)}
+
+/* composer */
+.composer{position:sticky;top:calc(var(--top-h, 60px) + 14px);
+  border:1px solid var(--line);border-radius:20px;background:var(--surf);
+  padding:22px;display:flex;flex-direction:column;gap:14px;
+  box-shadow:0 1px 0 rgba(255,255,255,.02) inset,0 12px 32px rgba(0,0,0,.2);
+}
+.composer h4{font:500 10.5px/1 var(--mono);letter-spacing:.17em;text-transform:uppercase;
+  color:var(--fg-3);margin:0}
+.editor{width:100%;min-height:150px;background:var(--surf-2);border:1px solid var(--line);
+  border-radius:12px;padding:14px 16px;color:var(--fg);
+  font:500 15.5px/1.5 var(--sans);letter-spacing:-.011em;resize:vertical;outline:none}
+.editor:focus{border-color:var(--gold)}
+.chbar{display:flex;align-items:center;justify-content:space-between;
+  font:400 11.5px/1 var(--mono);color:var(--fg-3);letter-spacing:.04em}
+.chbar b{font-weight:500;color:var(--fg-2);font-family:var(--mono)}
+.chbar .over{color:var(--bad)}
+.ch-meter{height:3px;background:var(--surf-3);border-radius:999px;overflow:hidden}
+.ch-meter i{display:block;height:100%;background:var(--ok);transition:width .18s,background .18s}
+.ch-meter i.near{background:var(--wait)} .ch-meter i.over{background:var(--bad)}
+
+.vents{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.vent{
+  text-align:center;padding:12px 10px;background:var(--surf-2);border:1px solid var(--line-2);
+  border-radius:12px;color:var(--fg-2);font:500 12px/1.3 var(--sans);letter-spacing:-.005em;
+  cursor:pointer;text-decoration:none;transition:all .14s;
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+}
+.vent:hover{background:var(--surf-3);color:var(--fg);border-color:var(--line-3)}
+.vent svg{width:17px;height:17px}
+.vent b{font-weight:500}
+.vent span{font:400 10.5px/1.2 var(--mono);color:var(--fg-3);letter-spacing:.04em}
+
+.pinned-strip{
+  margin:0 0 22px;padding:16px 20px;border:1px solid var(--gold-dim);
+  background:linear-gradient(180deg,rgba(201,163,86,.08),transparent);border-radius:14px;
+  display:flex;gap:14px;align-items:flex-start;
+}
+.pinned-strip svg{width:20px;height:20px;color:var(--gold);flex:none;margin-top:2px}
+.pinned-strip b{color:var(--gold);font-weight:500;display:block;margin:0 0 4px;letter-spacing:.06em;
+  font:500 10.5px/1 var(--mono);text-transform:uppercase}
+.pinned-strip p{margin:0;font-size:13.5px}
+</style>
+<link rel="stylesheet" href="app-shell.css">
+</head>
+<body>
+<section class="hero"><div class="wrap">
+  <p class="eyebrow">Content studio</p>
+  <h1>Every finding on the site, <em>as a post.</em></h1>
+  <p class="lead">Thirty-plus drafts already written from the briefs, the graveyard, the harm data and the verification rules. Pick one, tune it, send it.</p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="pinned-strip">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <path d="M5 4h14M12 4v6a4 4 0 0 1-2 3.5L5 17h14l-5-3.5a4 4 0 0 1-2-3.5V4"/>
+    </svg>
+    <div>
+      <b>Pinned verification &middot; post this first and never unpin it</b>
+      <p id="pinnedPost">Medici will never contact you first about your funds. Will never ask for a seed phrase, private key, or signature. Will never ask you to move funds. Will never charge a fee to trace or recover anything. Everything we publish appears on our site, with sources. If it is not there, it is not us.</p>
+    </div>
+  </div>
+
+  <div class="studio">
+    <aside class="filters-panel">
+      <h4>Format</h4>
+      <div class="chip-grp" id="filterFormat"></div>
+      <h4>Source</h4>
+      <div class="chip-grp" id="filterSource"></div>
+      <h4>Venue</h4>
+      <div class="chip-grp" id="filterVenue"></div>
+    </aside>
+
+    <div class="feed" id="feed"></div>
+
+    <aside class="composer">
+      <h4>Composer</h4>
+      <textarea class="editor" id="editor" placeholder="Pick a draft on the left, or write your own."></textarea>
+      <div>
+        <div class="chbar"><span>X limit <b>280</b></span><span id="chCount"><b>0</b> / 280</span></div>
+        <div class="ch-meter" style="margin-top:7px"><i id="chBar" style="width:0%"></i></div>
+      </div>
+      <div class="vents">
+        <a class="vent" id="openX" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.7 3h3.3l-7.2 8.2L22 21h-6.6l-5.2-6.8L4.2 21H.9l7.7-8.8L0 3h6.8l4.7 6.2zm-1.2 16h1.8L7.6 5H5.7z"/></svg>
+          <b>Open in X</b><span>intent/tweet</span></a>
+        <a class="vent" id="openRedditCrypto" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="9" cy="13" r="1.2" fill="#0b0e16"/><circle cx="15" cy="13" r="1.2" fill="#0b0e16"/><path fill="#0b0e16" d="M8 15.5c.8 1 2.3 1.5 4 1.5s3.2-.5 4-1.5"/></svg>
+          <b>Reddit draft</b><span>r/CryptoCurrency</span></a>
+        <button class="vent" id="copyDraft">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2"/></svg>
+          <b id="copyDraftLbl">Copy</b><span>280-char tweet</span></button>
+        <button class="vent" id="saveDraft">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 3h11l4 4v14H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg>
+          <b>Save</b><span id="saveCount">0 drafts</span></button>
+      </div>
+      <p style="margin:6px 0 0;font:400 11px/1.5 var(--mono);color:var(--fg-3);letter-spacing:.04em">
+        Drafts save in your browser only. Nothing is posted until you press post inside the destination app.</p>
+    </aside>
+  </div>
+</div></section>
+
+<link rel="stylesheet" href="app-shell.css">
+<script src="app-shell.js" defer></script>
+<script src="social.js" defer></script>
+</body>
+</html>

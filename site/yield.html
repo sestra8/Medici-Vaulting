@@ -634,7 +634,77 @@ section{padding:clamp(72px,9vw,120px) 0}
 .card-m .v,.stat .n,.comp-tot b{font-feature-settings:"tnum" 1}
 /* kill the reading lamp — not needed on this register */
 #lamp,.lamp-toggle{display:none !important}
+
+/* ─ Rate-a-venue tool ───────────────────────────────────────── */
+.rate-grid{display:grid;grid-template-columns:1.2fr .95fr;gap:clamp(20px,3vw,34px);align-items:start}
+@media (max-width:980px){.rate-grid{grid-template-columns:1fr}}
+.rate-form{display:flex;flex-direction:column;gap:22px}
+.rate-field{display:flex;flex-direction:column;gap:10px}
+.rate-l{font:500 11.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--fg-3)}
+.rate-form input{
+  background:var(--surf);border:1px solid var(--line-2);border-radius:999px;
+  padding:14px 18px;color:var(--fg);font:500 14.5px/1 var(--sans);
+  transition:border-color .14s,background .14s;
+}
+.rate-form input:focus{outline:none;border-color:var(--gold);background:var(--surf-2)}
+.rate-apy{position:relative;display:flex;align-items:center;gap:0;
+  background:var(--surf);border:1px solid var(--line-2);border-radius:999px;padding:0 18px}
+.rate-apy input{background:transparent;border:0;padding:14px 0;flex:1;min-width:0}
+.rate-apy input:focus{background:transparent}
+.rate-apy span{font:500 14px/1 var(--mono);color:var(--fg-3)}
+
+.rate-opts{display:grid;gap:8px}
+[data-group="sources"]{grid-template-columns:repeat(2,1fr)}
+@media (max-width:620px){[data-group="sources"]{grid-template-columns:1fr}}
+[data-group="custody"],[data-group="reserves"]{grid-template-columns:repeat(3,1fr)}
+@media (max-width:620px){[data-group="custody"],[data-group="reserves"]{grid-template-columns:1fr}}
+.ropt{
+  display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start;
+  text-align:left;padding:13px 16px;background:var(--surf);border:1px solid var(--line);
+  border-radius:14px;color:var(--fg-2);cursor:pointer;
+  font:500 13.5px/1.3 var(--sans);letter-spacing:-.005em;
+  transition:all .14s;
+}
+.ropt b{grid-row:span 2;font:500 12px/1 var(--mono);color:var(--gold);
+  background:var(--gold-dim);width:24px;height:24px;border-radius:50%;
+  display:grid;place-items:center;margin-top:1px}
+.ropt span{color:var(--fg)}
+.ropt i{font-style:normal;grid-column:2;font:400 11.5px/1.3 var(--mono);color:var(--fg-3);letter-spacing:.03em}
+[data-group="custody"] .ropt,[data-group="reserves"] .ropt{grid-template-columns:1fr;text-align:center}
+.ropt:hover{border-color:var(--line-3);background:var(--surf-2)}
+.ropt.on{border-color:var(--gold);background:var(--gold-dim);color:var(--fg)}
+.ropt.on b{background:var(--gold);color:var(--bg)}
+
+.rate-out{
+  position:sticky;top:calc(var(--top-h) + 14px);
+  background:var(--surf);border:1px solid var(--line);border-radius:20px;
+  padding:clamp(20px,2.6vw,28px);display:flex;flex-direction:column;gap:18px;
+  box-shadow:0 1px 0 rgba(255,255,255,.02) inset,0 12px 32px rgba(0,0,0,.2);
+}
+.rate-score{display:flex;gap:18px;align-items:center}
+.rate-dial{position:relative;width:110px;height:110px;flex:none}
+.rate-dial svg{width:100%;height:100%}
+.rate-dial-n{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.rate-dial-n b{font:500 32px/1 var(--mono);color:var(--fg);letter-spacing:-.02em}
+.rate-dial-n span{font:500 11px/1 var(--mono);color:var(--fg-3);margin-top:3px}
+.rate-verdict{flex:1;min-width:0}
+.rate-verdict-n{font:500 17px/1.25 var(--sans);letter-spacing:-.016em;color:var(--fg);margin:0 0 6px}
+.rate-verdict-c{font:400 13.5px/1.5 var(--sans);color:var(--fg-2);margin:0}
+.rate-notes{display:flex;flex-direction:column;gap:9px}
+.rate-note{
+  display:flex;gap:11px;padding:11px 14px;border-radius:12px;
+  font:400 13px/1.5 var(--sans);color:var(--fg-2);
+}
+.rate-note.good{background:var(--ok-bg);border:1px solid rgba(63,185,129,.25);color:var(--fg)}
+.rate-note.warn{background:var(--wait-bg);border:1px solid rgba(212,160,60,.25);color:var(--fg)}
+.rate-note.bad{background:var(--bad-bg);border:1px solid rgba(221,95,82,.25);color:var(--fg)}
+.rate-note svg{width:18px;height:18px;flex:none;margin-top:1px}
+.rate-foot{display:flex;gap:9px;margin-top:4px}
+.rate-foot .btn{flex:1;padding:11px 16px;font-size:12.5px}
+.rate-fine{font:400 12px/1.6 var(--mono);letter-spacing:.03em;color:var(--fg-3);margin:20px 0 0;max-width:72ch}
+
 </style>
+<link rel="stylesheet" href="app-shell.css">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -691,6 +761,90 @@ section{padding:clamp(72px,9vw,120px) 0}
   </div>
   <p class="note"><b>Medici does not hold your money and will not.</b> There is no pool here, no account to fund, and no button that moves your funds anywhere. What this page does is score other people's yield products the same way the launchpad scores token launches: where the return comes from, who can take the principal, and what happened the last time this exact structure was tried. You keep custody from the first click to the last.</p>
 </div></div>
+
+<!-- ══════ RATE ANY VENUE — interactive tool ══════ -->
+<section id="rate" style="background:linear-gradient(180deg,var(--surf),var(--bg))"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">Rate any yield venue &middot; in-browser tool</p>
+    <h2>Score what you are looking at. <em>Right here.</em></h2>
+    <p>Answer six questions about any lending platform, staking service or yield aggregator. You get a 0&ndash;10 rating, the source of its yield named, and the one trap that applies. Nothing is sent anywhere.</p>
+  </div>
+
+  <div class="rate-grid">
+    <div class="rate-form">
+      <label class="rate-field">
+        <span class="rate-l">What are you rating?</span>
+        <input id="rName" type="text" placeholder="e.g. Aave, Lido, a random high-APY site" autocomplete="off">
+      </label>
+
+      <div class="rate-field">
+        <span class="rate-l">The source of the yield &mdash; pick everything that applies</span>
+        <div class="rate-opts" data-group="sources">
+          <button class="ropt" data-v="borrow">
+            <b>01</b><span>Someone borrowed it</span><i>a borrower posts collateral</i></button>
+          <button class="ropt" data-v="stake">
+            <b>02</b><span>The chain is paying me to secure it</span><i>staking rewards</i></button>
+          <button class="ropt" data-v="lp">
+            <b>03</b><span>Traders are paying me fees</span><i>liquidity-pool share</i></button>
+          <button class="ropt" data-v="emit">
+            <b>04</b><span>The protocol prints its own token</span><i>emissions, dilution</i></button>
+          <button class="ropt" data-v="next">
+            <b>05</b><span>The next depositor pays me</span><i>no visible source</i></button>
+          <button class="ropt" data-v="unknown">
+            <b>?</b><span>I cannot tell</span><i>that is itself a finding</i></button>
+        </div>
+      </div>
+
+      <div class="rate-field">
+        <span class="rate-l">Do they take custody of your funds?</span>
+        <div class="rate-opts" data-group="custody">
+          <button class="ropt" data-v="non">You keep the keys</button>
+          <button class="ropt" data-v="part">Partial / wrapped</button>
+          <button class="ropt" data-v="full">They hold it</button>
+        </div>
+      </div>
+
+      <div class="rate-field">
+        <span class="rate-l">Do they publish reserves or on-chain proof?</span>
+        <div class="rate-opts" data-group="reserves">
+          <button class="ropt" data-v="live">Live, on-chain</button>
+          <button class="ropt" data-v="attest">Dated attestation</button>
+          <button class="ropt" data-v="none">No proof published</button>
+        </div>
+      </div>
+
+      <label class="rate-field">
+        <span class="rate-l">Advertised APY &mdash; optional</span>
+        <div class="rate-apy"><input id="rApy" type="number" min="0" max="999" step="0.1" placeholder="0">
+          <span>%</span></div>
+      </label>
+    </div>
+
+    <aside class="rate-out" id="rOut">
+      <div class="rate-score">
+        <div class="rate-dial">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="7"/>
+            <circle id="rDialArc" cx="50" cy="50" r="42" fill="none" stroke="var(--fg-3)" stroke-width="7"
+              stroke-linecap="round" transform="rotate(-90 50 50)" stroke-dasharray="0 264"/>
+          </svg>
+          <div class="rate-dial-n"><b id="rScore">—</b><span>/10</span></div>
+        </div>
+        <div class="rate-verdict">
+          <p class="rate-verdict-n" id="rVerdict">Answer a few questions</p>
+          <p class="rate-verdict-c" id="rCaption">Pick at least one source of yield to start.</p>
+        </div>
+      </div>
+      <div class="rate-notes" id="rNotes"></div>
+      <div class="rate-foot">
+        <button class="btn" id="rCopy">Copy as a note</button>
+        <button class="btn" id="rReset">Reset</button>
+      </div>
+    </aside>
+  </div>
+
+  <p class="rate-fine">Not advice. This rates how a venue's yield is structured, not whether the venue will be solvent next week. Our ratings are opinions formed from your inputs &mdash; no venue is being scored against a database here.</p>
+</div></section>
 
 <!-- ══════ where yield comes from ══════ -->
 <section id="where"><div class="wrap">
@@ -1036,6 +1190,139 @@ section{padding:clamp(72px,9vw,120px) 0}
   });
 })();
 
+
+/* ══ Rate any venue — a real scorer, in the browser only ══════════════════ */
+(() => {
+  if (!document.getElementById('rate')) return;
+  const state = { sources: new Set(), custody: null, reserves: null, apy: 0, name: '' };
+
+  const srcs = {
+    borrow: {label:'borrowed money', good:true,  trap:'default risk if the collateral does not cover the loss'},
+    stake:  {label:'staking reward', good:true,  trap:'measured in tokens — a 7% yield on an asset that fell 70% is still a loss'},
+    lp:     {label:'liquidity-pool fees', good:true, mixed:true, trap:'the pool rebalances against you; the advertised APY almost never nets this'},
+    emit:   {label:'the protocol printing its own token', good:false, trap:'this is not income. It is dilution with your name on it'},
+    next:   {label:'the next depositor', good:false, trap:'there is no source. This mechanism fails on one bad week'},
+    unknown:{label:'something they will not or cannot name', good:false, trap:'opacity about yield source is the most reliable warning on this page'},
+  };
+
+  const notes = [];
+  const svgIco = {
+    ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12l4 4 10-10"/></svg>',
+    warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3L2 20h20L12 3zM12 9v5M12 17v.5"/></svg>',
+    bad:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>',
+  };
+
+  function addNote(kind, text) { notes.push({kind, text}); }
+
+  function compute() {
+    notes.length = 0;
+    let score = 5; // neutral baseline
+    const sels = [...state.sources];
+
+    if (sels.length === 0) return { score: null, verdict: 'Answer a few questions', caption: 'Pick at least one source of yield to start.' };
+
+    sels.forEach(s => {
+      const def = srcs[s];
+      if (def.good && !def.mixed) score += 1.2;
+      if (def.mixed) score += 0.4;
+      if (!def.good) score -= 1.6;
+      addNote(def.good ? (def.mixed ? 'warn' : 'good') : 'bad',
+        `Source ${sels.length === 1 ? 'is' : 'includes'} ${def.label}. <b>Trap:</b> ${def.trap}.`);
+    });
+    if (sels.length >= 3) { score -= 0.8;
+      addNote('warn', 'Three or more sources braided together is itself a finding — nobody can tell you which one is really paying.'); }
+    if (sels.includes('next') || sels.includes('unknown')) {
+      addNote('bad', 'When the source cannot be named, the source is you, or the person who deposits after you.'); }
+
+    if (state.custody === 'full') { score -= 1.4;
+      addNote('bad', 'They hold your funds. In 2022 the sector lost over $10bn of customer assets this way; one founder is serving 12 years.'); }
+    else if (state.custody === 'part') { score -= 0.4;
+      addNote('warn', 'Partial custody still creates recall risk — pay attention to withdrawal mechanics, not APY.'); }
+    else if (state.custody === 'non') { score += 0.8;
+      addNote('good', 'Non-custodial is the cleanest structure. The failures in the graveyard were all custodial.'); }
+
+    if (state.reserves === 'live') { score += 0.6;
+      addNote('good', 'Live on-chain reserves are the strongest proof-of-solvency a product can publish.'); }
+    else if (state.reserves === 'attest') { score += 0.1;
+      addNote('warn', 'A dated attestation is a snapshot. It says nothing about yesterday or tomorrow.'); }
+    else if (state.reserves === 'none') { score -= 1.1;
+      addNote('bad', 'No published reserves means you are trusting a balance sheet you cannot see.'); }
+
+    if (state.apy > 20 && (sels.includes('emit') || sels.includes('next') || sels.includes('unknown'))) {
+      score -= 1.0;
+      addNote('bad', `An advertised ${state.apy}% paid out of ${sels.includes('emit')?'emissions':'the next depositor'} is the pitch every entry in the graveyard used.`);
+    } else if (state.apy >= 4 && state.apy <= 12 && sels.includes('borrow') && state.custody === 'non') {
+      score += 0.5;
+      addNote('good', `A ${state.apy}% yield paid out of overcollateralised borrowing with non-custodial structure is a defensible shape.`);
+    }
+
+    score = Math.max(0, Math.min(10, Math.round(score * 10) / 10));
+    let verdict, caption;
+    if (score >= 7.5) { verdict = 'Defensible shape'; caption = 'Nothing here has been checked against a live product — this scores the structure you described.'; }
+    else if (score >= 5)   { verdict = 'Mixed signal'; caption = 'Some parts are in reasonable shape; at least one isn\'t. Read the notes before deciding.'; }
+    else if (score >= 3)   { verdict = 'Several warnings'; caption = 'This is the shape of a product we would not graduate. Treat the APY as unreliable.'; }
+    else                   { verdict = 'Graveyard shape'; caption = 'This matches the structure of products that failed. The returns-per-depositor math does not change.'; }
+    return { score, verdict, caption };
+  }
+
+  function render() {
+    const r = compute();
+    const dial = document.getElementById('rDialArc');
+    const circ = 2 * Math.PI * 42; // 264
+    if (r.score == null) { dial.setAttribute('stroke-dasharray', '0 ' + circ); dial.setAttribute('stroke', 'var(--fg-3)'); }
+    else {
+      const frac = r.score / 10;
+      dial.setAttribute('stroke-dasharray', `${(circ*frac).toFixed(1)} ${circ}`);
+      dial.setAttribute('stroke',
+        r.score >= 7 ? 'var(--ok)' : r.score >= 5 ? 'var(--wait)' : 'var(--bad)');
+    }
+    document.getElementById('rScore').textContent = r.score == null ? '—' : r.score;
+    document.getElementById('rVerdict').textContent = r.verdict;
+    document.getElementById('rCaption').textContent = r.caption;
+    document.getElementById('rNotes').innerHTML = notes.map(n =>
+      `<div class="rate-note ${n.kind}">${svgIco[n.kind==='good'?'ok':n.kind]}<span>${n.text}</span></div>`
+    ).join('');
+  }
+
+  document.querySelectorAll('.ropt').forEach(b => b.onclick = () => {
+    const group = b.parentElement.dataset.group, v = b.dataset.v;
+    if (group === 'sources') {
+      if (state.sources.has(v)) state.sources.delete(v); else state.sources.add(v);
+      b.classList.toggle('on');
+    } else {
+      state[group] = state[group] === v ? null : v;
+      b.parentElement.querySelectorAll('.ropt').forEach(x => x.classList.remove('on'));
+      if (state[group]) b.classList.add('on');
+    }
+    render();
+  });
+  document.getElementById('rApy').addEventListener('input', e => {
+    state.apy = parseFloat(e.target.value) || 0; render();
+  });
+  document.getElementById('rName').addEventListener('input', e => { state.name = e.target.value.trim(); });
+
+  document.getElementById('rReset').onclick = () => {
+    state.sources.clear(); state.custody = null; state.reserves = null; state.apy = 0; state.name = '';
+    document.querySelectorAll('.ropt').forEach(x => x.classList.remove('on'));
+    document.getElementById('rApy').value = ''; document.getElementById('rName').value = '';
+    render();
+  };
+
+  document.getElementById('rCopy').onclick = async () => {
+    const r = compute();
+    if (r.score == null) return;
+    const name = state.name || 'This venue';
+    const lines = [`${name} — ${r.score}/10 · ${r.verdict}`,
+      'Rated on structure, not solvency. Via Medici — medici-vaulting.',
+      ...notes.map(n => '• ' + n.text.replace(/<[^>]+>/g,''))];
+    try { await navigator.clipboard.writeText(lines.join('\n'));
+      document.getElementById('rCopy').textContent = 'Copied ✓';
+      setTimeout(()=>document.getElementById('rCopy').textContent='Copy as a note', 1600); }
+    catch(e){ document.getElementById('rCopy').textContent = 'Copy failed'; }
+  };
+  render();
+})();
 </script>
+<script src="app-shell.js" defer></script>
 </body>
 </html>

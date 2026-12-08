@@ -1,0 +1,157 @@
+/* ═══════════════════════════════════════════════════════════
+   App shell — sidebar + top bar + content pane.
+   Loaded by every page. The page's own :root tokens still rule.
+   ═══════════════════════════════════════════════════════════ */
+
+:root{
+  --side-w:240px;
+  --side-w-mini:76px;
+  --top-h:60px;
+  --app-gutter:clamp(16px,2.4vw,32px);
+}
+
+html{scroll-padding-top:calc(var(--top-h) + 10px)}
+body.app{padding-left:var(--side-w);padding-top:var(--top-h);transition:padding-left .22s}
+body.app.mini{padding-left:var(--side-w-mini)}
+@media (max-width:860px){body.app{padding-left:0;padding-bottom:64px}}
+
+/* ─ Sidebar ────────────────────────────────────────────────── */
+#side{
+  position:fixed;top:0;left:0;bottom:0;width:var(--side-w);z-index:50;
+  background:var(--surf);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;
+  transition:width .22s cubic-bezier(.22,.61,.36,1);
+}
+body.mini #side{width:var(--side-w-mini)}
+.side-brand{
+  display:flex;align-items:center;gap:11px;padding:16px 18px;height:var(--top-h);
+  border-bottom:1px solid var(--line);text-decoration:none;color:inherit;flex:none;
+}
+.side-brand .mk{width:30px;height:30px;flex:none}
+.side-brand b{font:500 20px/1 var(--serif);letter-spacing:.005em;color:var(--fg)}
+.side-brand span{font:500 9px/1 var(--mono);letter-spacing:.17em;color:var(--fg-3);
+  border:1px solid var(--line-2);padding:3px 5px;border-radius:999px;background:var(--surf-2)}
+body.mini .side-brand b,body.mini .side-brand span{display:none}
+
+.side-section{padding:14px 10px 6px;flex:none}
+.side-section-l{
+  font:500 10.5px/1 var(--mono);letter-spacing:.17em;text-transform:uppercase;
+  color:var(--fg-3);padding:0 10px 10px;
+}
+body.mini .side-section-l{display:none}
+
+.side-list{display:flex;flex-direction:column;gap:2px;padding:0 10px;flex:1;overflow-y:auto}
+.side-item{
+  display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:999px;
+  color:var(--fg-2);text-decoration:none;
+  font:500 14px/1 var(--sans);letter-spacing:-.005em;
+  transition:background .14s,color .14s;
+  white-space:nowrap;
+}
+.side-item:hover{background:var(--surf-2);color:var(--fg)}
+.side-item.on{background:var(--gold-dim);color:var(--fg)}
+.side-item.on .side-ico{color:var(--gold)}
+.side-ico{width:20px;height:20px;flex:none;color:var(--fg-3)}
+body.mini .side-item{padding:11px;justify-content:center;border-radius:12px}
+body.mini .side-item .side-label,body.mini .side-item .side-badge{display:none}
+.side-badge{
+  margin-left:auto;font:500 10px/1 var(--mono);letter-spacing:.06em;
+  color:var(--gold);background:var(--gold-dim);padding:3px 7px;border-radius:999px;
+}
+
+.side-foot{
+  border-top:1px solid var(--line);padding:14px 16px;flex:none;
+  font:400 11.5px/1.5 var(--mono);color:var(--fg-3);
+}
+.side-foot .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.side-foot .row b{color:var(--gold);font-weight:500;font-family:var(--mono)}
+.side-foot a{color:var(--fg-3);text-decoration:none;display:block;margin-top:8px;
+  font-size:11.5px;transition:color .14s}
+.side-foot a:hover{color:var(--gold)}
+body.mini .side-foot{padding:14px 10px;text-align:center}
+body.mini .side-foot .row span:first-child,body.mini .side-foot a span{display:none}
+
+/* ─ Top bar ────────────────────────────────────────────────── */
+#top{
+  position:fixed;top:0;left:var(--side-w);right:0;height:var(--top-h);z-index:40;
+  background:rgba(7,9,16,.84);backdrop-filter:blur(14px) saturate(1.3);
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:14px;padding:0 var(--app-gutter);
+  transition:left .22s;
+}
+body.app.mini #top{left:var(--side-w-mini)}
+@media (max-width:860px){#top{left:0}}
+
+.top-collapse{
+  width:34px;height:34px;display:grid;place-items:center;border-radius:10px;
+  background:transparent;border:1px solid var(--line);color:var(--fg-2);cursor:pointer;
+  transition:background .14s,color .14s;flex:none;
+}
+.top-collapse:hover{background:var(--surf-2);color:var(--fg)}
+.top-collapse svg{width:16px;height:16px}
+
+.top-crumb{
+  display:flex;align-items:center;gap:9px;font:500 13.5px/1 var(--sans);
+  letter-spacing:-.005em;color:var(--fg-2);min-width:0;
+}
+.top-crumb .sep{color:var(--fg-3)}
+.top-crumb b{color:var(--fg);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.top-spacer{flex:1}
+
+.top-status{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;
+}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;
+  font:500 11px/1 var(--mono);letter-spacing:.06em;
+  background:var(--surf-2);border:1px solid var(--line);
+  padding:7px 11px;border-radius:999px;color:var(--fg-2);
+  white-space:nowrap;
+}
+.chip b{color:var(--fg);font-weight:500}
+.chip .led{width:6px;height:6px;border-radius:50%;flex:none}
+.chip .led.wait{background:var(--wait)}
+.chip .led.ok{background:var(--ok)}
+.chip.score b{color:var(--gold)}
+@media (max-width:1100px){
+  .chip-pulse{display:none}
+}
+@media (max-width:760px){
+  .top-crumb .sep,.top-crumb .trunk{display:none}
+  .chip:not(.score):not(.status-pill){display:none}
+}
+
+/* ─ Mobile bottom nav ──────────────────────────────────────── */
+#mbot{display:none}
+@media (max-width:860px){
+  #side{transform:translateX(-100%);transition:transform .22s}
+  body.app.show-side #side{transform:translateX(0)}
+  #mbot{
+    display:flex;position:fixed;bottom:0;left:0;right:0;z-index:40;
+    background:var(--surf);border-top:1px solid var(--line);
+    padding:8px 6px calc(8px + env(safe-area-inset-bottom));
+  }
+  #mbot a{
+    flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;
+    padding:6px;text-decoration:none;color:var(--fg-3);
+    font:500 10px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;
+  }
+  #mbot a.on{color:var(--gold)}
+  #mbot svg{width:20px;height:20px}
+}
+
+/* ─ Content pane normalisation ──────────────────────────────── */
+body.app .wrap{width:min(1180px,100% - var(--app-gutter)*2)}
+body.app section{padding:clamp(48px,6vw,80px) 0}
+body.app section:first-of-type{padding-top:clamp(32px,4vw,56px)}
+body.app header.legacy,body.app .annc,body.app .mast{display:none}
+
+/* ─ Backdrop for mobile sidebar ────────────────────────────── */
+#backdrop{
+  position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:45;
+  opacity:0;pointer-events:none;transition:opacity .22s;
+}
+@media (max-width:860px){
+  body.app.show-side #backdrop{opacity:1;pointer-events:auto}
+}
