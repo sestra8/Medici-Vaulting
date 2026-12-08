@@ -517,6 +517,35 @@ footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40p
 .cadence i{flex:1;background:var(--surf-3);border-radius:1px;min-height:3px;display:block}
 .cadence i.on{background:var(--gold)}
 .cadence i.lo{background:var(--line-3)}
+
+/* ═══════════ reading light + scroll reveal ═══════════ */
+#lamp{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;
+  transition:opacity .5s ease;mix-blend-mode:screen}
+#lamp.on{opacity:1}
+#lamp i{position:absolute;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;
+  background:radial-gradient(circle closest-side,
+    rgba(201,163,86,.055) 0%, rgba(201,163,86,.028) 42%, rgba(201,163,86,0) 72%);
+  will-change:transform}
+
+/* sections rise once, then stay put */
+.rise-in{opacity:0;transform:translateY(16px);
+  transition:opacity .7s cubic-bezier(.22,.61,.36,1),transform .7s cubic-bezier(.22,.61,.36,1)}
+.rise-in.seen{opacity:1;transform:none}
+
+/* the lamp is a reading aid, not decoration — it goes away when asked */
+@media (prefers-reduced-motion:reduce){
+  #lamp{display:none}
+  .rise-in{opacity:1;transform:none;transition:none}
+}
+.lamp-toggle{position:fixed;right:16px;bottom:16px;z-index:60;
+  width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  background:var(--surf-2);border:1px solid var(--line-2);color:var(--fg-3);
+  cursor:pointer;transition:color .15s,border-color .15s,background .15s}
+.lamp-toggle:hover{color:var(--gold);border-color:var(--line-3)}
+.lamp-toggle.on{color:var(--gold);border-color:var(--gold)}
+.lamp-toggle svg{width:17px;height:17px}
+@media (max-width:760px){.lamp-toggle{display:none}}
+
 </style>
 </head>
 <body>
@@ -1020,6 +1049,66 @@ function render(){
   el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', render);
 });
 render();
+
+/* ══ reading light: a soft lamp under the cursor, off by default on touch ══ */
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(pointer: fine)').matches;
+  if (reduce || !fine) return;
+
+  const lamp = document.createElement('div'); lamp.id = 'lamp';
+  const dot = document.createElement('i'); lamp.appendChild(dot);
+  document.body.appendChild(lamp);
+
+  const btn = document.createElement('button');
+  btn.className = 'lamp-toggle'; btn.title = 'Reading light';
+  btn.setAttribute('aria-label', 'Toggle reading light');
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">'
+    + '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3'
+    + 'M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>';
+  document.body.appendChild(btn);
+
+  let on = localStorage.getItem('medici-lamp') !== 'off';
+  let x = innerWidth / 2, y = innerHeight / 2, tx = x, ty = y, raf = null;
+
+  const apply = () => {
+    lamp.classList.toggle('on', on); btn.classList.toggle('on', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  };
+  try { apply(); } catch (e) { /* storage blocked — lamp just stays on */ }
+
+  btn.onclick = () => {
+    on = !on; apply();
+    try { localStorage.setItem('medici-lamp', on ? 'on' : 'off'); } catch (e) {}
+  };
+
+  const loop = () => {
+    x += (tx - x) * 0.14; y += (ty - y) * 0.14;
+    dot.style.transform = `translate(${x}px, ${y}px)`;
+    if (Math.abs(tx - x) > 0.4 || Math.abs(ty - y) > 0.4) raf = requestAnimationFrame(loop);
+    else raf = null;
+  };
+  addEventListener('pointermove', e => {
+    tx = e.clientX; ty = e.clientY;
+    if (!raf) raf = requestAnimationFrame(loop);
+  }, { passive: true });
+})();
+
+/* ══ scroll reveal: once, never again, and never on reduced motion ══ */
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const targets = document.querySelectorAll('section > .wrap > *, .hero .wrap > *');
+  if (!targets.length || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+  targets.forEach((t, i) => {
+    const r = t.getBoundingClientRect();
+    if (r.top < innerHeight) { t.classList.add('rise-in', 'seen'); return; } // already visible: no flash
+    t.classList.add('rise-in'); io.observe(t);
+  });
+})();
+
 </script>
 </body>
 </html>

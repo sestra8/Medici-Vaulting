@@ -371,6 +371,35 @@ header.mast,main,footer{position:relative;z-index:1}
   .chainrow{grid-template-columns:24px 1fr 34px;gap:7px}
   .deskcount{margin-left:0;padding-bottom:0}
 }
+
+/* ═══════════ reading light + scroll reveal ═══════════ */
+#lamp{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;
+  transition:opacity .5s ease;mix-blend-mode:screen}
+#lamp.on{opacity:1}
+#lamp i{position:absolute;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;
+  background:radial-gradient(circle closest-side,
+    rgba(201,163,86,.055) 0%, rgba(201,163,86,.028) 42%, rgba(201,163,86,0) 72%);
+  will-change:transform}
+
+/* sections rise once, then stay put */
+.rise-in{opacity:0;transform:translateY(16px);
+  transition:opacity .7s cubic-bezier(.22,.61,.36,1),transform .7s cubic-bezier(.22,.61,.36,1)}
+.rise-in.seen{opacity:1;transform:none}
+
+/* the lamp is a reading aid, not decoration — it goes away when asked */
+@media (prefers-reduced-motion:reduce){
+  #lamp{display:none}
+  .rise-in{opacity:1;transform:none;transition:none}
+}
+.lamp-toggle{position:fixed;right:16px;bottom:16px;z-index:60;
+  width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  background:var(--surf-2);border:1px solid var(--line-2);color:var(--fg-3);
+  cursor:pointer;transition:color .15s,border-color .15s,background .15s}
+.lamp-toggle:hover{color:var(--gold);border-color:var(--line-3)}
+.lamp-toggle.on{color:var(--gold);border-color:var(--gold)}
+.lamp-toggle svg{width:17px;height:17px}
+@media (max-width:760px){.lamp-toggle{display:none}}
+
 </style>
 </head>
 <body>
@@ -809,57 +838,20 @@ header.mast,main,footer{position:relative;z-index:1}
 </div>
 </section>
 
-<!-- ══════════════ 04 WATCH DESK ══════════════ -->
+<!-- ══════════════ 04 WATCH DESK → its own page ══════════════ -->
 <section id="watch">
 <div class="wrap">
   <div class="shead">
     <span class="snum">IV</span>
     <div>
       <h2>The Watch Desk</h2>
-      <p class="sub">Every brief says how sure we are and how much it matters. Filter them.</p>
+      <p class="sub">What is going wrong right now, scored for confidence and severity.</p>
     </div>
   </div>
-
   <div data-plain>
-    <p>Each brief carries two marks. <b>Q</b> is how sure we are, from Q0 (rumour) to Q4 (we read the original document). <b>S</b> is how much it matters, from S1 (worth knowing) to S4 (critical &mdash; money was lost, or something changed that you have to act on).</p>
-    <p>We publish both, including when we are <i>not</i> sure. A desk that is always confident is not a desk worth reading.</p>
+    <p>Ten briefs, each marked with how sure we are and how much it matters, each open to argument from the people who disagree with it. Free, always.</p>
   </div>
-  <div data-full>
-    <p>Confidence Q0&ndash;Q4 and severity S0&ndash;S4 are recorded separately on every brief. S4 covers realised loss and anything demanding immediate action, which are not the same thing and are not scored differently, because a highly credible report of a minor issue and a thinly sourced report of a catastrophic one call for different responses. Anything at S3 or above requires a named human editor's sign-off before publication. Corrections are published in the same place as the original, never silently edited.</p>
-  </div>
-
-  <div class="deskbar">
-    <div class="field">
-      <label for="q">Search</label>
-      <input id="q" type="search" placeholder="nonce, FBI, quantum&hellip;">
-    </div>
-    <div class="field">
-      <label for="fsev">Severity at least</label>
-      <select id="fsev">
-        <option value="0">Any</option>
-        <option value="2">S2 &mdash; notable</option>
-        <option value="3">S3 &mdash; serious</option>
-        <option value="4">S4 &mdash; money lost</option>
-      </select>
-    </div>
-    <div class="field">
-      <label for="fconf">Confidence at least</label>
-      <select id="fconf">
-        <option value="0">Any</option>
-        <option value="3">Q3 &mdash; strong</option>
-        <option value="4">Q4 &mdash; primary source</option>
-      </select>
-    </div>
-    <div class="field">
-      <label for="sortby">Order</label>
-      <select id="sortby">
-        <option value="date">Newest first</option>
-        <option value="sev">Most serious first</option>
-      </select>
-    </div>
-    <span class="deskcount" id="deskCount"></span>
-  </div>
-  <div class="briefs" id="briefs"></div>
+  <p style="margin:20px 0 0"><a class="btn gold" href="desk.html">Open the Watch Desk</a></p>
 </div>
 </section>
 
@@ -1225,103 +1217,6 @@ amtEl.addEventListener('change', sign);
 destEl.addEventListener('change', sign);
 sign();
 
-/* ═══════════ watch desk ═══════════ */
-const BRIEFS = [
-{q:4,s:4,iso:'2026-12-02',d:'Dec 2, 2026',
- t:'The NSA told national security systems to move off current cryptography immediately, and eight major tech companies said the same day',
- p:'The NSA published Cybersecurity Advisory PP-26-4956 telling owners and operators of National Security Systems to immediately accelerate their transition to post-quantum cryptography, citing disclosures from frontier AI companies about "recent discoveries that impact the security of some cryptographic systems currently in use". The same day, Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle issued a joint statement urging every organisation to accelerate migration. Officials said this is not an immediate and widespread threat, and the affected algorithms have not been named. Cryptographer Filippo Valsorda read the advisory as pointing at 256-bit elliptic curves being weaker than previously believed, while the lattice-based post-quantum standards are fine. That reading is an expert interpretation, not a confirmed fact, and nobody has stated that any specific curve is broken.',
- a:'Solana accounts use Ed25519, a 256-bit elliptic curve. Nothing published says it is broken, and you should not act as though it is. What changed is the timeline: a migration that was a 2030 problem last month is now one the NSA wants started this quarter. If you hold anything you expect to still matter in five years, the design decision is now, not later.',
- src:[['NSA via The Hacker News','https://thehackernews.com/2026/12/nsa-urges-immediate-post-quantum.html'],['The Quantum Insider','https://thequantuminsider.com/2026/12/02/nsa-faster-post-quantum-cryptography-migration/']]},
-{q:4,s:2,iso:'2026-11-30',d:'Nov 30, 2026',
- t:'Anthropic published a theoretical quantum attack on the maths behind the post-quantum standards, and said plainly it is not practical',
- p:'Anthropic released four papers on lattice cryptography, produced with an unreleased Claude model. The main result is a quantum algorithm that solves the module-lattice problems underlying ML-KEM (FIPS 203) and ML-DSA (FIPS 204) in quasi-polynomial time for fixed rank, which is a different shape of cost from the exponential one lattice cryptography has assumed. Anthropic states in its own README that the results are asymptotic and the algorithms are not practical for the parameter sets of ML-KEM and ML-DSA. Applied to real parameters it needs vastly more computation than existing attacks, which are themselves already out of reach. One widely quoted reaction called it a complete nothingburger.',
- a:'Do not let a headline convince you the post-quantum standards fell over, because the authors say they did not. The useful lesson is narrower and more durable: a security margin that looked permanent moved in a week, on paper, because a model found something people had not. Build so you can change algorithm later, whatever you pick now.',
- src:[['The Block','https://www.theblock.co/news/ecosystems/2026-12-01-a-complete-nothingburger-anthropic-releases-lattice-cryptography-research-says-findings-pose-no-practical-threat-today-448218'],['TNW','https://thenextweb.com/news/anthropic-claude-theoretical-attack-post-quantum-encryption']]},
-{q:3,s:2,iso:'2026-12-03',d:'Dec 3, 2026',
- t:'Bitcoin core developers made post-quantum signatures their top priority',
- p:'Nine Bitcoin core developers, among them Pieter Wuille and Matt Corallo, published a statement making post-quantum signatures their top priority, targeting January 2027 for drafting proposals. This follows the NSA advisory and the eight-company statement the previous day. Bitcoin faces the same underlying exposure as Solana: ordinary wallets whose public keys are already visible on-chain cannot be protected retroactively once a key-recovery attack exists.',
- a:'Watch this rather than act on it. Bitcoin moving is the clearest signal that this stopped being a research topic and became an engineering deadline. If the most conservative chain in the industry is drafting proposals in January, the question for everyone else is not whether but how fast.',
- src:[['Quantum and cryptography roundup','https://eylon.substack.com/p/december-2026-quantum-and-cryptography']]},
-{q:4,s:4,iso:'2026-11-27',d:'Nov 27, 2026',
- t:'Upbit lost about $30 million in Solana assets, a day after a $10.3 billion takeover was announced',
- p:'South Korea\'s largest exchange, Upbit, detected an unauthorised transfer of Solana-network assets initially estimated at about 54 billion won and later revised to roughly 44.5 billion won, around $30 million at prices when the transfer happened. Deposits and withdrawals were paused. The breach landed the day after Naver announced a $10.3 billion plan to acquire Upbit\'s parent company.',
- a:'This is the same shape as Bybit and Drift: not a broken contract, a compromised authority. If you run anything with an admin key, the question is never whether your code is correct. It is who can sign, from which machine, and whether you would notice in the first hour.',
- src:[['Inventrium','https://www.inventrium.net/magazine/upbit-hit-by-30m-solana-exploit-days-after-navers-10-3b-takeover-announcement-what-it-means-for-crypto-ma-and-exchange-security']]},
-{q:3,s:3,iso:'2026-11-24',d:'Nov 24, 2026',
- t:'A pump.fun token fell 60% in an hour on a suspected $2.15 million stablecoin exploit',
- p:'A token launched on pump.fun lost about 60% of its value in roughly one hour after community members flagged a suspected exploit involving around $2.15 million in USDC. Neither the developers nor on-chain investigators had confirmed the exploit at the time of reporting, and USDC was the only asset tied directly to the incident. SOL and USDC themselves were unaffected.',
- a:'Note the sequence, because it is the whole argument for checking things before launch rather than after. The market priced in a 60% loss before anybody had confirmed an exploit happened at all. When nothing about a project is verifiable, rumour and fact move the price identically.',
- src:[['Crypto Briefing','https://cryptobriefing.com/solana-token-crashes-suspected-usdc-hack/']]},
-{q:4,s:3,iso:'2026-12-01',d:'Dec 1, 2026',
- t:'A tool now exists to protect signatures made with the broken post-quantum library',
- p:'A Solana Foundation researcher released winternitz-shield, which protects signatures made with solana-winternitz v0.1.0 and v0.1.1. Those versions left out the checksum the Winternitz scheme depends on, and without it one published signature can be reworked into a valid signature on a different message. Fixed releases 0.2.0 and 0.3.0 came out on November 14. The old versions are still downloadable, so anyone who built on them earlier needs to check what they are running.',
- a:'If you hold anything in a vault built on the 0.1 design, find out which version it uses before you move funds.',
- src:[['Solana Compass','https://solanacompass.com/news/winternitz-shield-solana-foundation-researcher-releases-tool-for-the-missing-checksum-in-solana-winternitz-v01']]},
-{q:4,s:3,iso:'2026-10-13',d:'Oct 13, 2026',
- t:'The FBI says North Korean IT workers are using more facilitators to get hired',
- p:'A public service announcement from the FBI describes North Korean IT workers getting hired under false identities, increasingly with help from people inside the countries they are targeting. The listed warning signs include remote-access and KVM-over-IP tools, bank accounts and home addresses that change often, and identity documents that do not match. The notice is explicit that no single signal is reliable on its own.',
- a:'Layer your hiring checks and have whoever handles IT, hiring and security compare notes. One check on its own will not catch this.',
- src:[['FBI IC3','https://www.ic3.gov/PSA/2026/PSA261013']]},
-{q:4,s:1,iso:'2026-10-27',d:'Oct 27, 2026',
- t:'NIST has put dates on retiring the signature scheme Solana uses',
- p:'NIST published IR 8547 in final form. It sets out the transition away from signature schemes a future quantum computer is expected to break, EdDSA among them. Solana accounts use Ed25519, which is in that family. The schedule deprecates it after 2030 and disallows it after 2035.',
- a:'Nothing breaks tomorrow. But anything you expect to still be holding value in 2030 needs a migration path, and that is a design decision you make now, not then.',
- src:[['Cloud Security Alliance','https://labs.cloudsecurityalliance.org/research/csa-research-note-nist-ir8547-pqc-transition-20261030-csa-st/']]},
-{q:4,s:4,iso:'2026-04-01',d:'Apr 1, 2026',
- t:'Drift lost about $285 million to approvals that had been signed weeks earlier',
- p:'Attackers collected pre-signed transactions that used durable nonces, which do not expire the way a normal Solana transaction does, and executed them later to take admin control. Drift said there was no bug in its code and no leaked seed phrase. Reporting puts the loss between $270 and $285 million. The council was 2-of-5 with no time lock, so two signatures obtained patiently were enough.',
- a:'Two questions for your own setup today. Does anything you control sit behind a threshold two people could reach? And can a transaction you signed last month still execute?',
- src:[['The Hacker News','https://thehackernews.com/2026/04/drift-loses-285-million-in-durable.html'],['CoinDesk','https://www.coindesk.com/tech/2026/04/02/how-a-solana-feature-designed-for-convenience-let-an-attacker-drain-usd270-million-from-drift']]},
-{q:4,s:4,iso:'2025-02-21',d:'Feb 21, 2025',
- t:'Bybit lost about $1.5 billion because the signing screen told signers the wrong thing',
- p:'Attackers tampered with the front-end code of the wallet interface. Experienced signers using a multisig and hardware wallets followed their normal process and approved what the screen showed them, which was a routine transfer. What they actually signed handed over control of a cold wallet. The FBI attributed it to North Korea. No smart contract was broken.',
- a:'Check every privileged transaction somewhere other than the screen that asked you to sign it. That is the entire lesson, and it is why the preview tool exists.',
- src:[['FBI IC3','https://www.ic3.gov/PSA/2025/psa250226'],['SlowMist','https://slowmist.medium.com/bybits-1-5-billion-theft-unveiled-safe-wallet-front-end-code-tampered-84b78f0fa9c2']]}];
-
-const SEVNAME = {1:'Worth knowing',2:'Notable',3:'Serious',4:'Critical'};
-const briefsEl = document.getElementById('briefs');
-const countEl  = document.getElementById('deskCount');
-const qEl = document.getElementById('q'), fsevEl = document.getElementById('fsev'),
-      fconfEl = document.getElementById('fconf'), sortEl = document.getElementById('sortby');
-
-function renderDesk(){
-  const term = qEl.value.trim().toLowerCase();
-  const minS = +fsevEl.value, minQ = +fconfEl.value;
-
-  let list = BRIEFS.filter(b =>
-    b.s >= minS && b.q >= minQ &&
-    (!term || (b.t + ' ' + b.p + ' ' + b.a).toLowerCase().includes(term)));
-
-  list.sort((a, b) => sortEl.value === 'sev'
-    ? (b.s - a.s) || (b.iso < a.iso ? -1 : 1)
-    : (a.iso < b.iso ? 1 : -1));
-
-  countEl.textContent = `${list.length} of ${BRIEFS.length}`;
-
-  if(!list.length){
-    briefsEl.innerHTML = '<div class="nores">No brief matches those filters. Loosen one.</div>';
-    return;
-  }
-
-  briefsEl.innerHTML = list.map(b => `
-    <article class="brief">
-      <div class="bmeta">
-        <span class="qs${b.q>=4?' hot':''}">Q${b.q}</span>
-        <span class="sev s${b.s}">S${b.s} &middot; ${SEVNAME[b.s]}</span>
-        <span class="bdate">${b.d}</span>
-      </div>
-      <h3>${b.t}</h3>
-      <p>${b.p}</p>
-      <div class="doit"><b>What to do:</b> ${b.a}</div>
-      <div class="srcs">Sources: ${b.src.map(s =>
-        `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(' &middot; ')}</div>
-    </article>`).join('');
-}
-[qEl, fsevEl, fconfEl, sortEl].forEach(el => el.addEventListener('input', renderDesk));
-renderDesk();
-</script>
-
-<script>
 /* ═══════════ the sky ═══════════
    A single static field. It is texture, not an effect: nothing here
    drifts, twinkles or parallaxes. */
@@ -1367,6 +1262,66 @@ renderDesk();
 
   drawSky(0);   // drawn once. a drifting star field reads as a screensaver.
 })();
+
+/* ══ reading light: a soft lamp under the cursor, off by default on touch ══ */
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(pointer: fine)').matches;
+  if (reduce || !fine) return;
+
+  const lamp = document.createElement('div'); lamp.id = 'lamp';
+  const dot = document.createElement('i'); lamp.appendChild(dot);
+  document.body.appendChild(lamp);
+
+  const btn = document.createElement('button');
+  btn.className = 'lamp-toggle'; btn.title = 'Reading light';
+  btn.setAttribute('aria-label', 'Toggle reading light');
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">'
+    + '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3'
+    + 'M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>';
+  document.body.appendChild(btn);
+
+  let on = localStorage.getItem('medici-lamp') !== 'off';
+  let x = innerWidth / 2, y = innerHeight / 2, tx = x, ty = y, raf = null;
+
+  const apply = () => {
+    lamp.classList.toggle('on', on); btn.classList.toggle('on', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  };
+  try { apply(); } catch (e) { /* storage blocked — lamp just stays on */ }
+
+  btn.onclick = () => {
+    on = !on; apply();
+    try { localStorage.setItem('medici-lamp', on ? 'on' : 'off'); } catch (e) {}
+  };
+
+  const loop = () => {
+    x += (tx - x) * 0.14; y += (ty - y) * 0.14;
+    dot.style.transform = `translate(${x}px, ${y}px)`;
+    if (Math.abs(tx - x) > 0.4 || Math.abs(ty - y) > 0.4) raf = requestAnimationFrame(loop);
+    else raf = null;
+  };
+  addEventListener('pointermove', e => {
+    tx = e.clientX; ty = e.clientY;
+    if (!raf) raf = requestAnimationFrame(loop);
+  }, { passive: true });
+})();
+
+/* ══ scroll reveal: once, never again, and never on reduced motion ══ */
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const targets = document.querySelectorAll('section > .wrap > *, .hero .wrap > *');
+  if (!targets.length || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+  targets.forEach((t, i) => {
+    const r = t.getBoundingClientRect();
+    if (r.top < innerHeight) { t.classList.add('rise-in', 'seen'); return; } // already visible: no flash
+    t.classList.add('rise-in'); io.observe(t);
+  });
+})();
+
 </script>
 </body>
 </html>
