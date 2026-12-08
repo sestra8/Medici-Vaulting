@@ -551,9 +551,11 @@ footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40p
   <nav id="nav">
     <a href="#feed" class="on">Feed</a>
     <a href="#floor">The Floor</a>
+    <a href="#verify">Impersonation</a>
     <a href="#rules">Matching rules</a>
     <a href="#slow">Slow weeks</a>
     <span class="navsep"></span>
+    <a href="harm.html">The data</a>
     <a href="launchpad.html">Launchpad</a>
     <a href="yield.html">Yield</a>
     <a href="index.html">The case</a>
@@ -578,8 +580,28 @@ footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40p
     <span class="k">#MediciDesk</span>
     <p>Put that tag in a public post on X along with a brief's ID, and the post is eligible to appear here. That is the whole mechanism. There is no application, no allowlist, and <b>no secret</b>.</p>
   </div>
+  <p class="note" style="margin:0 0 16px"><b>Two routes feed this page, and only one of them is free.</b> X retired keyword-based embedded timelines in January 2023 &mdash; only profile and list timelines survive &mdash; so a free keyword feed from X does not exist at any price. What is free is a <b>curated list</b>: the thirty to sixty accounts that actually break crypto-security news, embedded live at no cost. Keyword matching needs the paid API at roughly half a cent per post returned, which lands a narrow term set near $30&ndash;$150 a month. We will run the list first and add keywords when they earn their cost.</p>
   <p class="note" style="margin:0"><b>We were asked for a private filter and decided against it.</b> A desk whose selection rule is hidden cannot be audited, and an unauditable filter is indistinguishable from a rigged one &mdash; which is the exact failure this desk exists to report on. So the rule is public, versioned in the repository, and every post displayed shows the clause that matched it. You can disagree with the rule. You cannot be confused about what it was.</p>
 </div></div>
+
+<!-- ══════ how to tell it is us ══════ -->
+<section id="verify" style="border-top:1px solid var(--line)"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">Impersonation &middot; read this once</p>
+    <h2>How to tell this desk <em>from a fake one.</em></h2>
+    <p>Impersonation scams grew roughly fourteenfold in 2025 and the archetype is a fake support agent contacting a worried user. A visible security desk is an ideal thing to counterfeit, so the rules below are absolute and will not change.</p>
+  </div>
+  <div class="rules">
+    <div class="rule"><span class="op exc">NEVER</span><div class="d">We will <b>never contact you first</b> about your funds. Not by direct message, email, phone or a reply to your post. Any message that does is not us, no matter what it looks like.</div></div>
+    <div class="rule"><span class="op exc">NEVER</span><div class="d">We will <b>never ask for a seed phrase, a private key, or a signature</b>. There is no situation, no emergency and no support process in which we need any of them.</div></div>
+    <div class="rule"><span class="op exc">NEVER</span><div class="d">We will <b>never ask you to move funds</b> to a safe wallet, a recovery address, or anywhere else.</div></div>
+    <div class="rule"><span class="op exc">NEVER</span><div class="d">We will <b>never charge you a fee</b> to investigate a loss, trace funds, or recover anything. Recovery fraud took at least $9.9m from crypto victims through fake law firms alone in one year.</div></div>
+    <div class="rule"><span class="op inc">ALWAYS</span><div class="d">Everything this desk publishes appears <b>on this page</b>, publicly, with sources. If it is not here, it is not ours.</div></div>
+  </div>
+  <div class="callout warn" style="margin-top:18px">
+    <b>If you have already lost money, the most dangerous hour is the next one.</b> Of twenty-six interviewed victims of investment scams, eleven were subsequently targeted by recovery scams and four paid a second time in &ldquo;withdrawal fees&rdquo; or &ldquo;taxes&rdquo; before realising. Being a victim marks you as a target. Nobody who contacts you offering to get it back is telling the truth.
+  </div>
+</div></section>
 
 <!-- ══════ feed + floor ══════ -->
 <section id="feed"><div class="wrap">
@@ -774,7 +796,7 @@ footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40p
     </div>
     <div class="fcol"><h5>Desk</h5>
       <a href="#feed">Feed</a><a href="#floor">The Floor</a>
-      <a href="#rules">Matching rules</a><a href="#slow">Slow weeks</a></div>
+      <a href="#rules">Matching rules</a><a href="#verify">Impersonation</a></div>
     <div class="fcol"><h5>Pages</h5>
       <a href="index.html">The case</a><a href="launchpad.html">Launchpad</a>
       <a href="yield.html">Yield ratings</a><a href="console.html">Test console</a></div>

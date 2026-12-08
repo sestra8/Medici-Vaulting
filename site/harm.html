@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Medici · What actually goes wrong</title>
+<meta name="description" content="What the data says about how retail crypto users actually lose money, and the places where nobody is helping them.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════
+   Register: institutional. Near-black ground, hairline rules,
+   monospace for anything that is data, one accent. The type
+   does the work; nothing glows.
+   ═══════════════════════════════════════════════════════════ */
+:root{
+  --bg:#070910; --surf:#0b0e16; --surf-2:#10141e; --surf-3:#161b28;
+  --line:#1c2230; --line-2:#28303f; --line-3:#39445a;
+  --fg:#edeff4; --fg-2:#98a0b2; --fg-3:#5f6779;
+  --gold:#c9a356; --gold-hi:#e3c383; --gold-dim:rgba(201,163,86,.14);
+  --ok:#3fb981;  --ok-bg:rgba(63,185,129,.09);
+  --wait:#d4a03c; --wait-bg:rgba(212,160,60,.09);
+  --bad:#dd5f52; --bad-bg:rgba(221,95,82,.09);
+  --info:#5b93d4; --info-bg:rgba(91,147,212,.09);
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --serif:"EB Garamond",Georgia,serif;
+  --gut:clamp(18px,4vw,34px);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--fg);
+  font:400 15.5px/1.65 var(--sans);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+img,svg,canvas{max-width:100%;display:block}
+a{color:inherit}
+button{font-family:inherit;color:inherit}
+::selection{background:var(--gold);color:#07090f}
+
+/* ── the sky: one faint field, drawn once, never animated ── */
+#sky{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.34}
+.page{position:relative;z-index:1}
+
+.wrap{width:min(1240px,100% - var(--gut)*2);margin-inline:auto}
+.narrow{width:min(760px,100% - var(--gut)*2);margin-inline:auto}
+
+/* ── typography scale ── */
+.eyebrow{
+  font:500 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;
+  color:var(--fg-3);margin:0 0 18px;display:flex;align-items:center;gap:10px;
+}
+.eyebrow::before{content:"";width:22px;height:1px;background:var(--line-3);flex:none}
+h1{
+  font:500 clamp(38px,7.2vw,84px)/0.99 var(--sans);
+  letter-spacing:-.038em;margin:0 0 20px;
+}
+h1 em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--gold);letter-spacing:-.01em}
+h2{
+  font:500 clamp(26px,3.9vw,42px)/1.08 var(--sans);
+  letter-spacing:-.028em;margin:0 0 16px;
+}
+h2 em{font-family:var(--serif);font-style:italic;color:var(--gold);letter-spacing:-.005em}
+h3{font:500 17px/1.3 var(--sans);letter-spacing:-.008em;margin:0 0 10px}
+h4{font:500 13.5px/1.4 var(--sans);letter-spacing:0;margin:0 0 8px}
+p{margin:0 0 14px;color:var(--fg-2);max-width:68ch}
+p.lead{font-size:17.5px;line-height:1.6;color:var(--fg);max-width:60ch}
+.mono{font-family:var(--mono)}
+b,strong{color:var(--fg);font-weight:500}
+hr.rule{border:0;border-top:1px solid var(--line);margin:0}
+
+section{padding:clamp(56px,8vw,104px) 0;border-top:1px solid var(--line)}
+section.flush{border-top:0}
+
+/* ── announcement bar ── */
+.annc{
+  background:var(--surf-2);border-bottom:1px solid var(--line);
+  font:500 11.5px/1 var(--mono);letter-spacing:.06em;
+}
+.annc .wrap{display:flex;align-items:center;gap:12px;padding:11px 0;flex-wrap:wrap}
+.annc .dot{width:6px;height:6px;border-radius:50%;background:var(--wait);flex:none;
+  box-shadow:0 0 0 3px var(--wait-bg)}
+.annc b{color:var(--gold);font-weight:500}
+.annc .sep{color:var(--fg-3)}
+
+/* ── nav ── */
+header{
+  position:sticky;top:0;z-index:40;background:rgba(7,9,16,.86);
+  backdrop-filter:blur(14px) saturate(1.3);border-bottom:1px solid var(--line);
+}
+header .wrap{display:flex;align-items:center;gap:26px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex:none}
+.brand .mk{width:28px;height:28px;flex:none}
+.brand b{font-family:var(--serif);font-size:19.5px;font-weight:500;letter-spacing:.005em}
+.brand span{font:500 9px/1 var(--mono);letter-spacing:.17em;color:var(--fg-3);
+  border:1px solid var(--line-2);padding:3px 5px;border-radius:2px}
+nav{display:flex;align-items:center;gap:3px;margin-left:auto}
+nav a{
+  font:400 13px/1 var(--sans);letter-spacing:0;color:var(--fg-2);
+  text-decoration:none;padding:9px 11px;border-radius:3px;transition:color .14s,background .14s;
+}
+nav a:hover{color:var(--fg);background:var(--surf-2)}
+nav a.on{color:var(--fg)}
+.navsep{width:1px;height:20px;background:var(--line-2);margin:0 8px;flex:none}
+
+/* ── buttons ── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font:500 13px/1 var(--sans);letter-spacing:0;
+  padding:11px 17px;border:1px solid var(--line-2);background:transparent;
+  color:var(--fg);border-radius:3px;cursor:pointer;text-decoration:none;
+  transition:border-color .15s,background .15s,color .15s;white-space:nowrap;
+}
+.btn:hover{border-color:var(--line-3);background:var(--surf-2)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#0a0c12;font-weight:600}
+.btn.gold:hover{background:var(--gold-hi);border-color:var(--gold-hi)}
+.btn.lg{padding:14px 22px;font-size:14px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn[disabled]:hover{border-color:var(--line-2);background:transparent}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* ── status pill ── */
+.pill{
+  display:inline-flex;align-items:center;gap:9px;
+  font:500 11px/1 var(--mono);letter-spacing:.07em;
+  border:1px solid var(--line-2);background:var(--surf-2);
+  padding:7px 12px;border-radius:999px;color:var(--fg-2);
+}
+.pill .led{width:6px;height:6px;border-radius:50%;flex:none}
+.pill .led.wait{background:var(--wait);box-shadow:0 0 0 3px var(--wait-bg)}
+.pill .led.ok{background:var(--ok);box-shadow:0 0 0 3px var(--ok-bg)}
+.pill b{color:var(--fg);font-weight:500}
+.pill .d{color:var(--fg-3)}
+
+/* ── badges ── */
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  font:500 10.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;
+  padding:5px 8px;border-radius:2px;border:1px solid;
+}
+.badge.ok{color:var(--ok);border-color:rgba(63,185,129,.3);background:var(--ok-bg)}
+.badge.wait{color:var(--wait);border-color:rgba(212,160,60,.3);background:var(--wait-bg)}
+.badge.bad{color:var(--bad);border-color:rgba(221,95,82,.3);background:var(--bad-bg)}
+.badge.none{color:var(--fg-3);border-color:var(--line-2);background:transparent}
+.badge.info{color:var(--info);border-color:rgba(91,147,212,.3);background:var(--info-bg)}
+
+/* ── hero ── */
+.hero{padding:clamp(60px,10vw,128px) 0 clamp(46px,6vw,74px);position:relative}
+.hero-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:clamp(28px,5vw,64px);align-items:center}
+.hero h1{max-width:15ch}
+.hero p.lead{margin-bottom:26px}
+.hero-art{position:relative}
+.hero-art svg{width:100%;height:auto;display:block}
+
+/* ── "built on" strip ── */
+.strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  background:var(--surf);padding:22px 0}
+.strip-l{font:500 10px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;
+  color:var(--fg-3);margin:0 0 14px}
+.strip-items{display:flex;gap:0;flex-wrap:wrap;align-items:stretch}
+.strip-items div{
+  font:500 13px/1 var(--mono);letter-spacing:.04em;color:var(--fg-2);
+  padding:7px 20px 7px 0;margin-right:20px;border-right:1px solid var(--line-2);
+}
+.strip-items div:last-child{border-right:0}
+.strip .note{font-size:12.5px;color:var(--fg-3);margin:14px 0 0;max-width:none}
+
+/* ── two-audience split ── */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line)}
+.split > div{padding:clamp(24px,3.4vw,38px)}
+.split > div + div{border-left:1px solid var(--line)}
+.split .who{font:500 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;
+  color:var(--gold);margin:0 0 14px}
+.split h3{font-size:clamp(19px,2.4vw,25px);font-weight:400;letter-spacing:-.022em;line-height:1.2}
+
+/* ── stat triplet ── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line)}
+.stat{padding:clamp(20px,2.8vw,32px);border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat .n{
+  font:500 clamp(30px,5.2vw,54px)/1 var(--mono);letter-spacing:-.03em;
+  color:var(--fg);margin:0 0 9px;font-variant-numeric:tabular-nums;
+}
+.stat.hl .n{color:var(--gold)}
+.stat .l{font:400 12.5px/1.4 var(--sans);color:var(--fg-2);margin:0}
+.stat .s{font:400 11px/1.4 var(--mono);letter-spacing:.04em;color:var(--fg-3);margin:6px 0 0}
+
+/* ── feature triad ── */
+.triad{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
+  border:1px solid var(--line)}
+.triad > div{background:var(--bg);padding:clamp(22px,3vw,32px)}
+.triad .ico{width:30px;height:30px;margin:0 0 18px;color:var(--gold)}
+.triad p{font-size:14.5px;margin:0}
+
+/* ── project cards ── */
+.filters{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 22px}
+.fbtn{
+  font:500 11.5px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;
+  padding:8px 13px;border:1px solid var(--line-2);background:transparent;
+  color:var(--fg-3);border-radius:2px;cursor:pointer;transition:all .14s;
+}
+.fbtn:hover{color:var(--fg-2);border-color:var(--line-3)}
+.fbtn.on{color:#0a0c12;background:var(--gold);border-color:var(--gold)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(316px,1fr));gap:16px}
+.card{
+  border:1px solid var(--line);background:var(--surf);
+  display:flex;flex-direction:column;transition:border-color .16s;
+}
+.card:hover{border-color:var(--line-3)}
+.card.hidden{display:none}
+.card-h{display:flex;align-items:flex-start;gap:13px;padding:19px 19px 15px;min-height:92px}
+.card-mk{
+  width:40px;height:40px;flex:none;border:1px solid var(--line-2);border-radius:3px;
+  display:grid;place-items:center;font:500 15px/1 var(--serif);color:var(--gold);
+  background:var(--surf-2);
+}
+.card-h .t{flex:1;min-width:0}
+.card-h h3{margin:0 0 4px;font-size:15.5px}
+.card-h .sub{font:400 11.5px/1.3 var(--mono);letter-spacing:.05em;color:var(--fg-3)}
+.card-m{border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr}
+.card-m > div{padding:13px 19px;border-top:1px solid var(--line);min-height:74px}
+.card-m > div:nth-child(1),.card-m > div:nth-child(2){border-top:0}
+.card-m > div:nth-child(odd){border-right:1px solid var(--line)}
+.card-m .k{font:400 10.5px/1 var(--mono);letter-spacing:.11em;text-transform:uppercase;
+  color:var(--fg-3);margin:0 0 6px}
+.card-m .v{font:500 15px/1 var(--mono);letter-spacing:-.01em;color:var(--fg);
+  font-variant-numeric:tabular-nums}
+.card-m .v.ok{color:var(--ok)} .card-m .v.bad{color:var(--bad)} .card-m .v.wait{color:var(--wait)}
+.card-f{padding:14px 19px;border-top:1px solid var(--line);margin-top:auto;
+  display:flex;align-items:center;gap:10px;justify-content:space-between}
+
+/* score meter */
+.meter{height:3px;background:var(--surf-3);border-radius:2px;overflow:hidden;margin:8px 0 0}
+.meter i{display:block;height:100%;background:var(--gold);border-radius:2px}
+.meter i.ok{background:var(--ok)} .meter i.bad{background:var(--bad)}
+
+/* ── readiness score (the Legion Score analogue) ── */
+.score-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(28px,5vw,56px);align-items:start}
+.comp{border:1px solid var(--line);background:var(--surf)}
+.comp-row{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:flex-start}
+.comp-row:last-child{border-bottom:0}
+.comp-row .w{font:400 22px/1 var(--mono);color:var(--gold);flex:none;width:44px;
+  letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.comp-row .b{flex:1;min-width:0}
+.comp-row h4{margin:0 0 5px}
+.comp-row p{font-size:13.5px;margin:0;color:var(--fg-3)}
+.comp-tot{padding:15px 20px;background:var(--surf-2);border-top:1px solid var(--line-2);
+  display:flex;justify-content:space-between;align-items:baseline;gap:18px;
+  font:500 10.5px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3)}
+.comp-tot b{font:500 14px/1.35 var(--sans);color:var(--fg);letter-spacing:0;
+  text-transform:none;text-align:right}
+.plate{margin:34px 0 0;padding:0;max-width:280px}
+.plate svg{width:100%;height:auto;display:block;opacity:.9}
+.plate figcaption{font:400 12.5px/1.6 var(--sans);color:var(--fg-3);margin:14px 0 0;max-width:34ch}
+.comp-tot b.fig{font-family:var(--mono);font-size:17px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+
+/* ── gates table ── */
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{
+  font:500 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;
+  color:var(--fg-3);text-align:left;padding:11px 13px;border-bottom:1px solid var(--line-2);
+  white-space:nowrap;
+}
+.tbl td{padding:12px 13px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--fg-2)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.n{font-family:var(--mono);color:var(--fg-3);width:30px;font-variant-numeric:tabular-nums}
+.tbl td.r{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--fg)}
+.tbl td b{color:var(--fg)}
+.tbl-wrap{border:1px solid var(--line);background:var(--surf);overflow-x:auto}
+
+/* ── FAQ accordion ── */
+.faq{border:1px solid var(--line);background:var(--surf)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq details:last-child{border-bottom:0}
+.faq summary{
+  padding:19px 22px;cursor:pointer;list-style:none;display:flex;gap:16px;align-items:center;
+  font:400 16px/1.35 var(--sans);letter-spacing:-.015em;color:var(--fg);
+  transition:background .14s;
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{background:var(--surf-2)}
+.faq summary::after{
+  content:"+";margin-left:auto;font:400 20px/1 var(--mono);color:var(--gold);flex:none;
+  transition:transform .18s;
+}
+.faq details[open] summary::after{content:"\2212"}
+.faq .a{padding:0 22px 20px 54px}
+.faq .a p{font-size:14.5px;margin:0 0 11px}
+.faq .a p:last-child{margin:0}
+.faq summary .qn{font:500 11px/1 var(--mono);color:var(--fg-3);flex:none;letter-spacing:.06em}
+
+/* ── callout ── */
+.callout{
+  border:1px solid var(--line-2);border-left:2px solid var(--gold);
+  background:var(--surf-2);padding:15px 18px;margin:0 0 16px;
+  font-size:14px;line-height:1.6;color:var(--fg-2);
+}
+.callout b{color:var(--fg)}
+.callout.warn{border-left-color:var(--bad)}
+
+/* ── footer ── */
+footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40px,6vw,64px) 0 32px}
+.fcols{display:grid;grid-template-columns:1.5fr repeat(4,1fr);gap:clamp(20px,3vw,36px);
+  padding-bottom:34px;border-bottom:1px solid var(--line)}
+.fcol h5{font:500 10.5px/1 var(--mono);letter-spacing:.17em;text-transform:uppercase;
+  color:var(--fg-3);margin:0 0 15px}
+.fcol a,.fcol span{display:block;font-size:13.5px;color:var(--fg-2);text-decoration:none;
+  padding:4px 0;transition:color .14s}
+.fcol a:hover{color:var(--fg)}
+.fcol span{color:var(--fg-3)}
+.fcol span::after{content:" — not yet";font-family:var(--mono);font-size:10.5px;letter-spacing:.06em}
+.fbrand p{font-size:13px;color:var(--fg-3);margin:14px 0 0;max-width:38ch}
+.fdisc{padding-top:26px;font-size:12.5px;line-height:1.75;color:var(--fg-3);max-width:none}
+.fdisc b{color:var(--fg-2);font-weight:500}
+.fbot{padding-top:20px;margin-top:20px;border-top:1px solid var(--line);
+  display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;
+  font:400 11.5px/1.6 var(--mono);letter-spacing:.05em;color:var(--fg-3)}
+
+/* ── deal page / panels ── */
+.panel{border:1px solid var(--line);background:var(--surf);padding:clamp(20px,2.8vw,30px);margin:0 0 16px}
+.panel > h3{display:flex;align-items:center;gap:11px;margin:0 0 18px;
+  font:500 11px/1 var(--mono);letter-spacing:.17em;text-transform:uppercase;color:var(--fg-3)}
+.panel > h3::after{content:"";flex:1;height:1px;background:var(--line)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:9px 20px;font-size:13.5px}
+.kv .k{color:var(--fg-3)}
+.kv .v{font-family:var(--mono);text-align:right;color:var(--fg);font-variant-numeric:tabular-nums}
+.att{display:grid;gap:9px}
+.att-row{display:flex;align-items:center;gap:13px;padding:13px 15px;border:1px solid var(--line);
+  background:var(--surf-2);border-radius:3px}
+.att-row .t{flex:1;min-width:0}
+.att-row .t b{display:block;font-size:14px;font-weight:500;letter-spacing:0}
+.att-row .t i{font-style:normal;font-size:12.5px;color:var(--fg-3)}
+.att-row.absent{opacity:.62}
+
+/* ── signing modal ── */
+.scrim{
+  position:fixed;inset:0;z-index:90;background:rgba(3,4,8,.86);
+  backdrop-filter:blur(5px);display:none;place-items:center;padding:20px;
+}
+.scrim.on{display:grid}
+.modal{
+  width:min(600px,100%);max-height:90vh;display:flex;flex-direction:column;
+  background:var(--bg);border:1px solid var(--line-2);border-radius:4px;
+  box-shadow:0 40px 90px rgba(0,0,0,.6);
+}
+.mhead{display:flex;align-items:center;gap:14px;padding:18px 22px;border-bottom:1px solid var(--line)}
+.mhead h3{margin:0;font:500 11px/1 var(--mono);letter-spacing:.17em;text-transform:uppercase;color:var(--fg-3)}
+.x{margin-left:auto;background:none;border:0;color:var(--fg-3);font-size:24px;line-height:1;
+  cursor:pointer;padding:0 2px;transition:color .14s}
+.x:hover{color:var(--fg)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+.stp{
+  font:500 10.5px/1 var(--mono);letter-spacing:.07em;padding:12px 6px;text-align:center;
+  color:var(--fg-3);border-right:1px solid var(--line);border-bottom:2px solid transparent;
+}
+.stp:last-child{border-right:0}
+.stp.on{color:var(--gold);border-bottom-color:var(--gold)}
+.stp.done{color:var(--ok)}
+.mbody{padding:24px 22px;overflow-y:auto;flex:1}
+.mbody h4{font-size:19px;font-weight:400;letter-spacing:-.022em;margin:0 0 14px;color:var(--fg)}
+.mbody p{font-size:14px}
+.mbody table{width:100%;border-collapse:collapse;font-size:13.5px;margin:0}
+.mbody table td{padding:9px 0;border-bottom:1px solid var(--line);color:var(--fg-2)}
+.mbody table td.r{text-align:right;font-family:var(--mono);color:var(--fg)}
+.mbody table tr:last-child td{border-bottom:0}
+.qrbox{background:#fff;padding:14px;border-radius:3px;width:fit-content;margin:0 auto 10px}
+.qrbox canvas{display:block;image-rendering:pixelated}
+.qrcap{font:400 11px/1.5 var(--mono);letter-spacing:.05em;color:var(--fg-3);
+  text-align:center;margin:0 0 18px}
+.mfoot{display:flex;align-items:center;gap:10px;padding:16px 22px;border-top:1px solid var(--line)}
+.mfoot .sp{flex:1}
+
+/* ── misc ── */
+.hr-lbl{display:flex;align-items:center;gap:14px;margin:0 0 26px}
+.hr-lbl span{font:500 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--fg-3)}
+.hr-lbl::after{content:"";flex:1;height:1px;background:var(--line)}
+.sec-head{margin:0 0 clamp(26px,4vw,42px);max-width:72ch}
+.sec-head p{margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,4vw,46px)}
+.cta-band{text-align:center;padding:clamp(56px,9vw,110px) 0}
+.cta-band h2{max-width:22ch;margin-inline:auto}
+.cta-band .btnrow{justify-content:center;margin-top:26px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ── responsive ── */
+@media (max-width:1000px){
+  .hero-grid{grid-template-columns:1fr;gap:34px}
+  .hero-art{max-width:460px}
+  .score-grid{grid-template-columns:1fr}
+  .fcols{grid-template-columns:1fr 1fr 1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat:nth-child(2){border-right:0}
+  .stat:nth-child(3),.stat:nth-child(4){border-top:1px solid var(--line)}
+}
+@media (max-width:760px){
+  .triad{grid-template-columns:1fr}
+  .split{grid-template-columns:1fr}
+  .split > div + div{border-left:0;border-top:1px solid var(--line)}
+  .two{grid-template-columns:1fr}
+  nav{display:none}
+  nav.m{display:flex;position:fixed;inset:62px 0 auto;background:var(--bg);
+    border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;padding:8px;gap:2px}
+  nav.m a{padding:13px 14px;font-size:15px}
+  .navsep{display:none}
+  .burger{display:grid !important}
+  .faq .a{padding-left:22px}
+}
+@media (max-width:560px){
+  .fcols{grid-template-columns:1fr 1fr}
+  .stats{grid-template-columns:1fr}
+  .stat{border-right:0;border-top:1px solid var(--line)}
+  .stat:first-child{border-top:0}
+}
+.burger{display:none;width:34px;height:34px;place-items:center;background:none;
+  border:1px solid var(--line-2);border-radius:3px;cursor:pointer;margin-left:auto}
+.burger svg{width:16px;height:16px}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;scroll-behavior:auto}}
+
+/* ═══════════════ the desk ═══════════════ */
+.desk-grid{display:grid;grid-template-columns:1fr 352px;gap:clamp(20px,3vw,34px);align-items:start}
+@media (max-width:1020px){.desk-grid{grid-template-columns:1fr}}
+
+/* brief card */
+.brief{border:1px solid var(--line);background:var(--surf);margin:0 0 14px}
+.brief-h{padding:17px 20px;display:flex;gap:14px;align-items:flex-start;border-bottom:1px solid var(--line)}
+.marks{display:flex;flex-direction:column;gap:5px;flex:none;width:52px}
+.mk{font:500 10.5px/1 var(--mono);letter-spacing:.08em;padding:5px 6px;border-radius:2px;
+  text-align:center;border:1px solid}
+.mk.q{color:var(--info);border-color:rgba(91,147,212,.3);background:var(--info-bg)}
+.mk.s1,.mk.s2{color:var(--fg-3);border-color:var(--line-2);background:transparent}
+.mk.s3{color:var(--wait);border-color:rgba(212,160,60,.3);background:var(--wait-bg)}
+.mk.s4{color:var(--bad);border-color:rgba(221,95,82,.3);background:var(--bad-bg)}
+.brief-h .t{flex:1;min-width:0}
+.brief-h h3{font:400 16.5px/1.33 var(--sans);letter-spacing:-.016em;margin:0 0 7px;color:var(--fg)}
+.brief-meta{font:400 11px/1 var(--mono);letter-spacing:.06em;color:var(--fg-3);
+  display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.brief-meta .id{color:var(--gold)}
+.brief-b{padding:17px 20px}
+.brief-b p{font-size:14px;margin:0 0 11px}
+.brief-b p:last-child{margin:0}
+.brief-b .sowhat{border-left:2px solid var(--gold);padding:0 0 0 14px;margin:14px 0 0}
+.brief-b .sowhat b{display:block;font:500 10px/1 var(--mono);letter-spacing:.17em;
+  text-transform:uppercase;color:var(--fg-3);margin:0 0 7px}
+.brief-f{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:9px;
+  flex-wrap:wrap;align-items:center}
+.brief-f .sp{flex:1}
+.tiny{font:500 11px/1 var(--mono);letter-spacing:.06em;color:var(--fg-3);
+  background:none;border:0;cursor:pointer;padding:6px 0;transition:color .14s}
+.tiny:hover{color:var(--gold)}
+
+/* the floor — community */
+.floor{border-top:1px solid var(--line);background:var(--surf-2);display:none}
+.floor.open{display:block}
+.floor-h{padding:13px 20px;border-bottom:1px solid var(--line);
+  font:500 10.5px/1 var(--mono);letter-spacing:.17em;text-transform:uppercase;color:var(--fg-3);
+  display:flex;align-items:center;gap:10px}
+.floor-h .ct{color:var(--gold)}
+.post{padding:15px 20px;border-bottom:1px solid var(--line);display:flex;gap:13px}
+.post:last-of-type{border-bottom:0}
+.av{width:32px;height:32px;flex:none;border-radius:50%;border:1px solid var(--line-2);
+  background:var(--surf-3);display:grid;place-items:center;
+  font:500 12px/1 var(--mono);color:var(--fg-3)}
+.post .b{flex:1;min-width:0}
+.post .who{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:0 0 6px}
+.post .who b{font:500 13.5px/1 var(--sans);color:var(--fg)}
+.post .who span{font:400 11.5px/1 var(--mono);color:var(--fg-3)}
+.post .txt{font-size:14px;line-height:1.55;color:var(--fg-2);margin:0}
+.post .why{margin:9px 0 0;font:400 10.5px/1.4 var(--mono);letter-spacing:.05em;color:var(--fg-3);
+  display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.why code{background:var(--surf-3);border:1px solid var(--line);border-radius:2px;
+  padding:3px 6px;color:var(--gold);font-size:10px}
+.stance{font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  padding:4px 7px;border-radius:2px;border:1px solid;flex:none}
+.stance.agree{color:var(--ok);border-color:rgba(63,185,129,.3);background:var(--ok-bg)}
+.stance.dispute{color:var(--bad);border-color:rgba(221,95,82,.3);background:var(--bad-bg)}
+.stance.context{color:var(--info);border-color:rgba(91,147,212,.3);background:var(--info-bg)}
+
+/* join strip */
+.join{border:1px solid var(--line-2);background:var(--surf-2);padding:15px 18px;
+  display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:0 0 20px}
+.join .k{font:500 13px/1 var(--mono);letter-spacing:.06em;color:var(--gold);
+  border:1px solid var(--line-3);border-radius:3px;padding:8px 12px;background:var(--bg)}
+.join p{margin:0;font-size:13.5px;flex:1;min-width:240px}
+
+/* rule table */
+.rules{border:1px solid var(--line);background:var(--surf)}
+.rule{padding:13px 17px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:flex-start}
+.rule:last-child{border-bottom:0}
+.rule .op{font:500 10px/1 var(--mono);letter-spacing:.1em;flex:none;width:62px;padding-top:2px}
+.rule .op.inc{color:var(--ok)} .rule .op.exc{color:var(--bad)}
+.rule .d{flex:1;min-width:0;font-size:13.5px;color:var(--fg-2)}
+.rule .d code{font-family:var(--mono);font-size:12px;color:var(--gold);
+  background:var(--surf-3);padding:2px 5px;border-radius:2px;border:1px solid var(--line)}
+
+/* side rail */
+.rail{position:sticky;top:76px}
+.rail .panel{margin-bottom:14px}
+.rail .panel:last-child{margin-bottom:0}
+.statline{display:flex;justify-content:space-between;align-items:baseline;
+  padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.statline:last-child{border-bottom:0}
+.statline span{color:var(--fg-3)}
+.statline b{font-family:var(--mono);color:var(--fg);font-variant-numeric:tabular-nums}
+
+/* debate prompt */
+.prompt{border:1px solid var(--line-2);border-left:2px solid var(--gold);background:var(--surf-2);
+  padding:16px 18px;margin:0 0 12px}
+.prompt .pq{font:400 15.5px/1.4 var(--sans);letter-spacing:-.012em;color:var(--fg);margin:0 0 9px}
+.prompt .pm{font:400 11px/1 var(--mono);letter-spacing:.07em;color:var(--fg-3)}
+
+/* cadence bars */
+.cadence{display:flex;gap:3px;align-items:flex-end;height:46px;margin:14px 0 8px}
+.cadence i{flex:1;background:var(--surf-3);border-radius:1px;min-height:3px;display:block}
+.cadence i.on{background:var(--gold)}
+.cadence i.lo{background:var(--line-3)}
+
+/* ═══════════ harm data ═══════════ */
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+@media (max-width:760px){.big{grid-template-columns:1fr}}
+.big > div{background:var(--bg);padding:clamp(20px,3vw,30px)}
+.big .n{font:500 clamp(30px,5vw,50px)/1 var(--mono);letter-spacing:-.03em;color:var(--gold);
+  margin:0 0 10px;font-variant-numeric:tabular-nums}
+.big .l{font-size:14px;margin:0 0 7px;color:var(--fg)}
+.big .s{font:400 11px/1.45 var(--mono);letter-spacing:.04em;color:var(--fg-3);margin:0}
+
+/* chart */
+.chart{border:1px solid var(--line);background:var(--surf);padding:clamp(18px,2.6vw,26px)}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.bar{cursor:pointer;transition:opacity .14s}
+.bar:hover{opacity:.78}
+.chart-note{font:400 12px/1.5 var(--mono);letter-spacing:.04em;color:var(--fg-3);margin:14px 0 0}
+#tip{position:fixed;z-index:70;background:var(--surf-3);border:1px solid var(--line-3);border-radius:3px;
+  padding:9px 12px;font:400 12px/1.5 var(--sans);color:var(--fg);pointer-events:none;
+  opacity:0;transition:opacity .12s;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:230px}
+#tip.on{opacity:1}
+#tip b{font-family:var(--mono);color:var(--gold);display:block;margin-bottom:3px}
+
+/* quiz */
+.quiz{border:1px solid var(--line-2);background:var(--surf-2);padding:clamp(20px,3vw,30px)}
+.qopts{display:grid;gap:9px;margin:18px 0 0}
+.qopt{text-align:left;padding:14px 16px;border:1px solid var(--line-2);background:var(--bg);
+  border-radius:3px;cursor:pointer;font:400 14px/1.45 var(--sans);color:var(--fg-2);
+  transition:border-color .14s,background .14s}
+.qopt:hover:not(:disabled){border-color:var(--line-3);background:var(--surf-2)}
+.qopt:disabled{cursor:default}
+.qopt.right{border-color:rgba(63,185,129,.5);background:var(--ok-bg);color:var(--fg)}
+.qopt.wrong{border-color:rgba(221,95,82,.5);background:var(--bad-bg);color:var(--fg)}
+.qres{margin:18px 0 0;padding:15px 17px;border-left:2px solid var(--gold);background:var(--bg);
+  font-size:14px;line-height:1.6;color:var(--fg-2);display:none}
+.qres.on{display:block}
+.qres b{color:var(--fg)}
+.seedbox{font:400 13.5px/1.9 var(--mono);color:var(--gold);background:var(--bg);
+  border:1px solid var(--line-2);border-radius:3px;padding:16px 18px;margin:16px 0 0;
+  letter-spacing:.04em;word-spacing:.3em}
+
+/* storage bars */
+.sbar{margin:0 0 11px}
+.sbar .top{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 5px;font-size:13px}
+.sbar .top b{font-family:var(--mono);color:var(--fg);font-variant-numeric:tabular-nums}
+.sbar .track{height:7px;background:var(--surf-3);border-radius:2px;overflow:hidden}
+.sbar .track i{display:block;height:100%;border-radius:2px;background:var(--line-3)}
+.sbar.bad .track i{background:var(--bad)}
+.sbar.ok .track i{background:var(--ok)}
+
+/* gap cards */
+.gap{border:1px solid var(--line);background:var(--surf);padding:clamp(18px,2.6vw,26px);margin:0 0 14px;
+  display:flex;gap:18px;align-items:flex-start}
+.gap .r{font:500 26px/1 var(--mono);color:var(--line-3);flex:none;width:36px;letter-spacing:-.02em}
+.gap .c{flex:1;min-width:0}
+.gap h3{font:500 17.5px/1.3 var(--sans);letter-spacing:-.016em;margin:0 0 9px}
+.gap p{font-size:14px;margin:0 0 10px}
+.gap p:last-child{margin:0}
+.gap .us{font:400 13px/1.55 var(--sans);color:var(--fg-3);border-top:1px solid var(--line);
+  padding:11px 0 0;margin:13px 0 0}
+.gap .us b{color:var(--gold);font-weight:500}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div id="tip" role="status"></div>
+<div class="page">
+
+<div class="annc"><div class="wrap">
+  <span class="dot"></span>
+  <span>Every figure on this page is dated and sourced</span>
+  <span class="sep">&middot;</span>
+  <span>where no good number exists we <b>say so</b></span>
+</div></div>
+
+<header><div class="wrap">
+  <a class="brand" href="index.html">
+    <svg class="mk" viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="16" cy="16" r="15" fill="none" stroke="var(--line-3)" stroke-width="1"/>
+      <circle cx="16" cy="6.6" r="3.1" fill="var(--gold)"/>
+      <circle cx="8.2" cy="12.4" r="3.1" fill="var(--gold)" opacity=".82"/>
+      <circle cx="23.8" cy="12.4" r="3.1" fill="var(--gold)" opacity=".82"/>
+      <circle cx="8.2" cy="20.6" r="3.1" fill="var(--gold)" opacity=".64"/>
+      <circle cx="23.8" cy="20.6" r="3.1" fill="var(--gold)" opacity=".64"/>
+      <circle cx="16" cy="26" r="3.1" fill="var(--gold)" opacity=".46"/>
+    </svg>
+    <b>Medici</b><span>DATA</span>
+  </a>
+  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 4h14M1 8h14M1 12h14"/></svg>
+  </button>
+  <nav id="nav">
+    <a href="#scale" class="on">The scale</a>
+    <a href="#seed">The seed phrase</a>
+    <a href="#early">Being early</a>
+    <a href="#after">Afterwards</a>
+    <a href="#gaps">The gaps</a>
+    <span class="navsep"></span>
+    <a href="desk.html">Watch Desk</a>
+    <a href="index.html">The case</a>
+  </nav>
+</div></header>
+
+<div class="hero" style="padding-bottom:40px"><div class="wrap">
+  <p class="eyebrow">What actually goes wrong</p>
+  <h1 style="max-width:19ch">Most of it is not <em>a broken contract.</em></h1>
+  <p class="lead">Crypto losses are now the majority of all reported internet crime in the United States by dollar value. Almost none of it came from cryptography failing.</p>
+  <div class="btnrow">
+    <a class="btn gold lg" href="#gaps">Where nobody is helping</a>
+    <a class="btn lg" href="#seed">Test yourself first</a>
+  </div>
+</div></div>
+
+<!-- ══════ the scale ══════ -->
+<section id="scale"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">The scale &middot; FBI IC3, calendar year 2025</p>
+    <h2>$11.37 billion, <em>and that is only what got reported.</em></h2>
+  </div>
+  <div class="big">
+    <div>
+      <p class="n">54%</p>
+      <p class="l">of all reported US internet-crime losses in 2025 were crypto</p>
+      <p class="s">$11,366,669,732 of $20.877bn<br>181,565 complaints</p>
+    </div>
+    <div>
+      <p class="n">1,400%</p>
+      <p class="l">growth in impersonation scams during 2025 &mdash; the fastest-growing category</p>
+      <p class="s">average payment size up over 600%<br>Chainalysis, Jan 2026</p>
+    </div>
+    <div>
+      <p class="n">$20&ndash;50</p>
+      <p class="l">the price of a phishing kit, which makes a scam 688&times; more effective in dollar terms</p>
+      <p class="s">4&times; larger average transactions<br>Chainalysis, Jan 2026</p>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:20px">
+    <b>Read that first number carefully.</b> It is reported losses, not actual losses. The FTC puts the true cost of all fraud including underreporting at many times its reported figure, and Chainalysis revises its own illicit-volume totals upward by an average of 24% between reporting periods. Every number on this page is a floor.
+  </div>
+
+  <h3 style="font-size:19px;font-weight:500;letter-spacing:-.02em;margin:34px 0 16px">Who the money comes from</h3>
+  <div class="chart">
+    <svg id="ageChart" viewBox="0 0 760 300" role="img" aria-label="Reported crypto losses by victim age band, 2025. Complaint counts are flat across age groups while dollar losses rise sharply with age, peaking at over four billion dollars for victims aged sixty and over."></svg>
+    <p class="chart-note">FBI IC3 2025 &middot; hover a bar &middot; complaint counts are roughly flat from 30 upward, dollars are not<br>
+    Band figures read from the report's chart and approximate &mdash; they do not sum exactly to the published total.</p>
+  </div>
+  <div class="two" style="margin-top:20px">
+    <div class="callout">
+      <b>Age does not predict being targeted. It predicts how much is taken.</b> Complaint counts are broadly flat from thirty upwards. Losses per complaint run from roughly $16,000 in the twenties to roughly $99,000 at sixty and over. Victims aged 60+ accounted for about 39% of all reported crypto losses.
+    </div>
+    <div class="callout warn">
+      <b>The mean is lying to you.</b> The average reported crypto loss is $62,604. The FTC's median loss across all fraud for people aged 60+ is about $900. The distribution is violently right-skewed &mdash; a small tail of catastrophic losses carries almost all the dollars, and <b>no official source publishes a median crypto loss per victim at all.</b> That gap is itself a finding.
+    </div>
+  </div>
+</div></section>
+
+<!-- ══════ the seed phrase ══════ -->
+<section id="seed"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">Self-custody &middot; CHI 2025, peer-reviewed, 643 respondents</p>
+    <h2>Fewer than half of crypto users <em>can identify a seed phrase.</em></h2>
+    <p>This is the finding that reframes everything else. Not "users are careless" &mdash; users do not hold the concept. And procedural training cannot fix a conceptual gap.</p>
+  </div>
+  <div class="two">
+    <div class="quiz">
+      <p class="eyebrow" style="margin-bottom:0">Try it &middot; this is the actual survey question</p>
+      <p style="font-size:15.5px;color:var(--fg);margin:14px 0 0">What is this, and what can someone do with it?</p>
+      <div class="seedbox">ridge&nbsp; lumber&nbsp; vital&nbsp; obscure&nbsp; canyon&nbsp; drift<br>plastic&nbsp; marble&nbsp; sudden&nbsp; verify&nbsp; echo&nbsp; tribe</div>
+      <div class="qopts">
+        <button class="qopt" data-a="0">A password hint I chose when I set up my wallet</button>
+        <button class="qopt" data-a="1">A one-time code for logging back in on a new device</button>
+        <button class="qopt" data-a="2">The wallet itself &mdash; anyone holding these twelve words owns everything in it, forever</button>
+        <button class="qopt" data-a="3">A backup that only works together with my password</button>
+      </div>
+      <div class="qres" id="qres"></div>
+    </div>
+    <div>
+      <h3 style="font-size:18px;font-weight:500;letter-spacing:-.018em;margin-bottom:6px">What people believe</h3>
+      <p style="font-size:13.5px;color:var(--fg-3);margin:0 0 18px">Of 643 surveyed crypto users, 2023&ndash;2025</p>
+      <div class="sbar ok"><div class="top"><span>Correctly identified a seed phrase from an image</span><b>43.4%</b></div><div class="track"><i style="width:43.4%"></i></div></div>
+      <div class="sbar bad"><div class="top"><span>Believed they could choose their own, like a password</span><b>58%</b></div><div class="track"><i style="width:58%"></i></div></div>
+      <div class="sbar bad"><div class="top"><span>Believed a username and password would move a wallet</span><b>52%</b></div><div class="track"><i style="width:52%"></i></div></div>
+
+      <h3 style="font-size:18px;font-weight:500;letter-spacing:-.018em;margin:28px 0 6px">Where they keep it</h3>
+      <p style="font-size:13.5px;color:var(--fg-3);margin:0 0 18px">Among those who knew what it was &mdash; multiple answers allowed</p>
+      <div class="sbar"><div class="top"><span>On paper</span><b>38.4%</b></div><div class="track"><i style="width:38.4%"></i></div></div>
+      <div class="sbar bad"><div class="top"><span>Cloud storage</span><b>31.5%</b></div><div class="track"><i style="width:31.5%"></i></div></div>
+      <div class="sbar"><div class="top"><span>External drive</span><b>31.2%</b></div><div class="track"><i style="width:31.2%"></i></div></div>
+      <div class="sbar bad"><div class="top"><span>Email</span><b>25.1%</b></div><div class="track"><i style="width:25.1%"></i></div></div>
+      <div class="sbar bad"><div class="top"><span>Internal drive</span><b>22.6%</b></div><div class="track"><i style="width:22.6%"></i></div></div>
+      <div class="sbar"><div class="top"><span>Memorised it</span><b>14.3%</b></div><div class="track"><i style="width:14.3%"></i></div></div>
+      <div class="sbar bad"><div class="top"><span>No backup at all</span><b>7.2%</b></div><div class="track"><i style="width:7.2%"></i></div></div>
+      <div class="callout warn" style="margin-top:18px">
+        <b>At least 56% store it somewhere networked</b> &mdash; cloud plus email, before counting internal drives. That defeats the security model completely. The 7.2% with no backup will lose everything eventually, with certainty, without anyone attacking them.
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ══════ being early ══════ -->
+<section id="early"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">Token launches &middot; peer-reviewed, 2025&ndash;2026</p>
+    <h2>You cannot be early. <em>It is arithmetic, not skill.</em></h2>
+    <p>The most popular story in crypto is that ordinary people can get in before the crowd. Measured across hundreds of thousands of launches, here is what the first two seconds actually look like.</p>
+  </div>
+  <div class="big">
+    <div>
+      <p class="n">84%</p>
+      <p class="l">of launches had sniper bots buying within about two seconds</p>
+      <p class="s">6,000 projects sampled<br>Sydney Banking &amp; Finance Conf. 2025</p>
+    </div>
+    <div>
+      <p class="n">24%</p>
+      <p class="l">had wallets controlled by the creator buying in the creation block itself</p>
+      <p class="s">creators dump on roughly half<br>of all projects</p>
+    </div>
+    <div>
+      <p class="n">17 min</p>
+      <p class="l">median time from token creation to the first confirmed profit-taking</p>
+      <p class="s">76.4% of 100,063 Solana tokens flagged<br>as rug-pull candidates, 2025</p>
+    </div>
+  </div>
+  <div class="two" style="margin-top:20px">
+    <div class="callout warn">
+      <b>And copying the insiders does not work either.</b> A 2026 study of 200,443 launches found that early-buyer groups get in about 4.3 seconds ahead of other early buyers &mdash; and that a follower who copied the earliest group signal <b>lost money out of sample in all thirty-two configurations tested</b>. The signal arrives after the move. An entire tooling industry sells a fix for this, and the evidence says the fix does not work.
+    </div>
+    <div class="callout">
+      <b>What this does not mean.</b> It does not mean every launch is a scam or that nobody should ever buy one. It means the specific belief that careful research gets a retail buyer in early is false by construction, and that a product telling you otherwise is selling you something. The honest move is to price the asymmetry in, not to pretend you can beat it.
+    </div>
+  </div>
+</div></section>
+
+<!-- ══════ afterwards ══════ -->
+<section id="after"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">Afterwards &middot; USENIX SOUPS 2025, 26 victim interviews</p>
+    <h2>The only people who show up <em>are the second set of criminals.</em></h2>
+    <p>This is the part nobody writes about, and it is the clearest unmet need in the whole field. Of twenty-six interviewed investment-scam victims, losing between $600 and $185,000:</p>
+  </div>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <tbody>
+        <tr><td class="n">7</td><td>went to local police. <b>Six were told the case would be hard to pursue. Two were told their transactions were not fraudulent.</b></td></tr>
+        <tr><td class="n">3</td><td>reported to the FBI. Across all twenty-six interviews, <b>not one recovery was documented.</b></td></tr>
+        <tr><td class="n">7</td><td>never came forward at all, because of shame. Around 27% cited fear of judgment.</td></tr>
+        <tr><td class="n">11</td><td>were subsequently targeted by <b>recovery scams</b>. Being a victim marks you as a target.</td></tr>
+        <tr><td class="n">4</td><td>paid a second time &mdash; &ldquo;withdrawal fees&rdquo; or &ldquo;taxes&rdquo; &mdash; before realising.</td></tr>
+        <tr><td class="n">15</td><td>were then hit by impersonation scams on top.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="two" style="margin-top:20px">
+    <div class="callout warn">
+      <b>Fake law firms alone took at least $9.9 million</b> from crypto victims in a single year, February 2023 to February 2024, according to an FBI public service announcement. Three facts worth memorising, because they are absolute: private companies cannot issue seizure orders, exchanges freeze funds only through their own legal process, and <b>law enforcement never charges victims a fee.</b>
+    </div>
+    <div class="callout">
+      <b>Proof that a remedy works.</b> Arizona made crypto-kiosk operators refund fraud victims in full, including fees, if reported within thirty days. It returned $171,332 to thirty-five people. Set that against $389 million in national crypto-ATM losses reported in one year. The mechanism works; it covers a fraction of one channel in one state.
+    </div>
+  </div>
+  <div class="callout" style="margin-top:14px">
+    <b>One tax trap worth knowing.</b> In the US, a theft loss from an <i>investment</i> scam can be deductible, but a loss from a <i>romance</i> scam generally is not &mdash; it is treated as personal. The hybrid that dominates the loss data sits exactly on that line, and the victim is the one who has to argue which side it falls on. Deduction rules here were also mid-change at the end of the 2025 tax year. <b>[CPA]</b> &mdash; verify before relying on any of this.
+  </div>
+</div></section>
+
+<!-- ══════ the gaps ══════ -->
+<section id="gaps"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">The gaps</p>
+    <h2>Five places a user is <em>genuinely on their own.</em></h2>
+    <p>Ordered by how much damage each does relative to how badly it is served. These are the Watch Desk's editorial mandate, and two of them are products we could actually build.</p>
+  </div>
+
+  <div class="gap">
+    <span class="r">01</span>
+    <div class="c">
+      <h3>There is no post-loss infrastructure. At all.</h3>
+      <p>The largest gap by a wide margin and the most cleanly addressable. The police do not know what a transaction hash is. The FBI's recovery machine froze $679m in 2025 at a 58% success rate &mdash; but it works by recalling bank wires, and an on-chain transfer has no equivalent. So exactly one kind of product serves the moment after a loss, and it is <b>fraud</b>.</p>
+      <p class="us"><b>What could be built:</b> not recovery &mdash; honest actors mostly cannot recover funds and should not claim to. <b>Triage.</b> A free service that within twenty-four hours tells you whether anything is freezable, files the right reports with the right agencies and exchanges, documents the loss to the standard a tax deduction requires, and tells you plainly when the money is gone. Nothing fills this. That the only people who show up are scammers is the whole argument.</p>
+    </div>
+  </div>
+
+  <div class="gap">
+    <span class="r">02</span>
+    <div class="c">
+      <h3>The send is irreversible at exactly the moment attention lapses</h3>
+      <p>Address poisoning ran about 270 million attempts against 17.4 million addresses across two chains in two years. The success rate on Ethereum was <b>0.01%</b> &mdash; and it was still profitable, because each attempt costs about a dollar. Measured losses were at least $83.8m from roughly 5,500 victims.</p>
+      <p>Note who gets hit: high stablecoin balances, high activity, a history of large transfers. Not naive users. <i>Busy</i> users. The defence on offer is a warning banner, which assumes attention, when inattention is the entire attack.</p>
+      <p class="us"><b>What could be built:</b> a time-delayed or second-signer confirmation for any first-time destination. Banks have had this for a century. Consumer crypto does not, because it contradicts instant settlement &mdash; and our vault already requires two humans and an offline step, which is most of the mechanism.</p>
+    </div>
+  </div>
+
+  <div class="gap">
+    <span class="r">03</span>
+    <div class="c">
+      <h3>Nobody tells a buyer that being early is impossible</h3>
+      <p>84% sniped within two seconds, 24% with creator wallets in the creation block, a median rug completed in seventeen minutes, and copy-trading the insiders losing money in every tested configuration. What does not exist is honest disclosure at the point of purchase: <i>this token had N wallets buy in the creation block, the creator holds X%, tokens with this profile reached liquidity Y% of the time.</i></p>
+      <p class="us"><b>What could be built:</b> exactly that, in the buy flow, calibrated against measured base rates. <b>And here is the conflict, stated plainly:</b> a disclosure that works suppresses our own launch volume. We either build it anyway or we do not get to claim this category.</p>
+    </div>
+  </div>
+
+  <div class="gap">
+    <span class="r">04</span>
+    <div class="c">
+      <h3>Nobody can tell a user what recourse they have, and most guess wrong</h3>
+      <p>In UK regulator research, 13% of crypto users believed they had financial protection when buying. Among people who had <i>not</i> bought yet, 15% expected deposit-scheme cover and 10% expected an ombudsman. Only 28% thought they could even bring a complaint. In the US, a 2023 GAO review found no federal financial regulator has comprehensive authority over non-security crypto spot markets.</p>
+      <p class="us"><b>What could be built:</b> a plain-language recourse map &mdash; which venue, which asset, which jurisdiction, what actually happens &mdash; maintained and dated. It does not exist anywhere we could find.</p>
+    </div>
+  </div>
+
+  <div class="gap">
+    <span class="r">05</span>
+    <div class="c">
+      <h3>The numbers everyone quotes are the wrong numbers</h3>
+      <p>No primary source publishes a <b>median</b> loss per victim, so every public figure is a mean running one to two orders of magnitude higher and describing nobody. The famous "lost bitcoin" figure traces to a 2017 estimate that used dormancy as a proxy for loss and is not available to read. Nobody measures ordinary wrong-address sends. Nobody has published an approval-phishing figure since mid-2024. And nobody anywhere measures <b>loss as a share of the victim's net worth</b> &mdash; the only number that actually describes harm.</p>
+      <p class="us"><b>What could be built:</b> a desk that publishes medians and distributions instead of aggregates, dates every figure, and writes &ldquo;could not determine&rdquo; where that is the truth. The bar is on the floor. Every crypto-statistics page we passed through recycled the same handful of aggregates with no dates and no method.</p>
+    </div>
+  </div>
+
+  <div class="callout warn" style="margin-top:22px">
+    <b>The warning that applies to us specifically.</b> The fastest-growing attack of 2025 was impersonation, and its archetype is a fake support agent contacting a worried user. A visible, credible security desk is an ideal thing to counterfeit &mdash; the better this gets, the more a fake version of it is worth. That is why the verification rules are published, absolute, and will not change. <a href="desk.html#verify" style="color:var(--gold)">Read them once.</a>
+  </div>
+</div></section>
+
+<section class="cta-band"><div class="wrap">
+  <p class="eyebrow" style="justify-content:center">Nothing to buy</p>
+  <h2>Almost none of this <em>was cryptography failing.</em></h2>
+  <p style="margin:16px auto 0;max-width:56ch;text-align:center">Better maths fixes one attack on this page. It does not fix a seed phrase in a Gmail draft, a sniper bot, a police officer who cannot help, or a fake law firm. We build the maths because somebody should &mdash; but the gaps above are where the damage actually is.</p>
+  <div class="btnrow">
+    <a class="btn gold lg" href="desk.html">The Watch Desk</a>
+    <a class="btn lg" href="index.html#gates">The ten gates</a>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="fcols">
+    <div class="fcol fbrand">
+      <a class="brand" href="index.html" style="margin-bottom:0">
+        <svg class="mk" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="15" fill="none" stroke="var(--line-3)" stroke-width="1"/>
+          <circle cx="16" cy="6.6" r="3.1" fill="var(--gold)"/>
+          <circle cx="8.2" cy="12.4" r="3.1" fill="var(--gold)" opacity=".82"/>
+          <circle cx="23.8" cy="12.4" r="3.1" fill="var(--gold)" opacity=".82"/>
+          <circle cx="8.2" cy="20.6" r="3.1" fill="var(--gold)" opacity=".64"/>
+          <circle cx="23.8" cy="20.6" r="3.1" fill="var(--gold)" opacity=".64"/>
+          <circle cx="16" cy="26" r="3.1" fill="var(--gold)" opacity=".46"/>
+        </svg><b>Medici</b></a>
+      <p>Free, always. An OMNICLO LLC venture, Addison, Illinois.</p>
+    </div>
+    <div class="fcol"><h5>Sources</h5>
+      <a href="https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf" rel="noopener">FBI IC3 2025</a>
+      <a href="https://www.ftc.gov/system/files/ftc_gov/pdf/2026-older-adults-report-10192026.pdf" rel="noopener">FTC older consumers</a>
+      <a href="https://www.fca.org.uk/publication/research-notes/cryptoasset-consumer-research-2025-wave-6.pdf" rel="noopener">FCA Wave 6</a>
+      <a href="https://www.usenix.org/system/files/usenixsecurity25-tsuchiya.pdf" rel="noopener">Address poisoning, USENIX '25</a></div>
+    <div class="fcol"><h5>More sources</h5>
+      <a href="https://www.sauvikdas.com/uploads/paper/pdf/63/pdf.pdf" rel="noopener">Seed phrases, CHI '25</a>
+      <a href="https://www.usenix.org/system/files/soups2025-oak-butchering.pdf" rel="noopener">Victim lifecycle, SOUPS '25</a>
+      <a href="https://arxiv.org/pdf/2603.24625" rel="noopener">Solana rug pulls</a>
+      <a href="https://www.ic3.gov/PSA/2024/PSA240624" rel="noopener">FBI: fake law firms</a></div>
+    <div class="fcol"><h5>Pages</h5>
+      <a href="desk.html">Watch Desk</a><a href="launchpad.html">Launchpad</a>
+      <a href="yield.html">Yield ratings</a><a href="index.html">The case</a></div>
+    <div class="fcol"><h5>Security</h5>
+      <a href="desk.html#verify">How to verify us</a>
+      <a href="https://github.com/sestra8/Medici-Vaulting" rel="noopener">Source code</a></div>
+  </div>
+  <p class="eyebrow" style="margin:26px 0 12px">Compiled December 2026 &middot; every figure dated at the point of use</p>
+  <p class="fdisc">
+    <b>This page summarises third-party research and is not advice.</b> Figures are reported losses, which understate actual losses, and are drawn from the sources linked above at the dates stated. Where no reliable primary figure exists we say so rather than estimate; several important quantities &mdash; a median loss per victim, current lost supply, loss as a share of net worth &mdash; are genuinely unmeasured. Nothing here is an offer, a solicitation, or investment, legal or tax advice. <b>[CPA]</b> for anything about tax treatment.
+  </p>
+  <div class="fbot"><span>&copy; 2026 OMNICLO LLC</span><span>Sourced &middot; dated &middot; floors, not estimates</span></div>
+</div></footer>
+
+</div>
+<script>
+(() => {
+  const c = document.getElementById('sky'); if (!c) return;
+  const ctx = c.getContext('2d'), DPR = Math.min(devicePixelRatio || 1, 2);
+  let stars = [];
+  const seed = () => { const n = Math.round(innerWidth * innerHeight / 13000);
+    stars = Array.from({length: Math.min(n,300)}, () => ({x:Math.random(),y:Math.random(),
+      r:Math.random()*0.85+0.2, a:Math.random()*0.34+0.08})); };
+  const draw = () => {
+    c.width = innerWidth*DPR; c.height = innerHeight*DPR;
+    c.style.width = innerWidth+'px'; c.style.height = innerHeight+'px';
+    ctx.setTransform(DPR,0,0,DPR,0,0); ctx.clearRect(0,0,innerWidth,innerHeight);
+    for (const s of stars){ ctx.globalAlpha=s.a; ctx.fillStyle = s.r>0.8?'#c9a356':'#dfe3ec';
+      ctx.beginPath(); ctx.arc(s.x*innerWidth,s.y*innerHeight,s.r,0,6.2832); ctx.fill(); }
+    ctx.globalAlpha=1; };
+  seed(); draw();
+  let t; addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{seed();draw();},180);});
+})();
+(() => { const b=document.getElementById('burger'), n=document.getElementById('nav'); if(!b||!n) return;
+  b.onclick=()=>{const o=n.classList.toggle('m'); b.setAttribute('aria-expanded',o?'true':'false');};
+  n.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>n.classList.remove('m'))); })();
+
+/* ══ age chart ══ */
+(() => {
+  const DATA = [
+    {band:'under 20', n:3508,  v:26955462},
+    {band:'20–29',  n:18107, v:288875060},
+    {band:'30–39',  n:27598, v:861551625},
+    {band:'40–49',  n:29749, v:1552700119},
+    {band:'50–59',  n:25453, v:2139033232},
+    {band:'60+',     n:44555, v:4432224488}
+  ];
+  const svg = document.getElementById('ageChart'); if (!svg) return;
+  const W=760,H=300, L=56,R=14,T=14,B=46;
+  const iw=W-L-R, ih=H-T-B;
+  const maxV = Math.max(...DATA.map(d=>d.v));
+  const maxN = Math.max(...DATA.map(d=>d.n));
+  const bw = iw/DATA.length;
+  const money = v => v>=1e9 ? '$'+(v/1e9).toFixed(2)+'bn' : '$'+Math.round(v/1e6)+'m';
+  let out = '';
+  // gridlines
+  for (let i=0;i<=4;i++){
+    const y = T + ih - (ih*i/4);
+    out += `<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" stroke="#1c2230" stroke-width="1"/>`;
+    out += `<text x="${L-9}" y="${y+4}" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="10" fill="#5f6779">${money(maxV*i/4)}</text>`;
+  }
+  DATA.forEach((d,i)=>{
+    const h = ih*(d.v/maxV), x = L+i*bw+bw*0.18, w = bw*0.64, y = T+ih-h;
+    out += `<rect class="bar" x="${x}" y="${y}" width="${w}" height="${h}" fill="${d.band==='60+'?'#c9a356':'#3d4a63'}" rx="2"
+      data-b="${d.band}" data-n="${d.n.toLocaleString()}" data-v="${money(d.v)}"
+      data-p="${Math.round(d.v/d.n).toLocaleString()}"/>`;
+    out += `<text x="${L+i*bw+bw/2}" y="${T+ih+19}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" fill="#9aa1b2">${d.band}</text>`;
+    // complaint-count marker: flat line showing counts are NOT the story
+    const cy = T+ih-ih*(d.n/maxN)*0.42;
+    out += `<line x1="${x}" y1="${cy}" x2="${x+w}" y2="${cy}" stroke="#5b93d4" stroke-width="2" stroke-linecap="round" opacity=".85"/>`;
+  });
+  out += `<text x="${L}" y="${T+ih+40}" font-family="IBM Plex Mono,monospace" font-size="10" fill="#5f6779">`+
+         `<tspan fill="#c9a356">■</tspan> dollars lost   <tspan fill="#5b93d4">—</tspan> complaints (scaled)</text>`;
+  svg.innerHTML = out;
+
+  const tip = document.getElementById('tip');
+  svg.querySelectorAll('.bar').forEach(b=>{
+    const show = e => {
+      tip.innerHTML = `<b>${b.dataset.b}</b>${b.dataset.v} lost<br>${b.dataset.n} complaints<br>~$${b.dataset.p} each`;
+      tip.classList.add('on');
+      const x = (e.touches?e.touches[0].clientX:e.clientX), y = (e.touches?e.touches[0].clientY:e.clientY);
+      tip.style.left = Math.min(x+14, innerWidth-244)+'px'; tip.style.top = Math.max(y-70,8)+'px';
+    };
+    b.addEventListener('mousemove',show);
+    b.addEventListener('touchstart',show,{passive:true});
+    b.addEventListener('mouseleave',()=>tip.classList.remove('on'));
+  });
+  addEventListener('scroll',()=>tip.classList.remove('on'),{passive:true});
+})();
+
+/* ══ seed quiz ══ */
+(() => {
+  const opts = document.querySelectorAll('.qopt'), res = document.getElementById('qres');
+  if (!opts.length) return;
+  opts.forEach(o => o.onclick = () => {
+    const right = o.dataset.a === '2';
+    opts.forEach(x => { x.disabled = true; if (x.dataset.a === '2') x.classList.add('right'); });
+    if (!right) o.classList.add('wrong');
+    res.innerHTML = right
+      ? `<b>Right — and you are in the minority.</b> Only 43.4% of surveyed crypto users could identify a seed phrase from an image. It is not a hint, not a code and not a backup that needs your password. It <i>is</i> the wallet. Anyone who reads those twelve words owns everything in it, permanently, with no way to revoke it. That is why storing it in Gmail is not a small mistake.`
+      : `<b>That was the majority answer, and it is wrong.</b> 58% of surveyed users believed they could choose their own seed phrase like a password, and 52% thought a username and password would be enough to move a wallet. The twelve words <i>are</i> the wallet — anyone holding them owns everything in it, forever, and nothing can revoke that. If this surprised you, the useful next step is checking where your own copy is stored.`;
+    res.classList.add('on');
+  });
+})();
+</script>
+</body>
+</html>
