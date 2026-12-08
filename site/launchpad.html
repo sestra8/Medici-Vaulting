@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medici Launchpad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ──────────────────────────────────────────────────────────────
+   Institutional. Structure over ornament: borders, grids, tables,
+   monospace for anything that is data. Garamond survives only in
+   the wordmark. Everything that states a fact states its status
+   next to it.
+   ────────────────────────────────────────────────────────────── */
+:root{
+  --bg:#070910; --surf:#0d1018; --surf-2:#131722; --surf-3:#1a1f2e;
+  --line:#1f2533; --line-2:#2b3242;
+  --fg:#e8eaf0; --fg-2:#9aa1b2; --fg-3:#636b7d;
+  --gold:#c9a356; --gold-hi:#e3c383;
+  --ok:#3fb981; --ok-bg:rgba(63,185,129,.1);
+  --wait:#d4a03c; --wait-bg:rgba(212,160,60,.1);
+  --bad:#dd5f52; --bad-bg:rgba(221,95,82,.1);
+  --info:#5b93d4; --info-bg:rgba(91,147,212,.1);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font:400 15px/1.55 "IBM Plex Sans",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+.num{font-variant-numeric:tabular-nums}
+a{color:var(--gold);text-decoration:none}
+a:hover{color:var(--gold-hi)}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:3px}
+h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.01em}
+
+/* ── top bar ─────────────────────────────────────────── */
+.topbar{border-bottom:1px solid var(--line);background:rgba(7,9,16,.94);
+  backdrop-filter:blur(12px);position:sticky;top:0;z-index:50}
+.topin{display:flex;align-items:center;gap:22px;height:58px}
+.brand{display:flex;align-items:center;gap:10px;flex:none}
+.brand .mk{width:26px;height:26px;border:1px solid var(--gold);border-radius:50%;
+  display:grid;place-items:center;font-family:"EB Garamond",serif;
+  font-size:15px;color:var(--gold)}
+.brand b{font-family:"EB Garamond",serif;font-size:19px;font-weight:500;letter-spacing:.01em}
+nav.main{display:flex;gap:4px}
+nav.main a{font-size:13.5px;font-weight:500;color:var(--fg-2);padding:7px 12px;border-radius:4px}
+nav.main a:hover{color:var(--fg);background:var(--surf-2)}
+nav.main a.on{color:var(--fg);background:var(--surf-2)}
+.topbar .sp{margin-left:auto}
+
+/* the status pill states only what is actually true */
+.netpill{display:inline-flex;align-items:center;gap:8px;
+  font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.07em;
+  border:1px solid var(--line-2);border-radius:20px;padding:7px 13px;color:var(--fg-2)}
+.netpill .led{width:7px;height:7px;border-radius:50%;background:var(--wait);
+  box-shadow:0 0 0 3px var(--wait-bg);flex:none}
+.netpill .sep{color:var(--fg-3)}
+.netpill b{color:var(--gold);font-weight:500}
+.btn{font:600 13px/1 "IBM Plex Sans",sans-serif;padding:11px 16px;border-radius:5px;
+  border:1px solid var(--line-2);background:var(--surf-2);color:var(--fg);cursor:pointer;
+  transition:.15s}
+.btn:hover{background:var(--surf-3);border-color:var(--fg-3)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#17120a}
+.btn.gold:hover{background:var(--gold-hi);border-color:var(--gold-hi)}
+.btn.sm{font-size:12px;padding:8px 12px}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+
+/* ── preview banner: this is a design, not a live venue ── */
+.preview{background:var(--wait-bg);border-bottom:1px solid rgba(212,160,60,.3)}
+.preview .wrap{display:flex;gap:12px;align-items:center;padding:11px 22px;
+  font-size:13.5px;color:var(--fg-2);flex-wrap:wrap}
+.preview b{color:var(--wait)}
+
+/* ── page head ───────────────────────────────────────── */
+.phead{padding:34px 0 22px;border-bottom:1px solid var(--line)}
+.phead h1{font-size:30px;letter-spacing:-.02em}
+.phead p{margin:9px 0 0;color:var(--fg-2);font-size:15px;max-width:72ch}
+
+/* ── stat strip ──────────────────────────────────────── */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);
+  border:1px solid var(--line);border-radius:7px;overflow:hidden;margin:22px 0 0}
+@media(min-width:720px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{padding:17px 19px;border-right:1px solid var(--line);background:var(--surf)}
+.stat:last-child{border-right:0}
+.stat .k{font:500 10.5px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--fg-3)}
+.stat .v{font-size:27px;font-weight:600;margin-top:9px;letter-spacing:-.02em}
+.stat .v.dim{color:var(--fg-3)}
+.stat .sub{font-size:12px;color:var(--fg-3);margin-top:3px}
+
+/* ── filter row ──────────────────────────────────────── */
+.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:26px 0 14px}
+.fchip{font:500 12.5px/1 "IBM Plex Sans",sans-serif;padding:8px 13px;border-radius:20px;
+  border:1px solid var(--line-2);background:transparent;color:var(--fg-2);cursor:pointer;
+  transition:.15s}
+.fchip:hover{border-color:var(--fg-3);color:var(--fg)}
+.fchip.on{background:var(--surf-3);border-color:var(--fg-3);color:var(--fg)}
+.fchip .n{color:var(--fg-3);margin-left:5px}
+.filters .sp{margin-left:auto}
+.filters .hint{font-size:12.5px;color:var(--fg-3)}
+
+/* ── project cards ───────────────────────────────────── */
+.grid{display:grid;grid-template-columns:1fr;gap:13px}
+@media(min-width:760px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1040px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{border:1px solid var(--line);border-radius:8px;background:var(--surf);
+  padding:17px;display:flex;flex-direction:column;gap:12px;cursor:pointer;
+  transition:border-color .16s,background .16s,transform .16s}
+.card:hover{border-color:var(--line-2);background:var(--surf-2);transform:translateY(-1px)}
+.card.hidden{display:none}
+.chead{display:flex;gap:11px;align-items:flex-start}
+.tok{width:38px;height:38px;border-radius:7px;flex:none;display:grid;place-items:center;
+  font:600 14px/1 "IBM Plex Mono",monospace;border:1px solid var(--line-2);
+  background:var(--surf-3);color:var(--gold)}
+.chead .nm{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.chead .tk{font:500 12px/1 "IBM Plex Mono",monospace;color:var(--fg-3);margin-top:3px}
+.chead .st{margin-left:auto;flex:none}
+
+/* status + attestation badges */
+.tag{display:inline-flex;align-items:center;gap:5px;
+  font:600 10px/1 "IBM Plex Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;
+  padding:5px 8px;border-radius:4px;border:1px solid transparent;white-space:nowrap}
+.tag.ok{background:var(--ok-bg);border-color:rgba(63,185,129,.35);color:var(--ok)}
+.tag.wait{background:var(--wait-bg);border-color:rgba(212,160,60,.35);color:var(--wait)}
+.tag.bad{background:var(--bad-bg);border-color:rgba(221,95,82,.35);color:var(--bad)}
+.tag.info{background:var(--info-bg);border-color:rgba(91,147,212,.35);color:var(--info)}
+.tag.off{background:var(--surf-3);border-color:var(--line-2);color:var(--fg-3)}
+.tag .d{width:5px;height:5px;border-radius:50%;background:currentColor}
+
+.atts{display:flex;gap:6px;flex-wrap:wrap}
+.att{display:inline-flex;align-items:center;gap:6px;font:500 11px/1 "IBM Plex Sans",sans-serif;
+  padding:6px 9px;border-radius:5px;border:1px solid var(--line-2);
+  background:var(--surf-2);color:var(--fg-2);cursor:pointer;transition:.15s}
+.att:hover{border-color:var(--fg-3);color:var(--fg)}
+.att svg{flex:none}
+.att.signed{border-color:rgba(63,185,129,.4);color:var(--ok);background:var(--ok-bg)}
+.att.pending{border-color:rgba(212,160,60,.3);color:var(--wait);background:var(--wait-bg)}
+.att.none{opacity:.55}
+
+/* score meter */
+.scorerow{display:flex;align-items:center;gap:11px}
+.sbar{flex:1;height:6px;background:var(--surf-3);border-radius:3px;overflow:hidden;position:relative}
+.sbar i{display:block;height:100%;border-radius:3px;background:var(--gold)}
+.sbar.pass i{background:var(--ok)}
+.sbar.fail i{background:var(--bad)}
+.sbar::after{content:"";position:absolute;top:-2px;bottom:-2px;left:80%;width:1px;
+  background:var(--fg-3)}
+.sval{font:600 13px/1 "IBM Plex Mono",monospace;min-width:54px;text-align:right}
+.cmeta{display:flex;gap:14px;font:400 12px/1 "IBM Plex Mono",monospace;color:var(--fg-3);
+  border-top:1px solid var(--line);padding-top:11px;flex-wrap:wrap}
+.cmeta b{color:var(--fg-2);font-weight:500}
+
+/* ── the empty truth ─────────────────────────────────── */
+.truth{border:1px solid var(--line);border-radius:8px;background:var(--surf);
+  padding:30px 26px;text-align:center;margin-top:14px}
+.truth h3{font-size:19px;margin-bottom:8px}
+.truth p{color:var(--fg-2);font-size:14.5px;margin:0 auto;max-width:56ch;line-height:1.6}
+
+/* ── deal page ───────────────────────────────────────── */
+.deal{display:grid;grid-template-columns:1fr;gap:18px;margin-top:20px}
+@media(min-width:960px){.deal{grid-template-columns:1fr 352px;align-items:start}}
+.panel{border:1px solid var(--line);border-radius:8px;background:var(--surf);overflow:hidden}
+.panel > h3{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-2);
+  padding:14px 18px;border-bottom:1px solid var(--line);background:var(--surf-2);
+  font-family:"IBM Plex Mono",monospace;font-weight:500}
+.panel .body{padding:18px}
+.panel + .panel{margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:11px 18px;border-bottom:1px solid var(--line)}
+th{font:500 10.5px/1 "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--fg-3);background:var(--surf-2)}
+tr:last-child td{border-bottom:0}
+td.r{text-align:right;font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+td .ev{font:500 9.5px/1 "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--fg-3);border:1px solid var(--line-2);padding:3px 6px;border-radius:3px;
+  margin-left:8px}
+
+.gaterow{display:flex;align-items:center;gap:11px;padding:12px 18px;
+  border-bottom:1px solid var(--line);font-size:14px}
+.gaterow:last-child{border-bottom:0}
+.gaterow .ic{width:17px;height:17px;border-radius:50%;flex:none;display:grid;place-items:center;
+  font:600 10px/1 "IBM Plex Mono",monospace}
+.gaterow.p .ic{background:var(--ok-bg);color:var(--ok);border:1px solid rgba(63,185,129,.4)}
+.gaterow.f .ic{background:var(--bad-bg);color:var(--bad);border:1px solid rgba(221,95,82,.4)}
+.gaterow.w .ic{background:var(--wait-bg);color:var(--wait);border:1px solid rgba(212,160,60,.4)}
+.gaterow .pts{margin-left:auto;font:500 12px/1 "IBM Plex Mono",monospace;color:var(--fg-3)}
+
+/* right rail */
+.rail{position:sticky;top:74px}
+.rail .big{font-size:34px;font-weight:600;letter-spacing:-.02em}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:10px 0;
+  border-bottom:1px solid var(--line);font-size:13.5px}
+.kv:last-of-type{border-bottom:0}
+.kv .k{color:var(--fg-3)}
+.kv .v{font-family:"IBM Plex Mono",monospace;text-align:right}
+.disc{font-size:12px;line-height:1.6;color:var(--fg-3);border-top:1px solid var(--line);
+  margin-top:14px;padding-top:13px}
+
+/* ── modal ───────────────────────────────────────────── */
+.scrim{position:fixed;inset:0;background:rgba(3,4,8,.82);backdrop-filter:blur(5px);
+  z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+.scrim.on{display:flex}
+.modal{background:var(--surf);border:1px solid var(--line-2);border-radius:11px;
+  width:100%;max-width:520px;max-height:92vh;overflow:auto}
+.mhead{display:flex;align-items:center;gap:12px;padding:17px 20px;
+  border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surf);z-index:2}
+.mhead h3{font-size:16px}
+.mhead .x{margin-left:auto;background:none;border:0;color:var(--fg-3);font-size:22px;
+  cursor:pointer;line-height:1;padding:0 4px}
+.mhead .x:hover{color:var(--fg)}
+.steps{display:flex;gap:0;padding:0 20px;border-bottom:1px solid var(--line);
+  background:var(--surf-2)}
+.stp{flex:1;padding:12px 4px;text-align:center;font:500 10.5px/1.3 "IBM Plex Mono",monospace;
+  letter-spacing:.06em;color:var(--fg-3);border-bottom:2px solid transparent}
+.stp.on{color:var(--gold);border-bottom-color:var(--gold)}
+.stp.done{color:var(--ok)}
+.mbody{padding:22px 20px}
+.mbody h4{font-size:17px;margin-bottom:8px}
+.mbody p{color:var(--fg-2);font-size:14px;line-height:1.6;margin:0 0 14px}
+.mbody p:last-child{margin-bottom:0}
+.qrbox{display:grid;place-items:center;padding:18px;background:#fff;border-radius:8px;
+  margin:4px auto 14px;width:fit-content}
+.qrbox canvas{display:block;image-rendering:pixelated}
+.qrcap{text-align:center;font:400 11.5px/1.6 "IBM Plex Mono",monospace;color:var(--fg-3);
+  margin-bottom:16px;word-break:break-all}
+.mfoot{display:flex;gap:10px;padding:16px 20px;border-top:1px solid var(--line);
+  background:var(--surf-2)}
+.mfoot .sp{margin-left:auto}
+.callout{border-left:2px solid var(--gold);background:var(--surf-2);padding:12px 14px;
+  font-size:13.5px;color:var(--fg-2);line-height:1.6;margin:0 0 14px}
+.callout b{color:var(--fg)}
+
+footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 44px;
+  font-size:12.5px;color:var(--fg-3)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="preview"><div class="wrap">
+  <b>PREVIEW</b>
+  <span>This is the launchpad interface, not a live venue. No project has been reviewed, nothing has been deployed, and every project shown below is a worked example, labelled as one.</span>
+</div></div>
+
+<header class="topbar"><div class="wrap topin">
+  <div class="brand"><span class="mk">M</span><b>Medici</b></div>
+  <nav class="main">
+    <a href="#" class="on">Launchpad</a>
+    <a href="index.html">About</a>
+    <a href="console.html">Test console</a>
+  </nav>
+  <span class="sp"></span>
+  <span class="netpill" id="netpill">
+    <span class="led"></span>
+    <span>WOTS+ / SHA-256</span><span class="sep">·</span><b>devnet</b>
+    <span class="sep">·</span><span>unaudited</span>
+  </span>
+  <button class="btn sm" id="openSign">Signing flow</button>
+</div></header>
+
+<main class="wrap">
+
+<div class="phead">
+  <h1>Launchpad</h1>
+  <p>Every project carries the same ten checks, the same evidence tags, and a named human signature or none at all. Attestations link to the signature that backs them &mdash; or show you plainly that there isn't one yet.</p>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="k">Projects reviewed</div><div class="v dim num">0</div>
+    <div class="sub">Reviews open after the audit</div></div>
+  <div class="stat"><div class="k">Graduated</div><div class="v dim num">0</div>
+    <div class="sub">80+ and all ten gates</div></div>
+  <div class="stat"><div class="k">Refused</div><div class="v dim num">0</div>
+    <div class="sub">Published with consent</div></div>
+  <div class="stat"><div class="k">Our own score</div><div class="v num" style="color:var(--wait)">30<span style="font-size:16px;color:var(--fg-3)">/100</span></div>
+    <div class="sub"><a href="index.html#ourscore">See the breakdown</a></div></div>
+</div>
+
+<div class="filters">
+  <button class="fchip on" data-f="all">All <span class="n" id="n-all">0</span></button>
+  <button class="fchip" data-f="review">In review <span class="n" id="n-review">0</span></button>
+  <button class="fchip" data-f="graduated">Graduated <span class="n" id="n-graduated">0</span></button>
+  <button class="fchip" data-f="refused">Refused <span class="n" id="n-refused">0</span></button>
+  <span class="sp"></span>
+  <span class="hint">Worked examples &mdash; no live projects</span>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="truth">
+  <h3>There are no real projects here yet.</h3>
+  <p>The cards above are worked examples showing what a listing will look like, including one that fails. Applications open once an outside auditor has reviewed the vault &mdash; not before, and we will publish the audit either way.</p>
+</div>
+
+<!-- ── deal page ─────────────────────────────────────── -->
+<div class="phead" style="margin-top:44px">
+  <h1>Deal page <span class="tag info" style="vertical-align:middle;margin-left:8px"><span class="d"></span>Example</span></h1>
+  <p>What a listing looks like in full. Every figure below is invented for the example; the structure, the evidence tags and the attestation states are the real design.</p>
+</div>
+
+<div class="deal">
+  <div>
+    <div class="panel">
+      <h3>Attestations</h3>
+      <div class="body">
+        <div class="atts" style="margin-bottom:14px">
+          <button class="att signed" data-att="review">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M6.2 11.4 3 8.2l1.1-1.1 2.1 2.1 5.6-5.6L13 4.7z"/></svg>
+            Readiness review signed</button>
+          <button class="att pending" data-att="audit">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6"/><path d="M8 5v3.4l2 1.2"/></svg>
+            Code audit pending</button>
+          <button class="att none" data-att="legal">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+            No legal opinion</button>
+        </div>
+        <p style="font-size:13.5px;color:var(--fg-3);line-height:1.6;margin:0">
+          Each badge links to the signature behind it. A badge with no signature says so and stays grey &mdash; it never quietly disappears, because an absent attestation is information.
+        </p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>The ten gates</h3>
+      <div id="gatelist"></div>
+    </div>
+
+    <div class="panel">
+      <h3>Token</h3>
+      <table>
+        <tr><th>Item</th><th style="text-align:right">Value</th></tr>
+        <tr><td>Supply</td><td class="r">1,000,000,000</td></tr>
+        <tr><td>Pool allocation</td><td class="r">80.0%</td></tr>
+        <tr><td>Team <span class="ev">vesting on-chain</span></td><td class="r">12.0%</td></tr>
+        <tr><td>Treasury <span class="ev">in vault</span></td><td class="r">8.0%</td></tr>
+        <tr><td>Pre-sale</td><td class="r" style="color:var(--ok)">None</td></tr>
+        <tr><td>Top 10 holders</td><td class="r">28.4%</td></tr>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h3>Vesting</h3>
+      <table>
+        <tr><th>Tranche</th><th>Cliff</th><th style="text-align:right">Release</th></tr>
+        <tr><td>Team</td><td>12 months</td><td class="r">36 months, linear</td></tr>
+        <tr><td>Treasury</td><td>None</td><td class="r">Multisig, 48h time lock</td></tr>
+        <tr><td>Liquidity</td><td colspan="2" class="r" style="color:var(--ok)">Locked, verified on-chain</td></tr>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h3>Keys</h3>
+      <table>
+        <tr><th>Authority</th><th>Held by</th><th style="text-align:right">Scheme</th></tr>
+        <tr><td>Mint</td><td>Revoked</td><td class="r" style="color:var(--ok)">n/a</td></tr>
+        <tr><td>Freeze</td><td>Revoked</td><td class="r" style="color:var(--ok)">n/a</td></tr>
+        <tr><td>Program upgrade</td><td>Medici vault</td><td class="r" style="color:var(--gold)">WOTS+ / SHA-256</td></tr>
+        <tr><td>Treasury</td><td>Medici vault</td><td class="r" style="color:var(--gold)">WOTS+ / SHA-256</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <aside>
+    <div class="rail">
+      <div class="panel">
+        <h3>Readiness</h3>
+        <div class="body">
+          <div class="big num" style="color:var(--ok)">86<span style="font-size:17px;color:var(--fg-3)">/100</span></div>
+          <div class="sbar pass" style="margin:13px 0 16px"><i style="width:86%"></i></div>
+          <div class="kv"><span class="k">Signing and keys</span><span class="v">31/35</span></div>
+          <div class="kv"><span class="k">Code, token, audits</span><span class="v">25/35</span></div>
+          <div class="kv"><span class="k">Quantum readiness</span><span class="v">30/30</span></div>
+          <div class="kv"><span class="k">Gates passed</span><span class="v" style="color:var(--ok)">10 / 10</span></div>
+          <div class="kv"><span class="k">Reviewed</span><span class="v">2026-11-28</span></div>
+          <div class="kv"><span class="k">Expires</span><span class="v">2027-05-28</span></div>
+          <div class="kv"><span class="k">Reviewer</span><span class="v">[Named human]</span></div>
+          <div class="disc">
+            This records checks that passed on a date. It is not a rating of the token, not a prediction, and not advice to buy. If a check stops passing, it is revoked.
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Commit</h3>
+        <div class="body">
+          <div class="kv"><span class="k">Price</span><span class="v">One pool, one price</span></div>
+          <div class="kv"><span class="k">Platform fee</span><span class="v">0.75%</span></div>
+          <div class="kv"><span class="k">Signing</span><span class="v" style="color:var(--gold)">Offline capable</span></div>
+          <button class="btn gold" style="width:100%;margin-top:15px" id="openSign2">Review and sign offline</button>
+          <p style="font-size:12px;color:var(--fg-3);margin:11px 0 0;line-height:1.6">
+            Nothing can be committed in this preview. The signing flow is real and runs entirely in your browser.
+          </p>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+</main>
+
+<footer><div class="wrap">
+  Medici (working name) &middot; an OMNICLO LLC venture &middot; Addison, Illinois<br>
+  Preview interface. Unaudited, devnet only. Nothing here is an offer of anything, and nothing here is financial or legal advice.
+</div></footer>
+
+<!-- ══ air-gapped signing modal ══ -->
+<div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+  <div class="modal">
+    <div class="mhead">
+      <h3 id="mtitle">Sign offline</h3>
+      <button class="x" id="closeSign" aria-label="Close">&times;</button>
+    </div>
+    <div class="steps">
+      <div class="stp on" data-s="0">1 · Review</div>
+      <div class="stp" data-s="1">2 · Carry out</div>
+      <div class="stp" data-s="2">3 · Sign</div>
+      <div class="stp" data-s="3">4 · Carry back</div>
+    </div>
+    <div class="mbody" id="mbody"></div>
+    <div class="mfoot">
+      <button class="btn" id="mback">Back</button>
+      <span class="sp"></span>
+      <button class="btn gold" id="mnext">Next</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════════
+   A real QR encoder. Byte mode, EC level L, versions 1–5
+   (single error-correction block, which keeps this short).
+   Capacity at V5-L is 108 bytes; a 64-character digest fits
+   in V4. No CDN, so the signing flow works with no network —
+   which is the entire point of an air-gapped step.
+   ════════════════════════════════════════════════════════ */
+const QR = (() => {
+  // GF(256), primitive polynomial 0x11d
+  const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+  for (let i = 0, x = 1; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  const mul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+
+  function rsPoly(n) {
+    let p = [1];
+    for (let i = 0; i < n; i++) {
+      const q = [1, EXP[i]], r = new Array(p.length + 1).fill(0);
+      for (let j = 0; j < p.length; j++) for (let k = 0; k < 2; k++) r[j + k] ^= mul(p[j], q[k]);
+      p = r;
+    }
+    return p;
+  }
+  function rsEncode(data, ecLen) {
+    const gen = rsPoly(ecLen), res = new Array(ecLen).fill(0);
+    for (const d of data) {
+      const f = d ^ res[0];
+      res.shift(); res.push(0);
+      for (let i = 0; i < ecLen; i++) res[i] ^= mul(gen[i + 1], f);
+    }
+    return res;
+  }
+
+  // version -> [size, total codewords, ec codewords, alignment centre]
+  // Versions 1-5 at EC level L are a single error-correction block,
+  // which is why this stops at 5: no interleaving to get wrong.
+  const V = { 1:[21,26,7,0], 2:[25,44,10,18], 3:[29,70,15,22], 4:[33,100,20,26], 5:[37,134,26,30] };
+
+  const pick = len => {
+    for (let v = 1; v <= 5; v++) if (len + 2 <= V[v][1] - V[v][2]) return v;
+    return null;
+  };
+
+  function encode(text) {
+    const bytes = new TextEncoder().encode(text);
+    const v = pick(bytes.length);
+    if (!v) throw new Error('payload too long (max 108 bytes)');
+    const [size, total, ecLen, alignC] = V[v];
+    const dataCap = total - ecLen;
+
+    // ── bit stream ──
+    const bits = [];
+    const push = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+    push(0b0100, 4);        // byte mode
+    push(bytes.length, 8);  // 8-bit count field for versions 1-9
+    for (const b of bytes) push(b, 8);
+    for (let i = 0, k = Math.min(4, dataCap * 8 - bits.length); i < k; i++) bits.push(0);
+    while (bits.length % 8) bits.push(0);
+
+    const data = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+      data.push(b);
+    }
+    for (let pi = 0; data.length < dataCap; pi++) data.push(pi % 2 ? 0x11 : 0xec);
+    const all = data.concat(rsEncode(data, ecLen));
+
+    // ── matrix, with function modules tracked separately ──
+    const m = Array.from({ length: size }, () => new Array(size).fill(0));
+    const fn = Array.from({ length: size }, () => new Array(size).fill(false));
+    const put = (r, c, val) => {
+      if (r < 0 || c < 0 || r >= size || c >= size) return;
+      m[r][c] = val; fn[r][c] = true;
+    };
+
+    // finders and their separators
+    for (const [r0, c0] of [[0, 0], [0, size - 7], [size - 7, 0]])
+      for (let i = -1; i <= 7; i++) for (let j = -1; j <= 7; j++) {
+        const dark = i >= 0 && i <= 6 && j >= 0 && j <= 6 &&
+          (i === 0 || i === 6 || j === 0 || j === 6 || (i >= 2 && i <= 4 && j >= 2 && j <= 4));
+        put(r0 + i, c0 + j, dark ? 1 : 0);
+      }
+
+    // timing
+    for (let i = 8; i < size - 8; i++) {
+      const on = i % 2 === 0 ? 1 : 0;
+      put(6, i, on); put(i, 6, on);
+    }
+
+    // alignment
+    if (alignC) for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++)
+      put(alignC + i, alignC + j, Math.max(Math.abs(i), Math.abs(j)) !== 1 ? 1 : 0);
+
+    put(size - 8, 8, 1);  // the dark module
+
+    // reserve both copies of the format area
+    for (let i = 0; i <= 8; i++) { if (i !== 6) { put(8, i, 0); put(i, 8, 0); } }
+    for (let i = 0; i < 8; i++) { put(8, size - 1 - i, 0); put(size - 1 - i, 8, 0); }
+
+    // ── data, zig-zag from the bottom right, skipping function modules ──
+    const stream = [];
+    for (const b of all) for (let i = 7; i >= 0; i--) stream.push((b >> i) & 1);
+    let bi = 0, up = true;
+    for (let col = size - 1; col > 0; col -= 2) {
+      if (col === 6) col--;
+      for (let n = 0; n < size; n++) {
+        const row = up ? size - 1 - n : n;
+        for (const c of [col, col - 1])
+          if (!fn[row][c]) m[row][c] = bi < stream.length ? stream[bi++] : 0;
+      }
+      up = !up;
+    }
+
+    // ── mask 0, data modules only ──
+    for (let r = 0; r < size; r++) for (let c = 0; c < size; c++)
+      if (!fn[r][c] && (r + c) % 2 === 0) m[r][c] ^= 1;
+
+    // ── format info: EC L (01) + mask 0 (000), BCH(15,5), xor 0x5412 ──
+    const fmt = 0b01000;
+    let rem = fmt << 10;
+    for (let i = 4; i >= 0; i--) if ((rem >> (i + 10)) & 1) rem ^= 0b10100110111 << i;
+    const F = (((fmt << 10) | rem) ^ 0b101010000010010);
+    const bit = i => (F >> i) & 1;
+
+    // The spec numbers these bit 14 (MSB) down to bit 0, and places the
+    // MSB first. Getting that backwards produces a code that looks right
+    // and scans as nothing.
+    // copy one: left of, and above, the top-left finder
+    for (let i = 0; i <= 5; i++) m[8][i] = bit(14 - i);
+    m[8][7] = bit(8); m[8][8] = bit(7); m[7][8] = bit(6);
+    for (let i = 0; i <= 5; i++) m[i][8] = bit(i);
+    // copy two: up the bottom-left, then along the top-right
+    for (let i = 0; i <= 6; i++) m[size - 1 - i][8] = bit(14 - i);
+    for (let i = 0; i <= 7; i++) m[8][size - 8 + i] = bit(7 - i);
+
+    return m;
+  }
+
+  function draw(canvas, text, scale = 5, quiet = 4) {
+    const m = encode(text), n = m.length, px = (n + quiet * 2) * scale;
+    canvas.width = px; canvas.height = px;
+    const g = canvas.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, px, px);
+    g.fillStyle = '#000';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++)
+      if (m[r][c]) g.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+    return n;
+  }
+  return { draw, encode };
+})();
+
+/* ════════ the gates on the example deal page ════════ */
+const GATES = [
+  ['Minting switched off', 8, 'p', 'Observed'],
+  ['Freezing switched off', 7, 'p', 'Observed'],
+  ['No hidden token mover', 8, 'p', 'Observed'],
+  ['Liquidity locked', 6, 'p', 'Observed'],
+  ['Top 10 holders under 35%', 6, 'p', 'Observed'],
+  ['Upgrades behind a time lock', 12, 'p', 'Observed'],
+  ['Live code matches an outside audit', 11, 'p', 'Documented'],
+  ['Signers are separate people', 6, 'p', 'Stated'],
+  ['Signing setup reviewed', 6, 'p', 'Documented'],
+  ['Quantum key plan on file', 30, 'p', 'Observed']
+];
+document.getElementById('gatelist').innerHTML = GATES.map(([n, pts, st, ev]) => `
+  <div class="gaterow ${st}">
+    <span class="ic">${st === 'p' ? '✓' : st === 'f' ? '✕' : '·'}</span>
+    <span>${n}<span class="ev">${ev}</span></span>
+    <span class="pts">${pts}</span>
+  </div>`).join('');
+
+/* ════════ example projects ════════ */
+const PROJECTS = [
+  { nm: 'Example Alpha', tk: 'XMPA', sym: 'XA', status: 'graduated', score: 86, gates: 10,
+    atts: [['Review', 'signed'], ['Audit', 'signed'], ['Legal', 'pending']],
+    meta: ['Reviewed 2026-11-28', 'Expires 2027-05-28'] },
+  { nm: 'Example Beta', tk: 'XMPB', sym: 'XB', status: 'review', score: 64, gates: 7,
+    atts: [['Review', 'pending'], ['Audit', 'pending'], ['Legal', 'none']],
+    meta: ['Opened 2026-12-02', '3 gates open'] },
+  { nm: 'Example Gamma', tk: 'XMPG', sym: 'XG', status: 'refused', score: 82, gates: 8,
+    atts: [['Review', 'signed'], ['Audit', 'none'], ['Legal', 'none']],
+    meta: ['Refused 2026-11-14', 'Published with consent'] }
+];
+const STATUS = {
+  graduated: ['ok', 'Graduated'], review: ['wait', 'In review'], refused: ['bad', 'Refused']
+};
+const grid = document.getElementById('grid');
+function render(filter = 'all') {
+  grid.innerHTML = PROJECTS.map(p => {
+    const [cls, label] = STATUS[p.status];
+    const hid = filter !== 'all' && filter !== p.status ? ' hidden' : '';
+    const bar = p.status === 'graduated' ? 'pass' : p.status === 'refused' ? 'fail' : '';
+    return `<article class="card${hid}">
+      <div class="chead">
+        <span class="tok">${p.sym}</span>
+        <div><div class="nm">${p.nm}</div><div class="tk">$${p.tk}</div></div>
+        <span class="st"><span class="tag ${cls}"><span class="d"></span>${label}</span></span>
+      </div>
+      <div class="atts">${p.atts.map(([n, s]) => `
+        <span class="att ${s}">${s === 'signed' ? '✓' : s === 'pending' ? '◴' : '✕'} ${n}</span>`).join('')}
+      </div>
+      <div class="scorerow">
+        <div class="sbar ${bar}"><i style="width:${p.score}%"></i></div>
+        <span class="sval">${p.score}/100</span>
+      </div>
+      <div class="cmeta"><span>Gates <b>${p.gates}/10</b></span>${p.meta.map(m => `<span>${m}</span>`).join('')}</div>
+    </article>`;
+  }).join('');
+}
+render();
+for (const k of ['all', 'review', 'graduated', 'refused'])
+  document.getElementById('n-' + k).textContent =
+    k === 'all' ? PROJECTS.length : PROJECTS.filter(p => p.status === k).length;
+document.querySelectorAll('.fchip').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.fchip').forEach(x => x.classList.toggle('on', x === b));
+  render(b.dataset.f);
+});
+
+/* ════════ the air-gapped signing flow ════════ */
+const DIGEST = '6e2226adc1285b9cb19cdd2081c1d08fe9ac7b5c1f34929442516ca744febf36';
+const FLOW = [
+  {
+    t: 'Check what you are about to sign',
+    html: `
+      <p>The terms are fixed <b>before</b> any part of your key is revealed. That ordering is what makes the rest of this safe: a signature over these terms is worthless for any other terms.</p>
+      <div class="panel" style="margin-bottom:14px">
+        <table>
+          <tr><td>Pay</td><td class="r">20,000,000 lamports</td></tr>
+          <tr><td>To</td><td class="r">7xKX…9fMz</td></tr>
+          <tr><td>Remainder to</td><td class="r">vault nonce 1</td></tr>
+        </table>
+      </div>
+      <div class="callout"><b>Check this here, not on the screen that asked you to sign.</b> Bybit lost about $1.5 billion in 2025 because the signing screen showed a routine transfer and the transaction handed over a cold wallet.</div>`
+  },
+  {
+    t: 'Carry it to the offline machine',
+    qr: DIGEST,
+    qrcap: 'SHA-256 digest · 32 bytes · scan with the air-gapped device',
+    html: `
+      <p>This code is the 32-byte digest of the terms above. Nothing secret is in it, so it does not matter who sees it.</p>
+      <p>Scan it with a machine that has <b>never been connected to a network</b>. That machine holds your seed; this one never does.</p>`
+  },
+  {
+    t: 'Sign, with no network at all',
+    html: `
+      <p>Signing is only hashing. It needs the seed and SHA-256 and nothing else &mdash; no server, no service, no permission, no connection.</p>
+      <div class="callout"><b>This is why an outage is a delay and not a loss.</b> You can produce a valid signature during a blackout, on a laptop at a kitchen table.</div>
+      <p>The offline machine returns <b>1,088 bytes</b>: 34 chains of 32 bytes each.</p>`
+  },
+  {
+    t: 'Carry the signature back',
+    qr: 'medici:sig:1/5:' + DIGEST.slice(0, 40),
+    qrcap: 'Signature slice 1 of 5 · 1,088 bytes total',
+    html: `
+      <p>1,088 bytes will not fit in one code, and will not fit in one Solana transaction either &mdash; the limit is 1,232 bytes including accounts and overhead. So it comes back as <b>five slices</b> and goes up in five transactions.</p>
+      <p>Handing these to a stranger to broadcast is safe. The signature works for one destination and one amount and cannot be pointed anywhere else. The worst anyone can do is refuse to pass it on.</p>`
+  }
+];
+
+let step = 0;
+const scrim = document.getElementById('scrim');
+const mbody = document.getElementById('mbody');
+function paintStep() {
+  const f = FLOW[step];
+  document.querySelectorAll('.stp').forEach((s, i) =>
+    s.className = 'stp' + (i === step ? ' on' : i < step ? ' done' : ''));
+  mbody.innerHTML = `<h4>${f.t}</h4>` +
+    (f.qr ? `<div class="qrbox"><canvas id="qrc"></canvas></div>
+             <div class="qrcap">${f.qrcap}</div>` : '') + f.html;
+  if (f.qr) {
+    try { QR.draw(document.getElementById('qrc'), f.qr, 5); }
+    catch (e) {
+      document.querySelector('.qrbox').outerHTML =
+        `<div class="callout">Could not render the code: ${e.message}</div>`;
+    }
+  }
+  document.getElementById('mback').disabled = step === 0;
+  document.getElementById('mnext').textContent = step === FLOW.length - 1 ? 'Done' : 'Next';
+}
+const open = () => { step = 0; paintStep(); scrim.classList.add('on'); };
+const close = () => scrim.classList.remove('on');
+document.getElementById('openSign').onclick = open;
+document.getElementById('openSign2').onclick = open;
+document.getElementById('closeSign').onclick = close;
+scrim.onclick = e => { if (e.target === scrim) close(); };
+addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+document.getElementById('mback').onclick = () => { if (step > 0) { step--; paintStep(); } };
+document.getElementById('mnext').onclick = () => {
+  if (step < FLOW.length - 1) { step++; paintStep(); } else close();
+};
+</script>
+</body>
+</html>
