@@ -249,6 +249,63 @@ footer{border-top:1px solid var(--rule);padding:36px 0 50px;
 footer p{max-width:62ch}
 header.mast,main,footer{position:relative;z-index:1}
 
+
+/* ── the palle ───────────────────────────────────────────
+   The Medici arms carry six balls. They are the family's mark,
+   and they work as a rhythm device: six, always six. */
+.palle{display:block;margin:0 auto}
+.palle circle{fill:none;stroke:var(--gold-dim);stroke-width:1.6}
+.palle circle.on{fill:var(--gold);stroke:var(--gold)}
+
+.ornament{display:flex;align-items:center;gap:26px;margin:14px 0 44px;
+  color:var(--gold-dim)}
+.ornament::before,.ornament::after{content:"";height:1px;flex:1;
+  background:linear-gradient(90deg,transparent,var(--rule-hi),transparent)}
+
+/* ── statement moments: the whole point of a section, in one number ── */
+.statement{text-align:center;padding:30px 0 10px}
+.statement .fig{font-family:"EB Garamond",serif;
+  font-size:clamp(84px,17vw,190px);line-height:.88;letter-spacing:-.04em;
+  color:var(--gold);font-variant-numeric:tabular-nums;display:block}
+.statement .cap{font:500 12px/1.7 "IBM Plex Mono",monospace;letter-spacing:.24em;
+  text-transform:uppercase;color:var(--ink-faint);margin-top:18px;display:block}
+.twofig{display:flex;gap:clamp(30px,7vw,90px);justify-content:center;
+  flex-wrap:wrap;padding:24px 0 6px}
+.twofig .fig{font-size:clamp(62px,12vw,128px)}
+
+/* ── the big spare line ── */
+.pitch{font-family:"EB Garamond",serif;
+  font-size:clamp(30px,5.2vw,58px);line-height:1.12;letter-spacing:-.015em;
+  margin:0 0 26px;max-width:18ch}
+.pitch em{font-style:normal;color:var(--gold)}
+.plain p{font-size:19px;line-height:1.62;color:var(--ink-dim);max-width:46ch}
+.plain p.pitch{font-family:"EB Garamond",serif;
+  font-size:clamp(30px,5.2vw,58px);line-height:1.12;letter-spacing:-.015em;
+  color:var(--ink);max-width:18ch;margin:0 0 26px}
+.plain p b{color:var(--ink);font-weight:600}
+.plain p + p{margin-top:0}
+
+/* ── the launch ladder ── */
+.ladder{display:grid;gap:12px;margin-top:8px}
+@media(min-width:720px){.ladder{grid-template-columns:repeat(3,1fr)}}
+.rung{border:1px solid var(--rule);background:rgba(10,12,24,.5);padding:22px;
+  position:relative;transition:border-color .25s,background .25s}
+.rung:hover{border-color:var(--gold-dim);background:rgba(18,22,41,.7)}
+.rung .no{font:500 10px/1 "IBM Plex Mono",monospace;letter-spacing:.2em;
+  color:var(--gold);display:block;margin-bottom:14px}
+.rung h4{font-family:"EB Garamond",serif;font-weight:500;font-size:25px;
+  line-height:1.15;margin:0 0 9px}
+.rung p{font-size:15px;color:var(--ink-faint);line-height:1.55;margin:0;max-width:none}
+
+.cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:30px}
+.cta .big{font:500 15px/1 "IBM Plex Sans",sans-serif;padding:17px 30px;
+  border:1px solid var(--gold);background:var(--gold);color:var(--void);
+  text-decoration:none;transition:.18s}
+.cta .big:hover{background:var(--gold-hi);border-color:var(--gold-hi);color:var(--void)}
+.cta .quiet{font:500 15px/1 "IBM Plex Sans",sans-serif;padding:17px 26px;
+  border:1px solid var(--rule-hi);color:var(--gold);text-decoration:none;transition:.18s}
+.cta .quiet:hover{border-color:var(--gold)}
+
 /* one orchestrated entrance, from a visible resting state */
 @keyframes rise{from{opacity:.001;transform:translateY(14px)}to{opacity:1;transform:none}}
 .rise{animation:rise .85s cubic-bezier(.22,1,.36,1) both}
@@ -326,28 +383,34 @@ header.mast,main,footer{position:relative;z-index:1}
 <div class="wrap">
   <div class="shead">
     <span class="snum">I</span>
-    <div>
-      <h2>What this is</h2>
-      <p class="sub">Start here. It takes two minutes.</p>
-    </div>
+    <div><h2>The deadline</h2></div>
   </div>
 
-  <div data-plain>
-    <p>Imagine a safe with a lock on it. Every safe on Solana today uses the same kind of lock. It is a good lock. But there is a type of computer being built right now &mdash; a <b>quantum computer</b> &mdash; and when one gets big enough, it will be able to pick that lock. Not by guessing every combination. By going straight to the answer.</p>
-    <p>Nobody has built one that big yet. But the people who set security standards in the United States have already put dates on the calendar: that kind of lock is <b>retired after 2030</b> and <b>banned after 2035</b>.</p>
-    <p>So we built a different lock. Ours is made out of a <b>one-way street</b> called a hash. It is easy to walk down and nobody knows how to walk back up &mdash; not even with a quantum computer. The catch is that our key works <b>one time only</b>, like a match. Strike it once and it is used up.</p>
-    <p>That sounds like a problem. It is actually the interesting part, and section III shows you exactly how it works, with real numbers, in your browser.</p>
+  <div class="twofig">
+    <div><span class="fig">2030</span><span class="cap">retired</span></div>
+    <div><span class="fig">2035</span><span class="cap">banned</span></div>
+  </div>
+  <p style="text-align:center;font:500 12px/1.7 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);max-width:46ch;margin:0 auto 42px">
+    The dates the United States set for the lock<br>on every Solana account alive today
+  </p>
+
+  <div data-plain class="plain">
+    <p class="pitch">Every lock on Solana has an <em>expiry date</em>.</p>
+    <p><b>Theirs is built from curves.</b> A quantum computer is expected to cut straight through those &mdash; not by guessing, but by going to the answer.</p>
+    <p><b>Ours is built from hashes.</b> Nobody knows a shortcut through those. Quantum or not.</p>
+    <p>The catch: our key works <b>once</b>. Like a match. So every payout burns the vault and moves what is left behind a brand new key, in the same instant.</p>
+    <p>You are never left holding a used match.</p>
   </div>
 
   <div data-full>
     <p>Solana accounts are authenticated with <b>Ed25519</b>, an elliptic-curve signature scheme. Shor's algorithm, run on a sufficiently large fault-tolerant quantum computer, solves the discrete logarithm problem that Ed25519's security rests on. That is not a speedup &mdash; it is a structural break.</p>
     <p>NIST IR 8547 sets the transition schedule for the affected families, Ed25519 among them: <b>deprecated after 2030, disallowed after 2035</b>.</p>
-    <p>The urgency is earlier than those dates suggest, because of <b>harvest-now-decrypt-later</b>. A public ledger is permanent and copyable. An adversary records the chain today and revisits it when the hardware exists. Anything intended to hold value into the 2030s needs its migration path designed now.</p>
+    <p>The urgency is earlier than those dates suggest, because of <b>harvest-now-decrypt-later</b>. A public ledger is permanent and copyable. An adversary records the chain today and revisits it when the hardware exists.</p>
     <p>Our construction is a <b>Winternitz one-time signature</b> over SHA-256. Hash-based signatures face only Grover's algorithm, a quadratic speedup, so SHA-256 retains 128 bits of post-quantum security &mdash; NIST's target level. The cost is that a key is single-use: a second signature under the same key leaks enough of the private key to permit forgery. The vault is designed around that constraint rather than against it.</p>
   </div>
 
   <div class="note">
-    <b>Nothing here touches real money.</b> Everything runs on devnet, Solana's practice network, where the coins are free and worth nothing. The code has not been audited by anyone outside this project, and until it has, that is where it stays.
+    <b>Nothing here touches real money.</b> Everything runs on devnet, where the coins are free and worth nothing. Unaudited, and it stays there until that changes.
   </div>
 </div>
 </section>
@@ -359,17 +422,16 @@ header.mast,main,footer{position:relative;z-index:1}
     <span class="snum">II</span>
     <div>
       <h2>Ten things we check</h2>
-      <p class="sub">Tick them and watch the score. 80 points <em>and</em> all ten <em>and</em> a person's signature.</p>
     </div>
   </div>
 
-  <div data-plain>
-    <p>Most new coins are a joke that costs people money. Somebody makes a token, tells their friends, sells into the excitement and disappears. The buyers are left holding something worth nothing.</p>
-    <p>We cannot stop anyone from doing that. What we can do is <b>check things and publish what we found</b>. Below are the ten checks. Try ticking them &mdash; you will see that no amount of points gets a project through if any single check is missing.</p>
+  <div data-plain class="plain">
+    <p class="pitch">Launch whatever you like. <em>Pass the ten first.</em></p>
+    <p>Tick them below. You will find that no score gets a project through if a single one is missing.</p>
   </div>
   <div data-full>
-    <p>Readiness Score v1.0 is scored out of 100 across three bands: <b>signing and keys (35)</b>, <b>code, token and audits (35)</b>, and <b>quantum readiness (30)</b>. Graduation requires <b>80 or above</b>, <b>all ten gates passing</b>, and <b>a named human reviewer's sign-off</b>. The gates are not weighted into the score as a substitute for passing &mdash; they are independent conditions.</p>
-    <p>Every finding carries an evidence tag: <b>Observed</b> (we ran it), <b>Documented</b> (we read it), <b>Stated</b> (they told us). A credential records checks that passed on a date. It expires after six months and can be revoked if a check stops passing.</p>
+    <p>Readiness Score v1.0 is scored out of 100 across three bands: <b>signing and keys (35)</b>, <b>code, token and audits (35)</b>, and <b>quantum readiness (30)</b>. Graduation requires <b>80 or above</b>, <b>all ten gates passing</b>, and <b>a named human reviewer's sign-off</b>. The gates are independent conditions, not weights.</p>
+    <p>Every finding carries an evidence tag: <b>Observed</b> (we ran it), <b>Documented</b> (we read it), <b>Stated</b> (they told us). A credential records checks that passed on a date. It expires after six months and can be revoked.</p>
   </div>
 
   <div class="calc">
@@ -386,41 +448,55 @@ header.mast,main,footer{position:relative;z-index:1}
     </div>
   </div>
 
-  <h3 style="margin-top:32px">What graduating actually gets you</h3>
-  <div data-plain>
-    <p>Every project in crypto says the same four words: audited, safe, locked, trusted. Not one of them can be checked by the person reading them, so not one of them counts for anything any more. That is what the last few years did to this market &mdash; they did not just lose people money, they used up the words.</p>
-    <p>Graduating gives you something those words cannot: <b>ten named checks, with the evidence, on a date, that anybody can look up without trusting us.</b> A record, not an adjective.</p>
+  <div class="ornament"><svg class="palle" width="72" height="72" viewBox="0 0 60 60" aria-hidden="true">
+      <circle cx="30" cy="7" r="6"/><circle cx="12" cy="19" r="6" class="on"/>
+      <circle cx="48" cy="19" r="6" class="on"/><circle cx="12" cy="37" r="6" class="on"/>
+      <circle cx="48" cy="37" r="6" class="on"/><circle cx="30" cy="50" r="6" class="on"/>
+    </svg></div>
+
+  <p class="pitch" style="max-width:21ch">Make a dog coin. <em>We do not care what it is about.</em></p>
+
+  <div data-plain class="plain">
+    <p>We care whether the mint is switched off, whether the liquidity is locked, and whether your keys are still standing in 2035.</p>
+    <p><b>Pass the ten and launch.</b> Fail one and we tell you exactly which, and what fixes it.</p>
+    <p>Everyone says audited, safe, locked, trusted. None of it can be checked, so none of it counts any more. Ten named checks with the evidence and a date can be &mdash; by a stranger, without trusting us.</p>
   </div>
   <div data-full>
-    <p>The scarce asset in this market is not capital, it is verifiable claims. Unverifiable assurance has been devalued to zero by repetition. A dated credential enumerating specific checks against tagged evidence is a different class of statement, and its value is that a third party can confirm it without taking our word for anything.</p>
+    <p>The gating is on verifiable properties, not on subject matter. A memetic token that passes all ten gates is in a materially different position from one that passes none, and conflating the two is what made the category unreadable.</p>
+    <p>The scarce asset here is not capital, it is verifiable claims. Unverifiable assurance has been devalued to zero by repetition; a dated credential enumerating specific checks against tagged evidence is a different class of statement because a third party can confirm it independently.</p>
   </div>
 
-  <div class="grid2" style="margin-top:16px">
-    <div class="panel">
-      <span class="freetag">01</span>
-      <b style="display:block;font-size:16.5px;margin-bottom:5px">A record anyone can check</b>
-      <span style="font-size:14.5px;color:var(--fg-dim);line-height:1.5">Ten checks, each tagged with how we know &mdash; whether we ran it, read it, or were told it. Published, dated, and yours to point at.</span>
-    </div>
-    <div class="panel">
-      <span class="freetag">02</span>
-      <b style="display:block;font-size:16.5px;margin-bottom:5px">It expires in six months</b>
-      <span style="font-size:14.5px;color:var(--fg-dim);line-height:1.5">That is the feature, not the catch. A badge that lasts forever tells a reader what was true once. Yours says what is true now, which is the only version worth anything.</span>
-    </div>
-    <div class="panel">
-      <span class="freetag">03</span>
-      <b style="display:block;font-size:16.5px;margin-bottom:5px">Your stack gets watched</b>
-      <span style="font-size:14.5px;color:var(--fg-dim);line-height:1.5">The Watch Desk reads the advisories so you do not have to. If something breaks in a library you depend on, you hear it from us before it is news.</span>
-    </div>
-    <div class="panel">
-      <span class="freetag">04</span>
+  <div class="ladder">
+    <div class="rung"><span class="no">01</span><h4>Apply</h4>
+      <p>You verify who you are. It stays between you and the reviewer, and never goes on-chain.</p></div>
+    <div class="rung"><span class="no">02</span><h4>Pass</h4>
+      <p>Ten checks against your code. A person signs it off. Never a script.</p></div>
+    <div class="rung"><span class="no">03</span><h4>Launch</h4>
+      <p>One pool, one price for everyone. Liquidity locked. Keys in a post-quantum vault from the first block.</p></div>
+  </div>
+
+  <div class="grid2" style="margin-top:13px">
+    <div class="panel"><span class="freetag">YOU GET</span>
+      <b style="display:block;font-size:16.5px;margin-bottom:5px">A record, not an adjective</b>
+      <span style="font-size:14.5px;color:var(--ink-dim);line-height:1.5">Ten checks, each tagged with how we know it. Published, dated, yours to point at.</span></div>
+    <div class="panel"><span class="freetag">YOU GET</span>
+      <b style="display:block;font-size:16.5px;margin-bottom:5px">An expiry date</b>
+      <span style="font-size:14.5px;color:var(--ink-dim);line-height:1.5">Six months. That is the feature. A badge that lasts forever only says what was true once.</span></div>
+    <div class="panel"><span class="freetag">YOU GET</span>
+      <b style="display:block;font-size:16.5px;margin-bottom:5px">Your stack watched</b>
+      <span style="font-size:14.5px;color:var(--ink-dim);line-height:1.5">If something breaks in a library you depend on, you hear it from us before it is news.</span></div>
+    <div class="panel"><span class="freetag">YOU GET</span>
       <b style="display:block;font-size:16.5px;margin-bottom:5px">The vault, switched on</b>
-      <span style="font-size:14.5px;color:var(--fg-dim);line-height:1.5">Treasury and admin keys sit behind hash-based signatures from the first block. On Solana that is normally something you build yourself. Here you would have to opt out.</span>
-    </div>
+      <span style="font-size:14.5px;color:var(--ink-dim);line-height:1.5">Treasury and admin keys behind hash-based signatures from day one. You would have to opt out.</span></div>
   </div>
 
-  <div class="note">
-    <b>And if you do not pass, you get the list.</b> A refusal comes with exactly what failed and what would fix it. We are not in the business of holding a grade over anyone &mdash; a project that fixes three things and comes back is the entire point of running this.
+  <div class="cta">
+    <a class="big" href="console.html">Watch it work</a>
+    <a class="quiet" href="https://github.com/sestra8/Medici-Vaulting" target="_blank" rel="noopener">Read every line</a>
   </div>
+  <p style="font:500 11.5px/1.7 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);margin-top:18px">
+    Applications open after the outside audit. Not before.
+  </p>
 
   <div class="note">
     <b>What a credential is not.</b> It is a record of checks that passed on a date. It is not a rating of the token, not a prediction, not advice to buy, and not a promise that nothing will go wrong. If a check stops passing, we revoke it.
@@ -585,116 +661,73 @@ header.mast,main,footer{position:relative;z-index:1}
 <div class="wrap">
   <div class="shead">
     <span class="snum">VI</span>
-    <div>
-      <h2>How this stays alive</h2>
-      <p class="sub">Who pays, what for, and who pays the watchers.</p>
-    </div>
+    <div><h2>How this stays alive</h2></div>
   </div>
 
-  <h3 style="margin-top:4px">Why &ldquo;Medici&rdquo;</h3>
-  <div data-plain>
-    <p>Five hundred years ago a family in Florence ran the most trusted bank in Europe. They did not win that by owning the most gold. They won it by inventing <b>records people could check</b> &mdash; double-entry books, letters of credit, branch ledgers that had to reconcile. A merchant could move money from Florence to London without carrying a single coin, because the <i>record</i> was good.</p>
-    <p>That is the whole idea here. We are not selling you a lock. We are selling a record you can check yourself.</p>
+  <div class="statement">
+    <span class="fig">0.75<span style="font-size:.45em">%</span></span>
+    <span class="cap">Everything we charge. There is no second number.</span>
+  </div>
+
+  <div data-plain class="plain" style="margin-top:28px">
+    <p class="pitch" style="max-width:20ch">Five hundred years ago the Medici made money <em>checkable</em>.</p>
+    <p>Not by owning the most gold. By inventing records anyone could verify &mdash; double-entry books, letters of credit. A merchant moved money from Florence to London without carrying a coin, because the <b>record</b> was good.</p>
+    <p>That is the whole idea. We are not selling you a lock. We are selling a record you can check yourself.</p>
   </div>
   <div data-full>
     <p>The Medici bank's advantage was institutional, not financial: double-entry bookkeeping, the <i>lettera di cambio</i>, and branch ledgers reconciled against a central book. Those instruments made counterparty risk legible, which is what let value move between cities without specie.</p>
-    <p>The analogy is deliberate and load-bearing. A post-quantum signature scheme is a component. What makes it worth anything to somebody who is not a cryptographer is the record around it: what was checked, by whom, on what date, and what evidence class it rests on.</p>
+    <p>The analogy is load-bearing. A post-quantum signature scheme is a component. What makes it worth anything to someone who is not a cryptographer is the record around it: what was checked, by whom, on what date, and on what class of evidence.</p>
   </div>
 
   <div class="note draftnote">
-    <b>And the part of the story people leave out.</b> The Medici bank failed. It failed when branch managers stopped following the bank's own rules and made unsecured loans to princes who did not repay. The lesson is not that good records make you safe. It is that the rules only work while you keep following them when it is expensive to.
+    <b>And the part people leave out.</b> The Medici bank failed &mdash; when its branch managers stopped following the bank's own rules and lent to princes who did not repay. Good records do not make you safe. They only work while you keep following them when it is expensive to.
   </div>
 
-  <h3 style="margin-top:30px">Two ways in</h3>
-  <div class="grid2" style="margin-bottom:16px">
-    <div class="panel">
-      <span class="freetag">PATH ONE</span>
-      <b style="display:block;font-size:16.5px;margin-bottom:5px">Launch here</b>
-      <span style="font-size:14.5px;color:var(--fg-dim);line-height:1.5">A new token, quantum-ready from the first block. The treasury and admin keys sit behind the vault by default and you would have to opt out.</span>
-    </div>
-    <div class="panel">
-      <span class="freetag">PATH TWO</span>
-      <b style="display:block;font-size:16.5px;margin-bottom:5px">Bring a token you already have</b>
-      <span style="font-size:14.5px;color:var(--fg-dim);line-height:1.5">Most tokens worth protecting already exist. They should not have to relaunch to get this.</span>
-    </div>
-  </div>
-
-  <div data-plain>
-    <p><b>Be clear about what path two can and cannot do.</b> A token that already exists has an address built the old way, and nothing can change that. We cannot make your token itself quantum-ready.</p>
-    <p>What we <i>can</i> move is <b>the keys that control it</b> &mdash; who can mint more, who can freeze accounts, who can replace the code, and where the treasury sits. Those are the keys that actually matter, and those can go behind the vault without touching your token or asking a single holder to do anything.</p>
-  </div>
-  <div data-full>
-    <p>An existing SPL mint's address is fixed and Ed25519-derived; that is immutable and no retrofit changes it. What is mutable is the set of <b>authorities</b> over it: mint authority, freeze authority, the program's upgrade authority, and treasury custody.</p>
-    <p>Each of those is a key that can be reassigned to a Winternitz-guarded PDA. The token's holders need do nothing and the mint is untouched. The retrofit addresses the keys whose compromise is catastrophic, which is where the exposure actually sits &mdash; the Drift and Bybit losses were both authority compromises, not token-level breaks.</p>
-  </div>
-
-  <div class="note">
-    <b>What we will not say about a retrofit.</b> Not &ldquo;your token is now quantum-safe.&rdquo; What is true is narrower and we will write it that way: <i>these named authorities, as of this date, are held behind hash-based signatures rather than elliptic-curve ones.</i> That is checkable. The other sentence is not.
-  </div>
-
-  <h3 style="margin-top:30px">What it costs</h3>
-  <div data-plain>
-    <p>Everything Medici charges adds up to <b>0.75%</b>. That is the whole number. There is no second number underneath it, no percentage of what you raise, and no private rate for anyone.</p>
-  </div>
-  <div data-full>
-    <p>Total take across all charges is <b>0.75%</b>. Posted, flat, and identical for every project. There is no spread on raises, no placement fee, and no negotiated tier.</p>
-  </div>
-
-  <div class="claims" style="margin-top:14px">
+  <div class="claims" style="margin-top:26px">
     <div class="claim yes"><span class="mk">&bull;</span><div><b>Trading</b> &mdash; a share of each trade, the same rate for every project. Most of the 0.75% sits here.</div></div>
-    <div class="claim yes"><span class="mk">&bull;</span><div><b>Listing</b> &mdash; flat, once, to launch.</div></div>
-    <div class="claim yes"><span class="mk">&bull;</span><div><b>Graduation review</b> &mdash; flat, and quoted to you before you book it.</div></div>
-    <div class="claim yes"><span class="mk">&bull;</span><div><b>Retrofit review</b> &mdash; flat, for moving an existing token's authorities behind the vault.</div></div>
+    <div class="claim yes"><span class="mk">&bull;</span><div><b>Listing</b>, <b>graduation review</b>, <b>retrofit review</b> &mdash; flat, and quoted before you book them.</div></div>
     <div class="claim no"><span class="mk">&times;</span><div><b>Everything else</b> &mdash; there is no everything else. No private deals, no paid placement, no cut of what you raise. <b>If a fee is not on this page, we do not charge it.</b></div></div>
   </div>
 
   <div class="note">
-    <b>For comparison, and you can check it yourself.</b> pump.fun charges <b>1.25%</b> plus a <b>0.45%</b> app fee, so <b>1.70%</b> in total. This is under half that. That is not an argument that we are better &mdash; a cheaper fee on a worse service is not a bargain. It means the fee should not be the reason you pick either one.
+    <b>pump.fun charges 1.70%</b> &mdash; 1.25% plus a 0.45% app fee. This is under half that. Which proves nothing: a cheaper fee on a worse service is not a bargain. It means the fee should not be why you pick either one.
   </div>
 
-  <h3 style="margin-top:30px">Who pays the watchers</h3>
-  <div data-plain>
-    <p><b>Nobody, and that is the point.</b></p>
-    <p>The reading, the drafting and the fact-checking are done by AI agents. They read every notice and advisory published that week, draft the brief, rate it, and have a second agent check it against the sources. That runs continuously and costs essentially nothing.</p>
-    <p>A person still has to sign anything serious before it goes out. That part is not automated and will not be &mdash; see below.</p>
+  <div data-plain class="plain" style="margin-top:34px">
+    <p class="pitch" style="max-width:20ch">Already have a token? <em>Bring it.</em></p>
+    <p>A token that already exists has an address built the old way, and nothing changes that. We cannot make your token quantum-ready.</p>
+    <p>What we <b>can</b> move is the keys that control it &mdash; who can mint more, who can freeze, who can replace the code, where the treasury sits. Those are the ones that matter, and they move without touching your token or asking a single holder to do anything.</p>
   </div>
   <div data-full>
-    <p>Monitoring and drafting run on AI agents: primary-source collection, brief composition, Q/S assignment, and an independent fact-check pass by a separate agent that has not seen the drafting. Marginal cost is approximately zero and capacity does not vary with revenue.</p>
-    <p>Human sign-off is retained at S3 and above, and is not a stopgap pending better automation. See the note on accountability below.</p>
+    <p>An existing SPL mint's address is fixed and Ed25519-derived; no retrofit changes that. What is mutable is the set of <b>authorities</b> over it: mint, freeze, program upgrade, and treasury custody. Each can be reassigned to a Winternitz-guarded PDA with no action from holders and no change to the mint. That addresses the keys whose compromise is catastrophic, which is where the exposure actually sits &mdash; Drift and Bybit were both authority compromises, not token-level breaks.</p>
   </div>
 
   <div class="note">
-    <b>A desk that costs nothing to run cannot be bought.</b> The usual way an outfit like this goes bad is the issuer-pays problem: the projects under review are the ones paying the reviewer, so the reviews come out generous and everybody finds out at the worst possible moment. It is what happened to the credit rating agencies before 2008. If no revenue funds this desk, no revenue can lean on it &mdash; not because we are principled, but because there is no lever to pull.
+    <b>What we will not say about a retrofit.</b> Not &ldquo;your token is now quantum-safe.&rdquo; What is true is narrower, and we write it that way: <i>these named authorities, as of this date, are held behind hash-based signatures rather than elliptic-curve ones.</i> That is checkable. The other sentence is not.
   </div>
 
-  <div data-plain>
-    <p><b>But one conflict does not go away, so here it is.</b> The same person owns the launchpad and the desk. Even with nobody being paid, a desk reviewing projects that pay the launchpad is a conflict, and &ldquo;we promise not to bury a brief&rdquo; is us policing ourselves, which is the weakest kind of promise there is.</p>
-    <p>Three rules, and they only work together:</p>
+  <h3 style="margin-top:34px">Who pays the watchers</h3>
+  <div data-plain class="plain">
+    <p><b>Nobody.</b> AI agents read the sources, draft the briefs and check each other. It costs essentially nothing and runs whether or not a quarter is good.</p>
+    <p>A person still signs anything serious before it goes out.</p>
   </div>
   <div data-full>
-    <p><b>The residual conflict.</b> Common ownership of the launchpad and the desk persists regardless of funding, and self-enforcement is the weakest available control. Three standing rules, stated as necessary rather than sufficient:</p>
+    <p>Monitoring and drafting run on agents: primary-source collection, brief composition, Q/S assignment, and an independent fact-check by a separate agent that has not seen the drafting. Human sign-off is retained at S3 and above.</p>
+  </div>
+
+  <div class="note">
+    <b>A desk that costs nothing to run cannot be bought.</b> The usual failure is issuer-pays: the projects under review fund the reviewer, the reviews come out generous, and everyone finds out at the worst moment. It is what happened to the rating agencies before 2008. If no revenue funds this desk, no revenue can lean on it &mdash; not because we are principled, but because there is no lever.
   </div>
 
   <div class="claims">
-    <div class="claim yes"><span class="mk">1</span><div><b>No project can pay to be covered, or to not be.</b> Coverage is not a product and is never sold.</div></div>
-    <div class="claim yes"><span class="mk">2</span><div><b>The desk covers our own failures first.</b> A desk that has never published anything damaging about its own parent has told you everything you need to know about it.</div></div>
-    <div class="claim yes"><span class="mk">3</span><div><b>Every brief about a project that paid us says so, in the brief.</b> Not in a policy page nobody opens. On the brief itself, where the reader is.</div></div>
-  </div>
-
-
-  <h3 style="margin-top:30px">Who actually does the work</h3>
-  <div data-plain>
-    <p>Almost all of it is AI agents: the research, the drafts, the code, the checking. Nobody is on a payroll and nothing here is waiting on money to start.</p>
-    <p>But a few things go through a person, on purpose. Approving a project. Signing off a serious brief. The security audit, which has to come from an outside firm. The legal opinion, which has to come from a lawyer.</p>
-  </div>
-  <div data-full>
-    <p>Research, drafting, implementation, documentation and fact-checking run on agents at no payroll cost. A defined set of gates is reserved to a named human: graduation approval, S3+ brief sign-off, the outside security audit, the securities opinion, and any irreversible action.</p>
+    <div class="claim yes"><span class="mk">1</span><div><b>No project can pay to be covered, or to not be.</b> Coverage is never sold.</div></div>
+    <div class="claim yes"><span class="mk">2</span><div><b>The desk covers our own failures first.</b> A desk that has never published anything damaging about its own parent has told you what it is.</div></div>
+    <div class="claim yes"><span class="mk">3</span><div><b>Every brief about a project that paid us says so, on the brief.</b> Not in a policy page nobody opens.</div></div>
   </div>
 
   <div class="note">
-    <b>Why those gates stay human.</b> This page promises that a person approves a graduation, never a script. The value of that promise is that a named person's reputation is attached to it. Hand it to an agent and the sentence stops being true, and the one thing separating this from a launchpad that rubber-stamps whatever pays is gone. The human gates are not a gap waiting to be automated. They are the product.
+    <b>Why a person still signs.</b> This page promises that a human approves a graduation, never a script. That is worth something only because a named reputation is attached to it. Hand it to an agent and the sentence stops being true.
   </div>
-
 </div>
 </section>
 
