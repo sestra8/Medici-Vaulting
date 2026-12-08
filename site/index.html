@@ -285,6 +285,51 @@ header.mast,main,footer{position:relative;z-index:1}
 .plain p b{color:var(--ink);font-weight:600}
 .plain p + p{margin-top:0}
 
+
+/* ── the florin ──────────────────────────────────────────
+   Florence struck the fiorino d'oro from 1252. It became the
+   coin Europe trusted, not because of who issued it but because
+   its gold content was checkable. The giglio was the mark that
+   said so. An unstruck blank is the same metal with nothing
+   vouching for it — which is the whole argument in one object. */
+.coin{display:block}
+.coin .disc{fill:url(#goldface);stroke:var(--gold);stroke-width:1.1}
+.coin .rim{fill:none;stroke:var(--gold-dim);stroke-width:.9;stroke-dasharray:2.5 3.2}
+.coin .giglio{fill:var(--void);opacity:.86}
+.coin .legend{fill:var(--gold-dim);font:600 5.4px "IBM Plex Mono",monospace;
+  letter-spacing:.22em}
+.coin.blank .disc{fill:var(--void-3);stroke:var(--rule-hi)}
+.coin.blank .rim{stroke:var(--rule-hi);stroke-dasharray:none;opacity:.5}
+
+.coinpair{display:grid;grid-template-columns:1fr;gap:16px;margin:30px 0 8px}
+@media(min-width:680px){.coinpair{grid-template-columns:1fr 1fr}}
+.coincard{border:1px solid var(--rule);background:rgba(10,12,24,.5);
+  padding:26px 22px;text-align:center;transition:border-color .3s,background .3s}
+.coincard:hover{border-color:var(--gold-dim);background:rgba(18,22,41,.66)}
+.coincard.blankcard:hover{border-color:var(--rule-hi)}
+.coincard h4{font-family:"EB Garamond",serif;font-weight:500;font-size:26px;
+  margin:18px 0 7px;line-height:1.15}
+.coincard p{font-size:14.5px;color:var(--ink-faint);line-height:1.55;margin:0 auto;max-width:30ch}
+.coincard .tagline{font:500 10px/1 "IBM Plex Mono",monospace;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--gold);display:block;margin-top:14px}
+.coincard.blankcard .tagline{color:var(--ink-faint)}
+
+/* ── tiers ── */
+.tiers{display:grid;grid-template-columns:1fr;gap:12px;margin-top:10px}
+@media(min-width:760px){.tiers{grid-template-columns:repeat(2,1fr)}}
+.tier2{border:1px solid var(--rule);background:rgba(10,12,24,.5);padding:22px;
+  display:flex;flex-direction:column;gap:9px;transition:.25s}
+.tier2:hover{border-color:var(--gold-dim);background:rgba(18,22,41,.68)}
+.tier2.hero{border-color:var(--gold-dim);background:rgba(214,177,99,.055)}
+.tier2 .lbl{font:500 10px/1 "IBM Plex Mono",monospace;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--gold)}
+.tier2 h4{font-family:"EB Garamond",serif;font-weight:500;font-size:27px;margin:0;line-height:1.1}
+.tier2 .price{font-family:"EB Garamond",serif;font-size:38px;color:var(--gold);
+  line-height:1;margin:2px 0 4px}
+.tier2 .price small{font-size:14px;color:var(--ink-faint);font-family:"IBM Plex Sans",sans-serif}
+.tier2 p{font-size:14.5px;color:var(--ink-dim);line-height:1.55;margin:0;max-width:none}
+.tier2 ul{margin:4px 0 0;padding-left:17px;font-size:14px;color:var(--ink-faint);line-height:1.65}
+
 /* ── the launch ladder ── */
 .ladder{display:grid;gap:12px;margin-top:8px}
 @media(min-width:720px){.ladder{grid-template-columns:repeat(3,1fr)}}
@@ -325,6 +370,13 @@ header.mast,main,footer{position:relative;z-index:1}
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="goldface" cx="36%" cy="30%" r="78%">
+    <stop offset="0%" stop-color="#f6dca3"/><stop offset="48%" stop-color="#d6b163"/>
+    <stop offset="100%" stop-color="#8a7338"/>
+  </radialGradient>
+</defs></svg>
+
 
 <header class="mast">
   <div class="wrap mastbar">
@@ -497,6 +549,96 @@ header.mast,main,footer{position:relative;z-index:1}
   <p style="font:500 11.5px/1.7 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);margin-top:18px">
     Applications open after the outside audit. Not before.
   </p>
+
+  <div class="coinpair">
+    <div class="coincard blankcard">
+      <svg class="coin blank" width="132" height="132" viewBox="0 0 60 60" aria-hidden="true">
+        <circle class="disc" cx="30" cy="30" r="28"/>
+        <circle class="rim" cx="30" cy="30" r="24"/>
+      </svg>
+      <h4>A blank</h4>
+      <p>The same metal. Nothing vouching for it. Worth whatever you can convince somebody it is worth.</p>
+      <span class="tagline">Most tokens</span>
+    </div>
+    <div class="coincard">
+      <svg class="coin" width="132" height="132" viewBox="0 0 60 60" aria-hidden="true">
+        <circle class="disc" cx="30" cy="30" r="28"/>
+        <circle class="rim" cx="30" cy="30" r="24"/>
+        <g class="giglio" transform="translate(0,-1)">
+        <!-- central petal: a lance, pointed, with shoulders -->
+        <path d="M30 11.5c-2 6.3-2.9 11.6-2.6 17.9h5.2c.3-6.3-.6-11.6-2.6-17.9z"/>
+        <!-- side petals sweep OUT and UP, then curl in to a point -->
+        <path d="M27.4 29.4c-4.9-1-10.2-3.6-13-8.3-1.4-2.4.5-4.9 3-3.8 4 1.8 7.6 6 10 12.1z"/>
+        <path d="M32.6 29.4c4.9-1 10.2-3.6 13-8.3 1.4-2.4-.5-4.9-3-3.8-4 1.8-7.6 6-10 12.1z"/>
+        <!-- the band -->
+        <rect x="21.6" y="30.4" width="16.8" height="3.1" rx="1.45"/>
+        <!-- below the band: a mirrored, shorter echo -->
+        <path d="M30 34.6c-1.6 5.2-1.8 10-.0 14.6 1.8-4.6 1.6-9.4 0-14.6z"/>
+        <path d="M26.2 35c-3.2 3.4-4.5 7.6-3.3 11.4 2.5-2.3 4-6 3.3-11.4z"/>
+        <path d="M33.8 35c3.2 3.4 4.5 7.6 3.3 11.4-2.5-2.3-4-6-3.3-11.4z"/>
+      </g>
+      </svg>
+      <h4>A struck florin</h4>
+      <p>Florence struck these from 1252. Europe took them at face value for two centuries &mdash; not because of who issued them, but because the gold was checkable and the mark said so.</p>
+      <span class="tagline">A graduated token</span>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>Graduation is the striking.</b> We do not make your token valuable. We put a mark on it that someone else can check, and we say exactly what the mark covers.
+  </div>
+
+  <h3 style="margin-top:38px">What it costs</h3>
+
+  <div class="statement" style="padding:18px 0 4px">
+    <span class="fig" style="font-size:clamp(66px,13vw,142px)">88<span style="font-size:.42em">%</span></span>
+    <span class="cap">of 2026 crypto losses came from operational failures,<br>not from broken code</span>
+  </div>
+
+  <div data-plain class="plain" style="margin-top:26px">
+    <p>A code audit for a Solana program starts around <b>$7,000</b> and climbs fast. It is worth it, and you should get one.</p>
+    <p>But it reads your code. It does not check whether your mint authority is still live, whether your liquidity is actually locked, or who can sign. <b>That is where 88% of the money went.</b></p>
+    <p>So we are not an audit and we do not price like one.</p>
+  </div>
+  <div data-full>
+    <p>Simple Solana program audits start at $7,000&ndash;$20,000, and standard DeFi protocols run $60,000&ndash;$130,000, with Rust carrying a 20&ndash;30% premium over Solidity because the auditor supply is thinner. Those reviews target implementation defects.</p>
+    <p>The ten gates target configuration and custody: authorities, locks, holder concentration, signer separation, upgrade delay, key plan. That is a different failure surface, and in Q2 2026 it was the larger one &mdash; 67 incidents, $764M, 88% operational. The two are complementary, not substitutes, and the pricing should reflect that.</p>
+  </div>
+
+  <div class="tiers">
+    <div class="tier2 hero">
+      <span class="lbl">Start here</span>
+      <h4>Self-check</h4>
+      <div class="price">Free<small>, always</small></div>
+      <p>Run the ten gates against your own token. You get the list of what fails and what fixes each one.</p>
+      <ul><li>No credential, no sign-off</li><li>No account, no email</li><li>Yours whether or not you ever come back</li></ul>
+    </div>
+    <div class="tier2">
+      <span class="lbl">Launch</span>
+      <h4>New token</h4>
+      <div class="price">0.75%<small> of trades</small></div>
+      <p>Nothing upfront. One pool, one price, liquidity locked, vault on from the first block.</p>
+      <ul><li>pump.fun charges 1.70%</li><li>Same rate for everyone, posted</li></ul>
+    </div>
+    <div class="tier2">
+      <span class="lbl">Credential</span>
+      <h4>Graduation review</h4>
+      <div class="price">[YOUR PRICE]<small> &middot; per review</small></div>
+      <p>The ten gates run properly, evidence tagged, and a named person signs it. Expires in six months.</p>
+      <ul><li>Refusals come with the fix list</li><li>Re-review when you have fixed it</li></ul>
+    </div>
+    <div class="tier2">
+      <span class="lbl">Existing token</span>
+      <h4>Retrofit</h4>
+      <div class="price">[YOUR PRICE]<small> &middot; flat</small></div>
+      <p>Move mint, freeze, upgrade and treasury authorities behind the vault. Holders do nothing.</p>
+      <ul><li>Your token is untouched</li><li>Review included</li></ul>
+    </div>
+  </div>
+
+  <div class="note draftnote">
+    <b>The two prices above are not set yet, and we would rather say so than invent them.</b> The first reviews will be free in exchange for permission to publish the result &mdash; pass or fail. We need the references more than the money, and you would be buying from someone with no track record otherwise.
+  </div>
 
   <div class="note">
     <b>What a credential is not.</b> It is a record of checks that passed on a date. It is not a rating of the token, not a prediction, not advice to buy, and not a promise that nothing will go wrong. If a check stops passing, we revoke it.
