@@ -19,19 +19,27 @@ def f(v):
     s = f"{v:.2f}".rstrip("0").rstrip(".")
     return "0" if s in ("-0","") else s
 
-def head(vb, title, desc=None):
+def head(vb, title, desc=None, uid="p"):
     w,h = vb[2], vb[3]
     s = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" '
          f'width="100%" height="100%" preserveAspectRatio="xMidYMid meet" '
-         f'role="img" aria-labelledby="t t-d" font-family="{SERIF}">\n'
-         f'  <title id="t">{title}</title>\n')
-    if desc: s += f'  <desc id="t-d">{desc}</desc>\n'
+         f'role="img" aria-labelledby="{uid}-t {uid}-d" font-family="{SERIF}">\n'
+         f'  <title id="{uid}-t">{title}</title>\n')
+    if desc: s += f'  <desc id="{uid}-d">{desc}</desc>\n'
     return s
 
+import re as _re
 def write(name, body):
+    """Raise any hairline that would fall below ~0.30 device px at a 240px render."""
+    vbw = float(_re.search(r'viewBox="0 0 ([\d.]+)', body).group(1))
+    floor = round(0.30 * vbw / 240.0, 2)
+    def bump(m):
+        v = float(m.group(1))
+        return f'stroke-width="{f(floor)}"' if v < floor else m.group(0)
+    body = _re.sub(r'stroke-width="([\d.]+)"', bump, body)
     p = os.path.join(OUT, name)
     open(p,"w").write(body)
-    print(f"{name}: {len(body)} bytes")
+    print(f"{name}: {len(body)} bytes  (hairline floor {floor})")
 
 # ---------------------------------------------------------------- ellipse utils
 def epnt(cx,cy,a,b,t):
@@ -102,7 +110,7 @@ def giglio_fitted(cx, cy, height, **kw):
 
 def build_giglio():
     s = head((0,0,200,240), "Giglio — the Florentine lily",
-             "A fleur-de-lis with side petals sweeping outward and upward and stamens between the petals.")
+             "A fleur-de-lis with side petals sweeping outward and upward and stamens between the petals.", uid="giglio")
     s += f'  <g>\n    {giglio()}\n  </g>\n</svg>\n'
     write("giglio.svg", s)
 
@@ -131,7 +139,7 @@ def solve_b(dx, dy, a):
 def palla(x, y, r, bright=False):
     """an engraved sphere: one very subtle radial fill, gold limb, engraved hatching"""
     o = []
-    o.append(f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(r)}" fill="url(#sph)" '
+    o.append(f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(r)}" fill="url(#palle-sph)" '
              f'stroke="{GOLD}" stroke-width="{f(2.0 if bright else 1.7)}"/>')
     if bright:
         o.append(f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(r+4.5)}" fill="none" stroke="{GOLD}" stroke-width="0.9" opacity="0.6"/>')
@@ -149,12 +157,12 @@ def build_palle():
     W,H = 640,420
     s = head((0,0,W,H), "Palle in orbit — the Medici arms as an orbital diagram",
              "The six Medici palle arranged one, two, two, one and set on six concentric "
-             "elliptical tracks about a common focus; the uppermost bears the Florentine lily.")
+             "elliptical tracks about a common focus; the uppermost bears the Florentine lily.", uid="palle")
     out = []
-    out.append(f'<defs><radialGradient id="sph" cx="36%" cy="30%" r="78%">'
-               f'<stop offset="0" stop-color="{GOLD}" stop-opacity="0.30"/>'
-               f'<stop offset="0.62" stop-color="{GOLD}" stop-opacity="0.15"/>'
-               f'<stop offset="1" stop-color="{GOLD}" stop-opacity="0.06"/>'
+    out.append(f'<defs><radialGradient id="palle-sph" cx="36%" cy="30%" r="78%">'
+               f'<stop offset="0" stop-color="{GOLD}" stop-opacity="0.38"/>'
+               f'<stop offset="0.62" stop-color="{GOLD}" stop-opacity="0.20"/>'
+               f'<stop offset="1" stop-color="{GOLD}" stop-opacity="0.08"/>'
                f'</radialGradient></defs>')
     # ---- plate frame
     out.append(f'<g fill="none" stroke="{LINE}">')
@@ -243,7 +251,7 @@ def build_armillary():
     phi    = math.asin(33.0/Rs)      # foreshortening of the equatorial plane
     s = head((0,0,W,H), "Armillary sphere",
              "A Renaissance armillary sphere: graduated horizon ring, meridian, equator, "
-             "tropics and ecliptic about a small earth, carried on a turned stand.")
+             "tropics and ecliptic about a small earth, carried on a turned stand.", uid="arm")
     o=[]
     # ---------- stand meridian ring (a band with graduations on the upper left)
     o.append(f'<g fill="none" stroke="{GOLD}">')
@@ -340,7 +348,7 @@ def build_quadrant():
     ARM   = 41.0           # the sighting arm's setting, in degrees from the limb's zero
     s = head((0,0,W,H), "Mural quadrant",
              "A ninety-degree graduated quadrant with degree numerals, a sighting arm with "
-             "two vanes and an index, and a plumb line hanging true past the limb.")
+             "two vanes and an index, and a plumb line hanging true past the limb.", uid="quad")
     o=[]
     o.append(f'<g transform="rotate({f(ROT)} {f(VX)} {f(VY)})">')
     # ---- the two frame beams
@@ -392,9 +400,9 @@ def build_quadrant():
     o.append(f'<path d="{"".join(d)}" fill="none" stroke="{VOID}" stroke-width="0.7"/>')
     # ---- numerals, kept upright, set over the arm on a cleared ground
     for k in range(0, 91, 10):
-        a = math.radians(k); rr = R-37
+        a = math.radians(k); rr = R-45
         x,y = VX+rr*math.cos(a), VY+rr*math.sin(a)
-        o.append(f'<circle cx="{f(x)}" cy="{f(y)}" r="10" fill="{VOID}"/>')
+        o.append(f'<circle cx="{f(x)}" cy="{f(y)}" r="9" fill="{VOID}"/>')
         o.append(f'<text x="{f(x)}" y="{f(y)}" fill="{GOLDHI}" font-size="12.5" text-anchor="middle" '
                  f'dominant-baseline="middle" transform="rotate({f(-ROT)} {f(x)} {f(y)})">{90-k}</text>')
     # the pivot
@@ -408,13 +416,16 @@ def build_quadrant():
              f'C{f(VX-3)} 370 {f(VX-6.5)} 363 {f(VX-6.5)} 353Z" fill="{VOID}" stroke="{FG}" stroke-width="1.2"/>')
     o.append(f'<circle cx="{f(VX)}" cy="336" r="3" fill="none" stroke="{FG}" stroke-width="1"/>')
 
+    # ---- maker's mark in the open part of the sector
+    o.append(f'<g opacity="0.45">' + giglio_fitted(214, 116, 42, fill=GOLD, edge=GOLD, vein=VOID, sw=0.7, veinw=0.0001) + '</g>')
+    o.append(f'<text x="214" y="152" fill="{FG2}" font-size="9.5" letter-spacing="2.6" opacity="0.75" text-anchor="middle">FLORENTI\u00c6</text>')
     # ---- lettering
     o.append(f'<text x="{W-20}" y="28" fill="{GOLD}" font-size="10.5" letter-spacing="3.2" text-anchor="end">TABVLA III</text>')
     o.append(f'<g fill="none" stroke="{LINE}" stroke-width="1"><rect x="302" y="292" width="138" height="86"/>'
              f'<rect x="306" y="296" width="130" height="78" stroke-width="0.7"/></g>')
     for i,(t,col,fs,ls) in enumerate((("QVADRANS",GOLD,11.5,3.2), ("MVRALIS",GOLD,11.5,3.2),
                                       ("RADIVS · CCXC",FG2,9,2.2), ("GRADVS · XC",FG2,9,2.2),
-                                      ("PERPENDICVLVM",FG3,9,2.2))):
+                                      ("PERPENDICVLVM",FG2,9.5,2.2))):
         o.append(f'<text x="371" y="{316+i*14}" fill="{col}" font-size="{f(fs)}" letter-spacing="{f(ls)}" '
                  f'text-anchor="middle">{t}</text>')
     s += "  " + "\n  ".join(o) + "\n</svg>\n"
@@ -426,7 +437,7 @@ def build_star_chart():
     L,T,Rg,B = 52.0, 62.0, 668.0, 362.0
     s = head((0,0,W,H), "Star chart with the constellation Pallae",
              "An engraved star plate: right-ascension and declination hairlines, stars at four "
-             "magnitudes, and one constellation of six stars in the Medici one-two-two-one order.")
+             "magnitudes, and one constellation of six stars in the Medici one-two-two-one order.", uid="star")
     o=[]
     o.append(f'<g fill="none" stroke="{LINE}">')
     o.append(f'<rect x="8" y="8" width="{W-16}" height="{H-16}" stroke-width="1.3"/>')
@@ -489,7 +500,9 @@ def build_star_chart():
     for m in plan:
         for _ in range(60):
             x = rnd.uniform(L+5, Rg-5); y = rnd.uniform(T+5, B-5)
-            if min(math.hypot(x-cx, y-cy) for cx,cy in CS) < 30: continue
+            near = min(math.hypot(x-cx, y-cy) for cx,cy in CS)
+            if near < (62 if m < 2 else 34): continue
+            if m < 2 and math.hypot(x-CCx, y-CCy) < 112: continue
             if any(math.hypot(x-a, y-b) < 9 for a,b,_ in pts): continue
             pts.append((x,y,m)); break
     for mi,(rr,col,op) in enumerate(MAG):
@@ -519,8 +532,8 @@ def build_star_chart():
     # ---- lettering and the magnitude key
     o.append(f'<text x="{f(W/2)}" y="31" fill="{FG2}" font-size="10.5" letter-spacing="3.6" '
              f'text-anchor="middle">TABVLA STELLARVM · PALLÆ · SEX</text>')
-    o.append(f'<text x="24" y="{H-23}" fill="{FG3}" font-size="9" letter-spacing="2.4">ÆQVINOCT. MMXXVI</text>')
-    o.append(f'<text x="{W-24}" y="{H-23}" fill="{GOLD}" font-size="9" letter-spacing="2.4" text-anchor="end">TABVLA IV</text>')
+    o.append(f'<text x="50" y="{H-23}" fill="{FG3}" font-size="9" letter-spacing="2.4">ÆQVINOCT. MMXXVI</text>')
+    o.append(f'<text x="{W-50}" y="{H-23}" fill="{GOLD}" font-size="9" letter-spacing="2.4" text-anchor="end">TABVLA IV</text>')
     kx = W/2 - 56
     o.append(f'<text x="{f(kx-10)}" y="{H-20}" fill="{FG3}" font-size="8.5" letter-spacing="2" text-anchor="end">MAG.</text>')
     for i,(rr,col,op) in enumerate(MAG):
@@ -535,9 +548,9 @@ def build_florin():
     W = 240; C = 120.0
     s = head((0,0,W,W), "Gold florin, obverse",
              "The obverse of a gold florin: a beaded rim, a legend ring and the Florentine lily, "
-             "struck in line alone.")
+             "struck in line alone.", uid="florin")
     o=[]
-    o.append(f'<defs><path id="leg" d="M{f(C)} {f(C+79.5)}A79.5 79.5 0 0 1 {f(C)} {f(C-79.5)}'
+    o.append(f'<defs><path id="florin-leg" d="M{f(C)} {f(C+79.5)}A79.5 79.5 0 0 1 {f(C)} {f(C-79.5)}'
              f'A79.5 79.5 0 0 1 {f(C)} {f(C+79.5)}"/></defs>')
     o.append(f'<circle cx="{f(C)}" cy="{f(C)}" r="114" fill="none" stroke="{FG3}" stroke-width="0.9" opacity="0.6"/>')
     o.append(f'<circle cx="{f(C)}" cy="{f(C)}" r="108" fill="none" stroke="{GOLD}" stroke-width="1.7"/>')
@@ -552,7 +565,7 @@ def build_florin():
     o.append(f'<circle cx="{f(C)}" cy="{f(C)}" r="76" fill="none" stroke="{GOLD}" stroke-width="1.1"/>')
     o.append(f'<circle cx="{f(C)}" cy="{f(C)}" r="71.5" fill="none" stroke="{FG3}" stroke-width="0.7" opacity="0.7"/>')
     o.append(f'<text fill="{GOLDHI}" font-size="12" letter-spacing="2.9">'
-             f'<textPath href="#leg" startOffset="50%" text-anchor="middle">'
+             f'<textPath href="#florin-leg" startOffset="50%" text-anchor="middle">'
              f'MEDICI · PROTOCOLLVM · FLORENTIA · MMXXVI</textPath></text>')
     # the lily, struck: solid, then a bright upper-left rim for relief
     o.append(giglio_fitted(C, C+1, 132, fill=GOLD, edge=GOLD, vein=VOID, sw=0.9, veinw=1.0))

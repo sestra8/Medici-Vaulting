@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 400" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="t t-d" font-family="Cardo, 'EB Garamond', 'Times New Roman', Georgia, serif">
-  <title id="t">Mural quadrant</title>
-  <desc id="t-d">A ninety-degree graduated quadrant with degree numerals, a sighting arm with two vanes and an index, and a plumb line hanging true past the limb.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 400" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="quad-t quad-d" font-family="Cardo, 'EB Garamond', 'Times New Roman', Georgia, serif">
+  <title id="quad-t">Mural quadrant</title>
+  <desc id="quad-d">A ninety-degree graduated quadrant with degree numerals, a sighting arm with two vanes and an index, and a plumb line hanging true past the limb.</desc>
   <g transform="rotate(7 70 46)">
   <path d="M51 336V27H360V46H70V336Z" fill="none" stroke="var(--gold, #c9a356)" stroke-width="1.3" stroke-linejoin="miter"/>
   <path d="M51 27L70 46" fill="none" stroke="var(--gold, #c9a356)" stroke-width="0.8" opacity="0.6"/>
@@ -19,37 +19,62 @@
   <circle cx="249.62" cy="202.14" r="2.6" fill="var(--void, #070910)" stroke="var(--goldHi, #e3c383)" stroke-width="1"/>
   <path d="M272.79 239.51L289.85 219.89" stroke="var(--gold, #c9a356)" stroke-width="3.4"/>
   <path d="M281.94 218.31L292.51 227.5M278.99 221.71L289.55 230.89M276.04 225.1L286.6 234.29M273.08 228.5L283.65 237.69M270.13 231.9L280.7 241.08" fill="none" stroke="var(--void, #070910)" stroke-width="0.7"/>
-  <circle cx="323" cy="46" r="10" fill="var(--void, #070910)"/>
-  <text x="323" y="46" fill="var(--goldHi, #e3c383)" font-size="12.5" text-anchor="middle" dominant-baseline="middle" transform="rotate(-7 323 46)">90</text>
-  <circle cx="319.16" cy="89.93" r="10" fill="var(--void, #070910)"/>
-  <text x="319.16" y="89.93" fill="var(--goldHi, #e3c383)" font-size="12.5" text-anchor="middle" dominant-baseline="middle" transform="rotate(-7 319.16 89.93)">80</text>
-  <circle cx="307.74" cy="132.53" r="10" fill="var(--void, #070910)"/>
-  <text x="307.74" y="132.53" fill="var(--goldHi, #e3c383)" font-size="12.5" text-anchor="middle" dominant-baseline="middle" transform="rotate(-7 307.74 132.53)">70</text>
-  <circle cx="289.1" cy="172.5" r="10" fill="var(--void, #070910)"/>
-  <text x="289.1" y="172.5" fill="var(--goldHi, #e3c383)" font-size="12.5" text-anchor="middle" dominant-baseline="middle" transform="rotate(-7 289.1 172.5)">60</text>
-  <circle cx="263.81" cy="208.63" r="10" fill="var(--void, #070910)"/>
-  <text x="263.81" y="208.63" fill="var(--goldHi, #e3c383)" font-size="12.5" text-anchor="middle" dominant-baseline="middle" transform="rotate(-7 263.81 208.63)">50</text>
-  <circle cx="232.63" cy="239.81" r="10" fill="var(--void, #070910)"/>
-  <text x="232.63" y="239.81" fill="var(--goldHi, #e3c383)" font-size="12.5" text-anchor="middle" dominant-baseline="middle" transform="rotate(-7 232.63 239.81)">40</text>
-  <circle cx="196.5" cy="265.1" r="10" fill="var(--void, #070910)"/>
-  <text x="196.5" y="265.1" fill="var(--goldHi, #e3c383)" font-size="12.5" text-anchor="middle" dominant-baseline="middle" transform="rotate(-7 196.5 265.1)">30</text>
-  <circle cx="156.53" cy="283.74" r="10" fill="var(--void, #070910)"/>
-  <text x="156.53" y="283.74" fill="var(--goldHi, #e3c383)" font-size="12.5" text-anchor="middle" dominant-baseline="middle" transform="rotate(-7 156.53 283.74)">20</text>
-  <circle cx="113.93" cy="295.16" r="10" fill="var(--void, #070910)"/>
-  <text x="113.93" y="295.16" fill="var(--goldHi, #e3c383)" font-size="12.5" text-anchor="middle" dominant-baseline="middle" transform="rotate(-7 113.93 295.16)">10</text>
-  <circle cx="70" cy="299" r="10" fill="var(--void, #070910)"/>
-  <text x="70" y="299" fill="var(--goldHi, #e3c383)" font-size="12.5" text-anchor="middle" dominant-baseline="middle" transform="rotate(-7 70 299)">0</text>
+  <circle cx="315" cy="46" r="9" fill="var(--void, #070910)"/>
+  <text x="315" y="46" fill="var(--goldHi, #e3c383)" font-size="12.5" text-anchor="middle" dominant-baseline="middle" transform="rotate(-7 315 46)">90</text>
+  <circle cx="311.28" cy="88.54" r="9" fill="var(--void, #070910)"/>
+  <text x="311.28" y="88.54" fill="var(--goldHi, #e3c383)" font-size="12.5" text-anchor="middle" dominant-baseline="middle" transform="rotate(-7 311.28 88.54)">80</text>
+  <circle cx="300.22" cy="129.79" r="9" fill="var(--void, #070910)"/>
+  <text x="300.22" y="129.79" fill="var(--goldHi, #e3c383)" font-size="12.5" text-anchor="middle" dominant-baseline="middle" transform="rotate(-7 300.22 129.79)">70</text>
+  <circle cx="282.18" cy="168.5" r="9" fill="var(--void, #070910)"/>
+  <text x="282.18" y="168.5" fill="var(--goldHi, #e3c383)" font-size="12.5" text-anchor="middle" dominant-baseline="middle" transform="rotate(-7 282.18 168.5)">60</text>
+  <circle cx="257.68" cy="203.48" r="9" fill="var(--void, #070910)"/>
+  <text x="257.68" y="203.48" fill="var(--goldHi, #e3c383)" font-size="12.5" text-anchor="middle" dominant-baseline="middle" transform="rotate(-7 257.68 203.48)">50</text>
+  <circle cx="227.48" cy="233.68" r="9" fill="var(--void, #070910)"/>
+  <text x="227.48" y="233.68" fill="var(--goldHi, #e3c383)" font-size="12.5" text-anchor="middle" dominant-baseline="middle" transform="rotate(-7 227.48 233.68)">40</text>
+  <circle cx="192.5" cy="258.18" r="9" fill="var(--void, #070910)"/>
+  <text x="192.5" y="258.18" fill="var(--goldHi, #e3c383)" font-size="12.5" text-anchor="middle" dominant-baseline="middle" transform="rotate(-7 192.5 258.18)">30</text>
+  <circle cx="153.79" cy="276.22" r="9" fill="var(--void, #070910)"/>
+  <text x="153.79" y="276.22" fill="var(--goldHi, #e3c383)" font-size="12.5" text-anchor="middle" dominant-baseline="middle" transform="rotate(-7 153.79 276.22)">20</text>
+  <circle cx="112.54" cy="287.28" r="9" fill="var(--void, #070910)"/>
+  <text x="112.54" y="287.28" fill="var(--goldHi, #e3c383)" font-size="12.5" text-anchor="middle" dominant-baseline="middle" transform="rotate(-7 112.54 287.28)">10</text>
+  <circle cx="70" cy="291" r="9" fill="var(--void, #070910)"/>
+  <text x="70" y="291" fill="var(--goldHi, #e3c383)" font-size="12.5" text-anchor="middle" dominant-baseline="middle" transform="rotate(-7 70 291)">0</text>
   <circle cx="70" cy="46" r="6.5" fill="var(--void, #070910)" stroke="var(--gold, #c9a356)" stroke-width="1.3"/>
   <circle cx="70" cy="46" r="2" fill="var(--gold, #c9a356)"/>
   </g>
   <path d="M70 46V347" fill="none" stroke="var(--fg, #e8eaf0)" stroke-width="1.1"/>
   <path d="M70 345L76.5 353C76.5 363 73 370 70 375C67 370 63.5 363 63.5 353Z" fill="var(--void, #070910)" stroke="var(--fg, #e8eaf0)" stroke-width="1.2"/>
   <circle cx="70" cy="336" r="3" fill="none" stroke="var(--fg, #e8eaf0)" stroke-width="1"/>
+  <g opacity="0.45"><g transform="translate(196.5 95) scale(0.17)">
+    <g fill="var(--gold, #c9a356)" stroke="var(--gold, #c9a356)" stroke-width="0.7" stroke-linejoin="round">
+    <path d="M16 66C8 92 6 120 18 140C29 155 48 162 72 160C62 149 50 132 44 110C38 92 26 74 16 66Z"/>
+    <path d="M16 66C8 92 6 120 18 140C29 155 48 162 72 160C62 149 50 132 44 110C38 92 26 74 16 66Z" transform="translate(200,0) scale(-1,1)"/>
+    <g fill="var(--gold, #c9a356)" stroke="var(--gold, #c9a356)" stroke-width="0.7">
+    <ellipse cx="61" cy="104" rx="5.8" ry="10" transform="rotate(-36 61 104)"/>
+    <ellipse cx="139" cy="104" rx="5.8" ry="10" transform="rotate(36 139 104)"/>
+    </g>
+    <path d="M84 163C86 178 83 190 71 199C84 197 93 201 100 212C107 201 116 197 129 199C117 190 114 178 116 163Z"/>
+    <path d="M100 18C106 32 118 54 123 86C126 112 119 134 114 152L86 152C81 134 74 112 77 86C82 54 94 32 100 18Z"/>
+    <path d="M64 146H136C137.7 146 139 147.3 139 149V159C139 160.7 137.7 162 136 162H64C62.3 162 61 160.7 61 159V149C61 147.3 62.3 146 64 146Z"/>
+    </g>
+    <g fill="none" stroke="var(--gold, #c9a356)" stroke-width="1.33" stroke-linecap="round">
+    <path d="M88 145C82 132 76 122 66 112"/>
+    <path d="M88 145C82 132 76 122 66 112" transform="translate(200,0) scale(-1,1)"/>
+    </g>
+    <g fill="none" stroke="var(--void, #070910)" stroke-width="0.57" stroke-linecap="round" opacity="0.85">
+    <path d="M100 38C97 70 96 112 99 148"/>
+    <path d="M23 82C28 104 37 128 54 151"/>
+    <path d="M23 82C28 104 37 128 54 151" transform="translate(200,0) scale(-1,1)"/>
+    <path d="M68 150.5H132"/><path d="M68 157.5H132"/>
+    <path d="M100 168C98 180 97 192 99 204"/>
+    </g>
+  </g></g>
+  <text x="214" y="152" fill="var(--fg2, #9aa1b2)" font-size="9.5" letter-spacing="2.6" opacity="0.75" text-anchor="middle">FLORENTIÆ</text>
   <text x="440" y="28" fill="var(--gold, #c9a356)" font-size="10.5" letter-spacing="3.2" text-anchor="end">TABVLA III</text>
   <g fill="none" stroke="var(--line, #1f2533)" stroke-width="1"><rect x="302" y="292" width="138" height="86"/><rect x="306" y="296" width="130" height="78" stroke-width="0.7"/></g>
   <text x="371" y="316" fill="var(--gold, #c9a356)" font-size="11.5" letter-spacing="3.2" text-anchor="middle">QVADRANS</text>
   <text x="371" y="330" fill="var(--gold, #c9a356)" font-size="11.5" letter-spacing="3.2" text-anchor="middle">MVRALIS</text>
   <text x="371" y="344" fill="var(--fg2, #9aa1b2)" font-size="9" letter-spacing="2.2" text-anchor="middle">RADIVS · CCXC</text>
   <text x="371" y="358" fill="var(--fg2, #9aa1b2)" font-size="9" letter-spacing="2.2" text-anchor="middle">GRADVS · XC</text>
-  <text x="371" y="372" fill="var(--fg3, #636b7d)" font-size="9" letter-spacing="2.2" text-anchor="middle">PERPENDICVLVM</text>
+  <text x="371" y="372" fill="var(--fg2, #9aa1b2)" font-size="9.5" letter-spacing="2.2" text-anchor="middle">PERPENDICVLVM</text>
 </svg>

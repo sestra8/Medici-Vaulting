@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="t t-d" font-family="Cardo, 'EB Garamond', 'Times New Roman', Georgia, serif">
-  <title id="t">Giglio — the Florentine lily</title>
-  <desc id="t-d">A fleur-de-lis with side petals sweeping outward and upward and stamens between the petals.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="giglio-t giglio-d" font-family="Cardo, 'EB Garamond', 'Times New Roman', Georgia, serif">
+  <title id="giglio-t">Giglio — the Florentine lily</title>
+  <desc id="giglio-d">A fleur-de-lis with side petals sweeping outward and upward and stamens between the petals.</desc>
   <g>
     <g fill="var(--gold, #c9a356)" stroke="var(--goldHi, #e3c383)" stroke-width="1.1" stroke-linejoin="round">
     <path d="M16 66C8 92 6 120 18 140C29 155 48 162 72 160C62 149 50 132 44 110C38 92 26 74 16 66Z"/>
