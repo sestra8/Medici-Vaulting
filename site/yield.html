@@ -7,7 +7,7 @@
 <meta name="description" content="We do not offer yield. We rate it: where the return actually comes from, and who can take your money.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500;600&family=Inter+Tight:wght@500;600&display=swap" rel="stylesheet">
 <style>
 /* ═══════════════════════════════════════════════════════════
    Register: institutional. Near-black ground, hairline rules,
@@ -23,6 +23,7 @@
   --wait:#d4a03c; --wait-bg:rgba(212,160,60,.09);
   --bad:#dd5f52; --bad-bg:rgba(221,95,82,.09);
   --info:#5b93d4; --info-bg:rgba(91,147,212,.09);
+  --display:"Inter Tight","Inter",-apple-system,BlinkMacSystemFont,sans-serif;
   --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
   --serif:"EB Garamond",Georgia,serif;
@@ -33,7 +34,7 @@
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{
   margin:0;background:var(--bg);color:var(--fg);
-  font:400 15.5px/1.65 var(--sans);
+  font:400 17px/1.47 var(--sans);letter-spacing:-.014em;
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
   overflow-x:hidden;
 }
@@ -46,7 +47,7 @@ button{font-family:inherit;color:inherit}
 #sky{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.34}
 .page{position:relative;z-index:1}
 
-.wrap{width:min(1240px,100% - var(--gut)*2);margin-inline:auto}
+.wrap{width:min(1140px,100% - var(--gut)*2);margin-inline:auto}
 .narrow{width:min(760px,100% - var(--gut)*2);margin-inline:auto}
 
 /* ── typography scale ── */
@@ -56,19 +57,19 @@ button{font-family:inherit;color:inherit}
 }
 .eyebrow::before{content:"";width:22px;height:1px;background:var(--line-3);flex:none}
 h1{
-  font:500 clamp(38px,7.2vw,84px)/0.99 var(--sans);
-  letter-spacing:-.038em;margin:0 0 20px;
+  font:600 clamp(40px,7.4vw,88px)/1.05 var(--display);
+  letter-spacing:-.025em;margin:0 0 20px;
 }
 h1 em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--gold);letter-spacing:-.01em}
 h2{
-  font:500 clamp(26px,3.9vw,42px)/1.08 var(--sans);
-  letter-spacing:-.028em;margin:0 0 16px;
+  font:600 clamp(28px,4.1vw,46px)/1.1 var(--display);
+  letter-spacing:-.02em;margin:0 0 16px;
 }
 h2 em{font-family:var(--serif);font-style:italic;color:var(--gold);letter-spacing:-.005em}
-h3{font:500 17px/1.3 var(--sans);letter-spacing:-.008em;margin:0 0 10px}
+h3{font:600 19px/1.25 var(--display);letter-spacing:-.016em;margin:0 0 10px}
 h4{font:500 13.5px/1.4 var(--sans);letter-spacing:0;margin:0 0 8px}
 p{margin:0 0 14px;color:var(--fg-2);max-width:68ch}
-p.lead{font-size:17.5px;line-height:1.6;color:var(--fg);max-width:60ch}
+p.lead{font-size:21px;line-height:1.35;color:var(--fg);max-width:46ch;letter-spacing:-.011em}
 .mono{font-family:var(--mono)}
 b,strong{color:var(--fg);font-weight:500}
 hr.rule{border:0;border-top:1px solid var(--line);margin:0}
@@ -634,14 +635,12 @@ footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40p
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 4h14M1 8h14M1 12h14"/></svg>
   </button>
   <nav id="nav">
-    <a href="#where" class="on">Where yield comes from</a>
-    <a href="#tiers">The four tiers</a>
-    <a href="#graveyard">The graveyard</a>
-    <span class="navsep"></span>
-    <a href="desk.html">Watch Desk</a>
-    <a href="harm.html">The data</a>
-    <a href="launchpad.html">Launchpad</a>
+    <a href="launchpad.html">Launch</a>
+    <a href="desk.html">Desk</a>
+    <a href="yield.html" class="on">Yield</a>
     <a href="index.html">The case</a>
+    <span class="navsep"></span>
+    <a href="console.html">Console</a>
   </nav>
 </div></header>
 
@@ -942,7 +941,7 @@ footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40p
         </svg>
         <b>Medici</b>
       </a>
-      <p>Yield ratings are free and stay free. An OMNICLO LLC venture, Addison, Illinois.</p>
+      <p>Yield ratings are free and stay free. An OMNICLO LLC venture.</p>
     </div>
     <div class="fcol"><h5>Yield</h5>
       <a href="#where">Five sources</a><a href="#tiers">Four tiers</a>
