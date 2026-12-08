@@ -2,424 +2,1153 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Medici Launchpad</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Medici · Launchpad</title>
+<meta name="description" content="A token launchpad with post-quantum signing, offline key custody, and ten published gates. Preview interface — nothing has launched.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-/* ──────────────────────────────────────────────────────────────
-   Institutional. Structure over ornament: borders, grids, tables,
-   monospace for anything that is data. Garamond survives only in
-   the wordmark. Everything that states a fact states its status
-   next to it.
-   ────────────────────────────────────────────────────────────── */
+/* ═══════════════════════════════════════════════════════════
+   Register: institutional. Near-black ground, hairline rules,
+   monospace for anything that is data, one accent. The type
+   does the work; nothing glows.
+   ═══════════════════════════════════════════════════════════ */
 :root{
-  --bg:#070910; --surf:#0d1018; --surf-2:#131722; --surf-3:#1a1f2e;
-  --line:#1f2533; --line-2:#2b3242;
-  --fg:#e8eaf0; --fg-2:#9aa1b2; --fg-3:#636b7d;
-  --gold:#c9a356; --gold-hi:#e3c383;
-  --ok:#3fb981; --ok-bg:rgba(63,185,129,.1);
-  --wait:#d4a03c; --wait-bg:rgba(212,160,60,.1);
-  --bad:#dd5f52; --bad-bg:rgba(221,95,82,.1);
-  --info:#5b93d4; --info-bg:rgba(91,147,212,.1);
+  --bg:#070910; --surf:#0b0e16; --surf-2:#10141e; --surf-3:#161b28;
+  --line:#1c2230; --line-2:#28303f; --line-3:#39445a;
+  --fg:#edeff4; --fg-2:#98a0b2; --fg-3:#5f6779;
+  --gold:#c9a356; --gold-hi:#e3c383; --gold-dim:rgba(201,163,86,.14);
+  --ok:#3fb981;  --ok-bg:rgba(63,185,129,.09);
+  --wait:#d4a03c; --wait-bg:rgba(212,160,60,.09);
+  --bad:#dd5f52; --bad-bg:rgba(221,95,82,.09);
+  --info:#5b93d4; --info-bg:rgba(91,147,212,.09);
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --serif:"EB Garamond",Georgia,serif;
+  --gut:clamp(18px,4vw,34px);
   color-scheme:dark;
 }
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);
-  font:400 15px/1.55 "IBM Plex Sans",system-ui,-apple-system,sans-serif;
-  -webkit-font-smoothing:antialiased}
-.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
-.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
-.num{font-variant-numeric:tabular-nums}
-a{color:var(--gold);text-decoration:none}
-a:hover{color:var(--gold-hi)}
-button{font-family:inherit}
-:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:3px}
-h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.01em}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--fg);
+  font:400 15.5px/1.65 var(--sans);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+img,svg,canvas{max-width:100%;display:block}
+a{color:inherit}
+button{font-family:inherit;color:inherit}
+::selection{background:var(--gold);color:#07090f}
 
-/* ── top bar ─────────────────────────────────────────── */
-.topbar{border-bottom:1px solid var(--line);background:rgba(7,9,16,.94);
-  backdrop-filter:blur(12px);position:sticky;top:0;z-index:50}
-.topin{display:flex;align-items:center;gap:22px;height:58px}
-.brand{display:flex;align-items:center;gap:10px;flex:none}
-.brand .mk{width:26px;height:26px;border:1px solid var(--gold);border-radius:50%;
-  display:grid;place-items:center;font-family:"EB Garamond",serif;
-  font-size:15px;color:var(--gold)}
-.brand b{font-family:"EB Garamond",serif;font-size:19px;font-weight:500;letter-spacing:.01em}
-nav.main{display:flex;gap:4px}
-nav.main a{font-size:13.5px;font-weight:500;color:var(--fg-2);padding:7px 12px;border-radius:4px}
-nav.main a:hover{color:var(--fg);background:var(--surf-2)}
-nav.main a.on{color:var(--fg);background:var(--surf-2)}
-.topbar .sp{margin-left:auto}
+/* ── the sky: one faint field, drawn once, never animated ── */
+#sky{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.34}
+.page{position:relative;z-index:1}
 
-/* the status pill states only what is actually true */
-.netpill{display:inline-flex;align-items:center;gap:8px;
-  font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.07em;
-  border:1px solid var(--line-2);border-radius:20px;padding:7px 13px;color:var(--fg-2)}
-.netpill .led{width:7px;height:7px;border-radius:50%;background:var(--wait);
-  box-shadow:0 0 0 3px var(--wait-bg);flex:none}
-.netpill .sep{color:var(--fg-3)}
-.netpill b{color:var(--gold);font-weight:500}
-.btn{font:600 13px/1 "IBM Plex Sans",sans-serif;padding:11px 16px;border-radius:5px;
-  border:1px solid var(--line-2);background:var(--surf-2);color:var(--fg);cursor:pointer;
-  transition:.15s}
-.btn:hover{background:var(--surf-3);border-color:var(--fg-3)}
-.btn.gold{background:var(--gold);border-color:var(--gold);color:#17120a}
+.wrap{width:min(1240px,100% - var(--gut)*2);margin-inline:auto}
+.narrow{width:min(760px,100% - var(--gut)*2);margin-inline:auto}
+
+/* ── typography scale ── */
+.eyebrow{
+  font:500 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;
+  color:var(--fg-3);margin:0 0 18px;display:flex;align-items:center;gap:10px;
+}
+.eyebrow::before{content:"";width:22px;height:1px;background:var(--line-3);flex:none}
+h1{
+  font:500 clamp(38px,7.2vw,84px)/0.99 var(--sans);
+  letter-spacing:-.038em;margin:0 0 20px;
+}
+h1 em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--gold);letter-spacing:-.01em}
+h2{
+  font:500 clamp(26px,3.9vw,42px)/1.08 var(--sans);
+  letter-spacing:-.028em;margin:0 0 16px;
+}
+h2 em{font-family:var(--serif);font-style:italic;color:var(--gold);letter-spacing:-.005em}
+h3{font:500 17px/1.3 var(--sans);letter-spacing:-.008em;margin:0 0 10px}
+h4{font:500 13.5px/1.4 var(--sans);letter-spacing:0;margin:0 0 8px}
+p{margin:0 0 14px;color:var(--fg-2);max-width:68ch}
+p.lead{font-size:17.5px;line-height:1.6;color:var(--fg);max-width:60ch}
+.mono{font-family:var(--mono)}
+b,strong{color:var(--fg);font-weight:500}
+hr.rule{border:0;border-top:1px solid var(--line);margin:0}
+
+section{padding:clamp(56px,8vw,104px) 0;border-top:1px solid var(--line)}
+section.flush{border-top:0}
+
+/* ── announcement bar ── */
+.annc{
+  background:var(--surf-2);border-bottom:1px solid var(--line);
+  font:500 11.5px/1 var(--mono);letter-spacing:.06em;
+}
+.annc .wrap{display:flex;align-items:center;gap:12px;padding:11px 0;flex-wrap:wrap}
+.annc .dot{width:6px;height:6px;border-radius:50%;background:var(--wait);flex:none;
+  box-shadow:0 0 0 3px var(--wait-bg)}
+.annc b{color:var(--gold);font-weight:500}
+.annc .sep{color:var(--fg-3)}
+
+/* ── nav ── */
+header{
+  position:sticky;top:0;z-index:40;background:rgba(7,9,16,.86);
+  backdrop-filter:blur(14px) saturate(1.3);border-bottom:1px solid var(--line);
+}
+header .wrap{display:flex;align-items:center;gap:26px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex:none}
+.brand .mk{width:28px;height:28px;flex:none}
+.brand b{font-family:var(--serif);font-size:19.5px;font-weight:500;letter-spacing:.005em}
+.brand span{font:500 9px/1 var(--mono);letter-spacing:.17em;color:var(--fg-3);
+  border:1px solid var(--line-2);padding:3px 5px;border-radius:2px}
+nav{display:flex;align-items:center;gap:3px;margin-left:auto}
+nav a{
+  font:400 13px/1 var(--sans);letter-spacing:0;color:var(--fg-2);
+  text-decoration:none;padding:9px 11px;border-radius:3px;transition:color .14s,background .14s;
+}
+nav a:hover{color:var(--fg);background:var(--surf-2)}
+nav a.on{color:var(--fg)}
+.navsep{width:1px;height:20px;background:var(--line-2);margin:0 8px;flex:none}
+
+/* ── buttons ── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font:500 13px/1 var(--sans);letter-spacing:0;
+  padding:11px 17px;border:1px solid var(--line-2);background:transparent;
+  color:var(--fg);border-radius:3px;cursor:pointer;text-decoration:none;
+  transition:border-color .15s,background .15s,color .15s;white-space:nowrap;
+}
+.btn:hover{border-color:var(--line-3);background:var(--surf-2)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#0a0c12;font-weight:600}
 .btn.gold:hover{background:var(--gold-hi);border-color:var(--gold-hi)}
-.btn.sm{font-size:12px;padding:8px 12px}
-.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn.lg{padding:14px 22px;font-size:14px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn[disabled]:hover{border-color:var(--line-2);background:transparent}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 
-/* ── preview banner: this is a design, not a live venue ── */
-.preview{background:var(--wait-bg);border-bottom:1px solid rgba(212,160,60,.3)}
-.preview .wrap{display:flex;gap:12px;align-items:center;padding:11px 22px;
-  font-size:13.5px;color:var(--fg-2);flex-wrap:wrap}
-.preview b{color:var(--wait)}
+/* ── status pill ── */
+.pill{
+  display:inline-flex;align-items:center;gap:9px;
+  font:500 11px/1 var(--mono);letter-spacing:.07em;
+  border:1px solid var(--line-2);background:var(--surf-2);
+  padding:7px 12px;border-radius:999px;color:var(--fg-2);
+}
+.pill .led{width:6px;height:6px;border-radius:50%;flex:none}
+.pill .led.wait{background:var(--wait);box-shadow:0 0 0 3px var(--wait-bg)}
+.pill .led.ok{background:var(--ok);box-shadow:0 0 0 3px var(--ok-bg)}
+.pill b{color:var(--fg);font-weight:500}
+.pill .d{color:var(--fg-3)}
 
-/* ── page head ───────────────────────────────────────── */
-.phead{padding:34px 0 22px;border-bottom:1px solid var(--line)}
-.phead h1{font-size:30px;letter-spacing:-.02em}
-.phead p{margin:9px 0 0;color:var(--fg-2);font-size:15px;max-width:72ch}
+/* ── badges ── */
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  font:500 10.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;
+  padding:5px 8px;border-radius:2px;border:1px solid;
+}
+.badge.ok{color:var(--ok);border-color:rgba(63,185,129,.3);background:var(--ok-bg)}
+.badge.wait{color:var(--wait);border-color:rgba(212,160,60,.3);background:var(--wait-bg)}
+.badge.bad{color:var(--bad);border-color:rgba(221,95,82,.3);background:var(--bad-bg)}
+.badge.none{color:var(--fg-3);border-color:var(--line-2);background:transparent}
+.badge.info{color:var(--info);border-color:rgba(91,147,212,.3);background:var(--info-bg)}
 
-/* ── stat strip ──────────────────────────────────────── */
-.stats{display:grid;grid-template-columns:repeat(2,1fr);
-  border:1px solid var(--line);border-radius:7px;overflow:hidden;margin:22px 0 0}
-@media(min-width:720px){.stats{grid-template-columns:repeat(4,1fr)}}
-.stat{padding:17px 19px;border-right:1px solid var(--line);background:var(--surf)}
+/* ── hero ── */
+.hero{padding:clamp(60px,10vw,128px) 0 clamp(46px,6vw,74px);position:relative}
+.hero-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:clamp(28px,5vw,64px);align-items:center}
+.hero h1{max-width:15ch}
+.hero p.lead{margin-bottom:26px}
+.hero-art{position:relative}
+.hero-art svg{width:100%;height:auto;display:block}
+
+/* ── "built on" strip ── */
+.strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  background:var(--surf);padding:22px 0}
+.strip-l{font:500 10px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;
+  color:var(--fg-3);margin:0 0 14px}
+.strip-items{display:flex;gap:0;flex-wrap:wrap;align-items:stretch}
+.strip-items div{
+  font:500 13px/1 var(--mono);letter-spacing:.04em;color:var(--fg-2);
+  padding:7px 20px 7px 0;margin-right:20px;border-right:1px solid var(--line-2);
+}
+.strip-items div:last-child{border-right:0}
+.strip .note{font-size:12.5px;color:var(--fg-3);margin:14px 0 0;max-width:none}
+
+/* ── two-audience split ── */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line)}
+.split > div{padding:clamp(24px,3.4vw,38px)}
+.split > div + div{border-left:1px solid var(--line)}
+.split .who{font:500 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;
+  color:var(--gold);margin:0 0 14px}
+.split h3{font-size:clamp(19px,2.4vw,25px);font-weight:400;letter-spacing:-.022em;line-height:1.2}
+
+/* ── stat triplet ── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line)}
+.stat{padding:clamp(20px,2.8vw,32px);border-right:1px solid var(--line)}
 .stat:last-child{border-right:0}
-.stat .k{font:500 10.5px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;
-  text-transform:uppercase;color:var(--fg-3)}
-.stat .v{font-size:27px;font-weight:600;margin-top:9px;letter-spacing:-.02em}
-.stat .v.dim{color:var(--fg-3)}
-.stat .sub{font-size:12px;color:var(--fg-3);margin-top:3px}
+.stat .n{
+  font:500 clamp(30px,5.2vw,54px)/1 var(--mono);letter-spacing:-.03em;
+  color:var(--fg);margin:0 0 9px;font-variant-numeric:tabular-nums;
+}
+.stat.hl .n{color:var(--gold)}
+.stat .l{font:400 12.5px/1.4 var(--sans);color:var(--fg-2);margin:0}
+.stat .s{font:400 11px/1.4 var(--mono);letter-spacing:.04em;color:var(--fg-3);margin:6px 0 0}
 
-/* ── filter row ──────────────────────────────────────── */
-.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:26px 0 14px}
-.fchip{font:500 12.5px/1 "IBM Plex Sans",sans-serif;padding:8px 13px;border-radius:20px;
-  border:1px solid var(--line-2);background:transparent;color:var(--fg-2);cursor:pointer;
-  transition:.15s}
-.fchip:hover{border-color:var(--fg-3);color:var(--fg)}
-.fchip.on{background:var(--surf-3);border-color:var(--fg-3);color:var(--fg)}
-.fchip .n{color:var(--fg-3);margin-left:5px}
-.filters .sp{margin-left:auto}
-.filters .hint{font-size:12.5px;color:var(--fg-3)}
+/* ── feature triad ── */
+.triad{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
+  border:1px solid var(--line)}
+.triad > div{background:var(--bg);padding:clamp(22px,3vw,32px)}
+.triad .ico{width:30px;height:30px;margin:0 0 18px;color:var(--gold)}
+.triad p{font-size:14.5px;margin:0}
 
-/* ── project cards ───────────────────────────────────── */
-.grid{display:grid;grid-template-columns:1fr;gap:13px}
-@media(min-width:760px){.grid{grid-template-columns:repeat(2,1fr)}}
-@media(min-width:1040px){.grid{grid-template-columns:repeat(3,1fr)}}
-.card{border:1px solid var(--line);border-radius:8px;background:var(--surf);
-  padding:17px;display:flex;flex-direction:column;gap:12px;cursor:pointer;
-  transition:border-color .16s,background .16s,transform .16s}
-.card:hover{border-color:var(--line-2);background:var(--surf-2);transform:translateY(-1px)}
+/* ── project cards ── */
+.filters{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 22px}
+.fbtn{
+  font:500 11.5px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;
+  padding:8px 13px;border:1px solid var(--line-2);background:transparent;
+  color:var(--fg-3);border-radius:2px;cursor:pointer;transition:all .14s;
+}
+.fbtn:hover{color:var(--fg-2);border-color:var(--line-3)}
+.fbtn.on{color:#0a0c12;background:var(--gold);border-color:var(--gold)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(316px,1fr));gap:16px}
+.card{
+  border:1px solid var(--line);background:var(--surf);
+  display:flex;flex-direction:column;transition:border-color .16s;
+}
+.card:hover{border-color:var(--line-3)}
 .card.hidden{display:none}
-.chead{display:flex;gap:11px;align-items:flex-start}
-.tok{width:38px;height:38px;border-radius:7px;flex:none;display:grid;place-items:center;
-  font:600 14px/1 "IBM Plex Mono",monospace;border:1px solid var(--line-2);
-  background:var(--surf-3);color:var(--gold)}
-.chead .nm{font-size:16px;font-weight:600;letter-spacing:-.01em}
-.chead .tk{font:500 12px/1 "IBM Plex Mono",monospace;color:var(--fg-3);margin-top:3px}
-.chead .st{margin-left:auto;flex:none}
-
-/* status + attestation badges */
-.tag{display:inline-flex;align-items:center;gap:5px;
-  font:600 10px/1 "IBM Plex Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;
-  padding:5px 8px;border-radius:4px;border:1px solid transparent;white-space:nowrap}
-.tag.ok{background:var(--ok-bg);border-color:rgba(63,185,129,.35);color:var(--ok)}
-.tag.wait{background:var(--wait-bg);border-color:rgba(212,160,60,.35);color:var(--wait)}
-.tag.bad{background:var(--bad-bg);border-color:rgba(221,95,82,.35);color:var(--bad)}
-.tag.info{background:var(--info-bg);border-color:rgba(91,147,212,.35);color:var(--info)}
-.tag.off{background:var(--surf-3);border-color:var(--line-2);color:var(--fg-3)}
-.tag .d{width:5px;height:5px;border-radius:50%;background:currentColor}
-
-.atts{display:flex;gap:6px;flex-wrap:wrap}
-.att{display:inline-flex;align-items:center;gap:6px;font:500 11px/1 "IBM Plex Sans",sans-serif;
-  padding:6px 9px;border-radius:5px;border:1px solid var(--line-2);
-  background:var(--surf-2);color:var(--fg-2);cursor:pointer;transition:.15s}
-.att:hover{border-color:var(--fg-3);color:var(--fg)}
-.att svg{flex:none}
-.att.signed{border-color:rgba(63,185,129,.4);color:var(--ok);background:var(--ok-bg)}
-.att.pending{border-color:rgba(212,160,60,.3);color:var(--wait);background:var(--wait-bg)}
-.att.none{opacity:.55}
+.card-h{display:flex;align-items:flex-start;gap:13px;padding:19px 19px 15px;min-height:92px}
+.card-mk{
+  width:40px;height:40px;flex:none;border:1px solid var(--line-2);border-radius:3px;
+  display:grid;place-items:center;font:500 15px/1 var(--serif);color:var(--gold);
+  background:var(--surf-2);
+}
+.card-h .t{flex:1;min-width:0}
+.card-h h3{margin:0 0 4px;font-size:15.5px}
+.card-h .sub{font:400 11.5px/1.3 var(--mono);letter-spacing:.05em;color:var(--fg-3)}
+.card-m{border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr}
+.card-m > div{padding:13px 19px;border-top:1px solid var(--line);min-height:74px}
+.card-m > div:nth-child(1),.card-m > div:nth-child(2){border-top:0}
+.card-m > div:nth-child(odd){border-right:1px solid var(--line)}
+.card-m .k{font:400 10.5px/1 var(--mono);letter-spacing:.11em;text-transform:uppercase;
+  color:var(--fg-3);margin:0 0 6px}
+.card-m .v{font:500 15px/1 var(--mono);letter-spacing:-.01em;color:var(--fg);
+  font-variant-numeric:tabular-nums}
+.card-m .v.ok{color:var(--ok)} .card-m .v.bad{color:var(--bad)} .card-m .v.wait{color:var(--wait)}
+.card-f{padding:14px 19px;border-top:1px solid var(--line);margin-top:auto;
+  display:flex;align-items:center;gap:10px;justify-content:space-between}
 
 /* score meter */
-.scorerow{display:flex;align-items:center;gap:11px}
-.sbar{flex:1;height:6px;background:var(--surf-3);border-radius:3px;overflow:hidden;position:relative}
-.sbar i{display:block;height:100%;border-radius:3px;background:var(--gold)}
-.sbar.pass i{background:var(--ok)}
-.sbar.fail i{background:var(--bad)}
-.sbar::after{content:"";position:absolute;top:-2px;bottom:-2px;left:80%;width:1px;
-  background:var(--fg-3)}
-.sval{font:600 13px/1 "IBM Plex Mono",monospace;min-width:54px;text-align:right}
-.cmeta{display:flex;gap:14px;font:400 12px/1 "IBM Plex Mono",monospace;color:var(--fg-3);
-  border-top:1px solid var(--line);padding-top:11px;flex-wrap:wrap}
-.cmeta b{color:var(--fg-2);font-weight:500}
+.meter{height:3px;background:var(--surf-3);border-radius:2px;overflow:hidden;margin:8px 0 0}
+.meter i{display:block;height:100%;background:var(--gold);border-radius:2px}
+.meter i.ok{background:var(--ok)} .meter i.bad{background:var(--bad)}
 
-/* ── the empty truth ─────────────────────────────────── */
-.truth{border:1px solid var(--line);border-radius:8px;background:var(--surf);
-  padding:30px 26px;text-align:center;margin-top:14px}
-.truth h3{font-size:19px;margin-bottom:8px}
-.truth p{color:var(--fg-2);font-size:14.5px;margin:0 auto;max-width:56ch;line-height:1.6}
+/* ── readiness score (the Legion Score analogue) ── */
+.score-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(28px,5vw,56px);align-items:start}
+.comp{border:1px solid var(--line);background:var(--surf)}
+.comp-row{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:flex-start}
+.comp-row:last-child{border-bottom:0}
+.comp-row .w{font:400 22px/1 var(--mono);color:var(--gold);flex:none;width:44px;
+  letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.comp-row .b{flex:1;min-width:0}
+.comp-row h4{margin:0 0 5px}
+.comp-row p{font-size:13.5px;margin:0;color:var(--fg-3)}
+.comp-tot{padding:15px 20px;background:var(--surf-2);border-top:1px solid var(--line-2);
+  display:flex;justify-content:space-between;align-items:baseline;gap:18px;
+  font:500 10.5px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3)}
+.comp-tot b{font:500 14px/1.35 var(--sans);color:var(--fg);letter-spacing:0;
+  text-transform:none;text-align:right}
+.plate{margin:34px 0 0;padding:0;max-width:280px}
+.plate svg{width:100%;height:auto;display:block;opacity:.9}
+.plate figcaption{font:400 12.5px/1.6 var(--sans);color:var(--fg-3);margin:14px 0 0;max-width:34ch}
+.comp-tot b.fig{font-family:var(--mono);font-size:17px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 
-/* ── deal page ───────────────────────────────────────── */
-.deal{display:grid;grid-template-columns:1fr;gap:18px;margin-top:20px}
-@media(min-width:960px){.deal{grid-template-columns:1fr 352px;align-items:start}}
-.panel{border:1px solid var(--line);border-radius:8px;background:var(--surf);overflow:hidden}
-.panel > h3{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-2);
-  padding:14px 18px;border-bottom:1px solid var(--line);background:var(--surf-2);
-  font-family:"IBM Plex Mono",monospace;font-weight:500}
-.panel .body{padding:18px}
-.panel + .panel{margin-top:14px}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:11px 18px;border-bottom:1px solid var(--line)}
-th{font:500 10.5px/1 "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
-  color:var(--fg-3);background:var(--surf-2)}
-tr:last-child td{border-bottom:0}
-td.r{text-align:right;font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
-td .ev{font:500 9.5px/1 "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
-  color:var(--fg-3);border:1px solid var(--line-2);padding:3px 6px;border-radius:3px;
-  margin-left:8px}
+/* ── gates table ── */
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{
+  font:500 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;
+  color:var(--fg-3);text-align:left;padding:11px 13px;border-bottom:1px solid var(--line-2);
+  white-space:nowrap;
+}
+.tbl td{padding:12px 13px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--fg-2)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.n{font-family:var(--mono);color:var(--fg-3);width:30px;font-variant-numeric:tabular-nums}
+.tbl td.r{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--fg)}
+.tbl td b{color:var(--fg)}
+.tbl-wrap{border:1px solid var(--line);background:var(--surf);overflow-x:auto}
 
-.gaterow{display:flex;align-items:center;gap:11px;padding:12px 18px;
-  border-bottom:1px solid var(--line);font-size:14px}
-.gaterow:last-child{border-bottom:0}
-.gaterow .ic{width:17px;height:17px;border-radius:50%;flex:none;display:grid;place-items:center;
-  font:600 10px/1 "IBM Plex Mono",monospace}
-.gaterow.p .ic{background:var(--ok-bg);color:var(--ok);border:1px solid rgba(63,185,129,.4)}
-.gaterow.f .ic{background:var(--bad-bg);color:var(--bad);border:1px solid rgba(221,95,82,.4)}
-.gaterow.w .ic{background:var(--wait-bg);color:var(--wait);border:1px solid rgba(212,160,60,.4)}
-.gaterow .pts{margin-left:auto;font:500 12px/1 "IBM Plex Mono",monospace;color:var(--fg-3)}
+/* ── FAQ accordion ── */
+.faq{border:1px solid var(--line);background:var(--surf)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq details:last-child{border-bottom:0}
+.faq summary{
+  padding:19px 22px;cursor:pointer;list-style:none;display:flex;gap:16px;align-items:center;
+  font:400 16px/1.35 var(--sans);letter-spacing:-.015em;color:var(--fg);
+  transition:background .14s;
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{background:var(--surf-2)}
+.faq summary::after{
+  content:"+";margin-left:auto;font:400 20px/1 var(--mono);color:var(--gold);flex:none;
+  transition:transform .18s;
+}
+.faq details[open] summary::after{content:"\2212"}
+.faq .a{padding:0 22px 20px 54px}
+.faq .a p{font-size:14.5px;margin:0 0 11px}
+.faq .a p:last-child{margin:0}
+.faq summary .qn{font:500 11px/1 var(--mono);color:var(--fg-3);flex:none;letter-spacing:.06em}
 
-/* right rail */
-.rail{position:sticky;top:74px}
-.rail .big{font-size:34px;font-weight:600;letter-spacing:-.02em}
-.kv{display:flex;justify-content:space-between;gap:14px;padding:10px 0;
-  border-bottom:1px solid var(--line);font-size:13.5px}
-.kv:last-of-type{border-bottom:0}
+/* ── callout ── */
+.callout{
+  border:1px solid var(--line-2);border-left:2px solid var(--gold);
+  background:var(--surf-2);padding:15px 18px;margin:0 0 16px;
+  font-size:14px;line-height:1.6;color:var(--fg-2);
+}
+.callout b{color:var(--fg)}
+.callout.warn{border-left-color:var(--bad)}
+
+/* ── footer ── */
+footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40px,6vw,64px) 0 32px}
+.fcols{display:grid;grid-template-columns:1.5fr repeat(4,1fr);gap:clamp(20px,3vw,36px);
+  padding-bottom:34px;border-bottom:1px solid var(--line)}
+.fcol h5{font:500 10.5px/1 var(--mono);letter-spacing:.17em;text-transform:uppercase;
+  color:var(--fg-3);margin:0 0 15px}
+.fcol a,.fcol span{display:block;font-size:13.5px;color:var(--fg-2);text-decoration:none;
+  padding:4px 0;transition:color .14s}
+.fcol a:hover{color:var(--fg)}
+.fcol span{color:var(--fg-3)}
+.fcol span::after{content:" — not yet";font-family:var(--mono);font-size:10.5px;letter-spacing:.06em}
+.fbrand p{font-size:13px;color:var(--fg-3);margin:14px 0 0;max-width:38ch}
+.fdisc{padding-top:26px;font-size:12.5px;line-height:1.75;color:var(--fg-3);max-width:none}
+.fdisc b{color:var(--fg-2);font-weight:500}
+.fbot{padding-top:20px;margin-top:20px;border-top:1px solid var(--line);
+  display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;
+  font:400 11.5px/1.6 var(--mono);letter-spacing:.05em;color:var(--fg-3)}
+
+/* ── deal page / panels ── */
+.panel{border:1px solid var(--line);background:var(--surf);padding:clamp(20px,2.8vw,30px);margin:0 0 16px}
+.panel > h3{display:flex;align-items:center;gap:11px;margin:0 0 18px;
+  font:500 11px/1 var(--mono);letter-spacing:.17em;text-transform:uppercase;color:var(--fg-3)}
+.panel > h3::after{content:"";flex:1;height:1px;background:var(--line)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:9px 20px;font-size:13.5px}
 .kv .k{color:var(--fg-3)}
-.kv .v{font-family:"IBM Plex Mono",monospace;text-align:right}
-.disc{font-size:12px;line-height:1.6;color:var(--fg-3);border-top:1px solid var(--line);
-  margin-top:14px;padding-top:13px}
+.kv .v{font-family:var(--mono);text-align:right;color:var(--fg);font-variant-numeric:tabular-nums}
+.att{display:grid;gap:9px}
+.att-row{display:flex;align-items:center;gap:13px;padding:13px 15px;border:1px solid var(--line);
+  background:var(--surf-2);border-radius:3px}
+.att-row .t{flex:1;min-width:0}
+.att-row .t b{display:block;font-size:14px;font-weight:500;letter-spacing:0}
+.att-row .t i{font-style:normal;font-size:12.5px;color:var(--fg-3)}
+.att-row.absent{opacity:.62}
 
-/* ── modal ───────────────────────────────────────────── */
-.scrim{position:fixed;inset:0;background:rgba(3,4,8,.82);backdrop-filter:blur(5px);
-  z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
-.scrim.on{display:flex}
-.modal{background:var(--surf);border:1px solid var(--line-2);border-radius:11px;
-  width:100%;max-width:520px;max-height:92vh;overflow:auto}
-.mhead{display:flex;align-items:center;gap:12px;padding:17px 20px;
-  border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surf);z-index:2}
-.mhead h3{font-size:16px}
-.mhead .x{margin-left:auto;background:none;border:0;color:var(--fg-3);font-size:22px;
-  cursor:pointer;line-height:1;padding:0 4px}
-.mhead .x:hover{color:var(--fg)}
-.steps{display:flex;gap:0;padding:0 20px;border-bottom:1px solid var(--line);
-  background:var(--surf-2)}
-.stp{flex:1;padding:12px 4px;text-align:center;font:500 10.5px/1.3 "IBM Plex Mono",monospace;
-  letter-spacing:.06em;color:var(--fg-3);border-bottom:2px solid transparent}
+/* ── signing modal ── */
+.scrim{
+  position:fixed;inset:0;z-index:90;background:rgba(3,4,8,.86);
+  backdrop-filter:blur(5px);display:none;place-items:center;padding:20px;
+}
+.scrim.on{display:grid}
+.modal{
+  width:min(600px,100%);max-height:90vh;display:flex;flex-direction:column;
+  background:var(--bg);border:1px solid var(--line-2);border-radius:4px;
+  box-shadow:0 40px 90px rgba(0,0,0,.6);
+}
+.mhead{display:flex;align-items:center;gap:14px;padding:18px 22px;border-bottom:1px solid var(--line)}
+.mhead h3{margin:0;font:500 11px/1 var(--mono);letter-spacing:.17em;text-transform:uppercase;color:var(--fg-3)}
+.x{margin-left:auto;background:none;border:0;color:var(--fg-3);font-size:24px;line-height:1;
+  cursor:pointer;padding:0 2px;transition:color .14s}
+.x:hover{color:var(--fg)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+.stp{
+  font:500 10.5px/1 var(--mono);letter-spacing:.07em;padding:12px 6px;text-align:center;
+  color:var(--fg-3);border-right:1px solid var(--line);border-bottom:2px solid transparent;
+}
+.stp:last-child{border-right:0}
 .stp.on{color:var(--gold);border-bottom-color:var(--gold)}
 .stp.done{color:var(--ok)}
-.mbody{padding:22px 20px}
-.mbody h4{font-size:17px;margin-bottom:8px}
-.mbody p{color:var(--fg-2);font-size:14px;line-height:1.6;margin:0 0 14px}
-.mbody p:last-child{margin-bottom:0}
-.qrbox{display:grid;place-items:center;padding:18px;background:#fff;border-radius:8px;
-  margin:4px auto 14px;width:fit-content}
+.mbody{padding:24px 22px;overflow-y:auto;flex:1}
+.mbody h4{font-size:19px;font-weight:400;letter-spacing:-.022em;margin:0 0 14px;color:var(--fg)}
+.mbody p{font-size:14px}
+.mbody table{width:100%;border-collapse:collapse;font-size:13.5px;margin:0}
+.mbody table td{padding:9px 0;border-bottom:1px solid var(--line);color:var(--fg-2)}
+.mbody table td.r{text-align:right;font-family:var(--mono);color:var(--fg)}
+.mbody table tr:last-child td{border-bottom:0}
+.qrbox{background:#fff;padding:14px;border-radius:3px;width:fit-content;margin:0 auto 10px}
 .qrbox canvas{display:block;image-rendering:pixelated}
-.qrcap{text-align:center;font:400 11.5px/1.6 "IBM Plex Mono",monospace;color:var(--fg-3);
-  margin-bottom:16px;word-break:break-all}
-.mfoot{display:flex;gap:10px;padding:16px 20px;border-top:1px solid var(--line);
-  background:var(--surf-2)}
-.mfoot .sp{margin-left:auto}
-.callout{border-left:2px solid var(--gold);background:var(--surf-2);padding:12px 14px;
-  font-size:13.5px;color:var(--fg-2);line-height:1.6;margin:0 0 14px}
-.callout b{color:var(--fg)}
+.qrcap{font:400 11px/1.5 var(--mono);letter-spacing:.05em;color:var(--fg-3);
+  text-align:center;margin:0 0 18px}
+.mfoot{display:flex;align-items:center;gap:10px;padding:16px 22px;border-top:1px solid var(--line)}
+.mfoot .sp{flex:1}
 
-footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 44px;
-  font-size:12.5px;color:var(--fg-3)}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ── misc ── */
+.hr-lbl{display:flex;align-items:center;gap:14px;margin:0 0 26px}
+.hr-lbl span{font:500 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--fg-3)}
+.hr-lbl::after{content:"";flex:1;height:1px;background:var(--line)}
+.sec-head{margin:0 0 clamp(26px,4vw,42px);max-width:72ch}
+.sec-head p{margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,4vw,46px)}
+.cta-band{text-align:center;padding:clamp(56px,9vw,110px) 0}
+.cta-band h2{max-width:22ch;margin-inline:auto}
+.cta-band .btnrow{justify-content:center;margin-top:26px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ── responsive ── */
+@media (max-width:1000px){
+  .hero-grid{grid-template-columns:1fr;gap:34px}
+  .hero-art{max-width:460px}
+  .score-grid{grid-template-columns:1fr}
+  .fcols{grid-template-columns:1fr 1fr 1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat:nth-child(2){border-right:0}
+  .stat:nth-child(3),.stat:nth-child(4){border-top:1px solid var(--line)}
+}
+@media (max-width:760px){
+  .triad{grid-template-columns:1fr}
+  .split{grid-template-columns:1fr}
+  .split > div + div{border-left:0;border-top:1px solid var(--line)}
+  .two{grid-template-columns:1fr}
+  nav{display:none}
+  nav.m{display:flex;position:fixed;inset:62px 0 auto;background:var(--bg);
+    border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;padding:8px;gap:2px}
+  nav.m a{padding:13px 14px;font-size:15px}
+  .navsep{display:none}
+  .burger{display:grid !important}
+  .faq .a{padding-left:22px}
+}
+@media (max-width:560px){
+  .fcols{grid-template-columns:1fr 1fr}
+  .stats{grid-template-columns:1fr}
+  .stat{border-right:0;border-top:1px solid var(--line)}
+  .stat:first-child{border-top:0}
+}
+.burger{display:none;width:34px;height:34px;place-items:center;background:none;
+  border:1px solid var(--line-2);border-radius:3px;cursor:pointer;margin-left:auto}
+.burger svg{width:16px;height:16px}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;scroll-behavior:auto}}
 </style>
 </head>
 <body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="page">
 
-<div class="preview"><div class="wrap">
-  <b>PREVIEW</b>
-  <span>This is the launchpad interface, not a live venue. No project has been reviewed, nothing has been deployed, and every project shown below is a worked example, labelled as one.</span>
+<!-- ══════════ announcement bar ══════════ -->
+<div class="annc"><div class="wrap">
+  <span class="dot"></span>
+  <span>Preview interface &mdash; <b>no project has launched</b></span>
+  <span class="sep">&middot;</span>
+  <span>our own readiness score: <b>30/100</b></span>
 </div></div>
 
-<header class="topbar"><div class="wrap topin">
-  <div class="brand"><span class="mk">M</span><b>Medici</b></div>
-  <nav class="main">
-    <a href="#" class="on">Launchpad</a>
-    <a href="index.html">About</a>
+<!-- ══════════ nav ══════════ -->
+<header><div class="wrap">
+  <a class="brand" href="#top">
+    <svg class="mk" viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="16" cy="16" r="15" fill="none" stroke="var(--line-3)" stroke-width="1"/>
+      <circle cx="16" cy="6.6" r="3.1" fill="var(--gold)"/>
+      <circle cx="8.2" cy="12.4" r="3.1" fill="var(--gold)" opacity=".82"/>
+      <circle cx="23.8" cy="12.4" r="3.1" fill="var(--gold)" opacity=".82"/>
+      <circle cx="8.2" cy="20.6" r="3.1" fill="var(--gold)" opacity=".64"/>
+      <circle cx="23.8" cy="20.6" r="3.1" fill="var(--gold)" opacity=".64"/>
+      <circle cx="16" cy="26" r="3.1" fill="var(--gold)" opacity=".46"/>
+    </svg>
+    <b>Medici</b>
+    <span>PREVIEW</span>
+  </a>
+  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+      <path d="M1 4h14M1 8h14M1 12h14"/>
+    </svg>
+  </button>
+  <nav id="nav">
+    <a href="#projects" class="on">Projects</a>
+    <a href="#score">Readiness Score</a>
+    <a href="#for-projects">For projects</a>
+    <a href="#risk">Risk</a>
+    <a href="#faq">FAQ</a>
+    <span class="navsep"></span>
+    <a href="index.html">The case</a>
     <a href="console.html">Test console</a>
+    <a class="btn gold" href="#score" style="margin-left:8px">Score a project</a>
   </nav>
-  <span class="sp"></span>
-  <span class="netpill" id="netpill">
-    <span class="led"></span>
-    <span>WOTS+ / SHA-256</span><span class="sep">·</span><b>devnet</b>
-    <span class="sep">·</span><span>unaudited</span>
-  </span>
-  <button class="btn sm" id="openSign">Signing flow</button>
 </div></header>
 
-<main class="wrap">
+<a id="top"></a>
 
-<div class="phead">
-  <h1>Launchpad</h1>
-  <p>Every project carries the same ten checks, the same evidence tags, and a named human signature or none at all. Attestations link to the signature that backs them &mdash; or show you plainly that there isn't one yet.</p>
-</div>
-
-<div class="stats">
-  <div class="stat"><div class="k">Projects reviewed</div><div class="v dim num">0</div>
-    <div class="sub">Reviews open after the audit</div></div>
-  <div class="stat"><div class="k">Graduated</div><div class="v dim num">0</div>
-    <div class="sub">80+ and all ten gates</div></div>
-  <div class="stat"><div class="k">Refused</div><div class="v dim num">0</div>
-    <div class="sub">Published with consent</div></div>
-  <div class="stat"><div class="k">Our own score</div><div class="v num" style="color:var(--wait)">30<span style="font-size:16px;color:var(--fg-3)">/100</span></div>
-    <div class="sub"><a href="index.html#ourscore">See the breakdown</a></div></div>
-</div>
-
-<div class="filters">
-  <button class="fchip on" data-f="all">All <span class="n" id="n-all">0</span></button>
-  <button class="fchip" data-f="review">In review <span class="n" id="n-review">0</span></button>
-  <button class="fchip" data-f="graduated">Graduated <span class="n" id="n-graduated">0</span></button>
-  <button class="fchip" data-f="refused">Refused <span class="n" id="n-refused">0</span></button>
-  <span class="sp"></span>
-  <span class="hint">Worked examples &mdash; no live projects</span>
-</div>
-
-<div class="grid" id="grid"></div>
-
-<div class="truth">
-  <h3>There are no real projects here yet.</h3>
-  <p>The cards above are worked examples showing what a listing will look like, including one that fails. Applications open once an outside auditor has reviewed the vault &mdash; not before, and we will publish the audit either way.</p>
-</div>
-
-<!-- ── deal page ─────────────────────────────────────── -->
-<div class="phead" style="margin-top:44px">
-  <h1>Deal page <span class="tag info" style="vertical-align:middle;margin-left:8px"><span class="d"></span>Example</span></h1>
-  <p>What a listing looks like in full. Every figure below is invented for the example; the structure, the evidence tags and the attestation states are the real design.</p>
-</div>
-
-<div class="deal">
-  <div>
-    <div class="panel">
-      <h3>Attestations</h3>
-      <div class="body">
-        <div class="atts" style="margin-bottom:14px">
-          <button class="att signed" data-att="review">
-            <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M6.2 11.4 3 8.2l1.1-1.1 2.1 2.1 5.6-5.6L13 4.7z"/></svg>
-            Readiness review signed</button>
-          <button class="att pending" data-att="audit">
-            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6"/><path d="M8 5v3.4l2 1.2"/></svg>
-            Code audit pending</button>
-          <button class="att none" data-att="legal">
-            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4l8 8M12 4l-8 8"/></svg>
-            No legal opinion</button>
-        </div>
-        <p style="font-size:13.5px;color:var(--fg-3);line-height:1.6;margin:0">
-          Each badge links to the signature behind it. A badge with no signature says so and stays grey &mdash; it never quietly disappears, because an absent attestation is information.
-        </p>
+<!-- ══════════ hero ══════════ -->
+<div class="hero"><div class="wrap">
+  <div class="hero-grid">
+    <div>
+      <p class="eyebrow">Post-quantum token launchpad</p>
+      <h1>Launch on <em>hard math.</em></h1>
+      <p class="lead">Pass the gates, earn the credential. Ten published checks, keys that sign offline, and signatures a quantum computer cannot forge.</p>
+      <div class="btnrow">
+        <a class="btn gold lg" href="#score">Score a project</a>
+        <button class="btn lg" id="openSign">See the signing flow</button>
+      </div>
+      <div style="margin-top:26px">
+        <span class="pill">
+          <span class="led wait"></span>
+          <b>W-OTS+ / SHA-256</b><span class="d">&middot;</span>devnet<span class="d">&middot;</span>unaudited
+        </span>
       </div>
     </div>
-
-    <div class="panel">
-      <h3>The ten gates</h3>
-      <div id="gatelist"></div>
-    </div>
-
-    <div class="panel">
-      <h3>Token</h3>
-      <table>
-        <tr><th>Item</th><th style="text-align:right">Value</th></tr>
-        <tr><td>Supply</td><td class="r">1,000,000,000</td></tr>
-        <tr><td>Pool allocation</td><td class="r">80.0%</td></tr>
-        <tr><td>Team <span class="ev">vesting on-chain</span></td><td class="r">12.0%</td></tr>
-        <tr><td>Treasury <span class="ev">in vault</span></td><td class="r">8.0%</td></tr>
-        <tr><td>Pre-sale</td><td class="r" style="color:var(--ok)">None</td></tr>
-        <tr><td>Top 10 holders</td><td class="r">28.4%</td></tr>
-      </table>
-    </div>
-
-    <div class="panel">
-      <h3>Vesting</h3>
-      <table>
-        <tr><th>Tranche</th><th>Cliff</th><th style="text-align:right">Release</th></tr>
-        <tr><td>Team</td><td>12 months</td><td class="r">36 months, linear</td></tr>
-        <tr><td>Treasury</td><td>None</td><td class="r">Multisig, 48h time lock</td></tr>
-        <tr><td>Liquidity</td><td colspan="2" class="r" style="color:var(--ok)">Locked, verified on-chain</td></tr>
-      </table>
-    </div>
-
-    <div class="panel">
-      <h3>Keys</h3>
-      <table>
-        <tr><th>Authority</th><th>Held by</th><th style="text-align:right">Scheme</th></tr>
-        <tr><td>Mint</td><td>Revoked</td><td class="r" style="color:var(--ok)">n/a</td></tr>
-        <tr><td>Freeze</td><td>Revoked</td><td class="r" style="color:var(--ok)">n/a</td></tr>
-        <tr><td>Program upgrade</td><td>Medici vault</td><td class="r" style="color:var(--gold)">WOTS+ / SHA-256</td></tr>
-        <tr><td>Treasury</td><td>Medici vault</td><td class="r" style="color:var(--gold)">WOTS+ / SHA-256</td></tr>
-      </table>
+    <div class="hero-art" id="heroArt">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="t t-d" font-family="Cardo, 'EB Garamond', 'Times New Roman', Georgia, serif">
+  <title id="t">Palle in orbit — the Medici arms as an orbital diagram</title>
+  <desc id="t-d">The six Medici palle arranged one, two, two, one and set on six concentric elliptical tracks about a common focus; the uppermost bears the Florentine lily.</desc>
+  <defs><radialGradient id="sph" cx="36%" cy="30%" r="78%"><stop offset="0" stop-color="var(--gold, #c9a356)" stop-opacity="0.30"/><stop offset="0.62" stop-color="var(--gold, #c9a356)" stop-opacity="0.15"/><stop offset="1" stop-color="var(--gold, #c9a356)" stop-opacity="0.06"/></radialGradient></defs>
+  <g fill="none" stroke="var(--line, #1f2533)">
+  <rect x="9" y="9" width="622" height="402" stroke-width="1.2"/>
+  <rect x="15.5" y="15.5" width="609" height="389" stroke-width="0.7"/>
+  </g>
+  <path d="M15.5 28.5L15.5 15.5L28.5 15.5M624.5 28.5L624.5 15.5L611.5 15.5M15.5 391.5L15.5 404.5L28.5 404.5M624.5 391.5L624.5 404.5L611.5 404.5" fill="none" stroke="var(--gold, #c9a356)" stroke-width="1.1" opacity="0.75"/>
+  <path d="M164 60H436C436 172 404 268 300 338C196 268 164 172 164 60Z" fill="none" stroke="var(--fg3, #636b7d)" stroke-width="1" opacity="0.17"/>
+  <ellipse cx="300" cy="196" rx="245" ry="98" fill="none" stroke="var(--fg3, #636b7d)" stroke-width="0.9" opacity="0.85"/>
+  <path d="M545 196L552.5 196M512.18 245L514.74 248.7M422.5 280.87L423.51 285.26M300 294L300 301.5M177.5 280.87L176.49 285.26M87.82 245L85.26 248.7M55 196L47.5 196M87.82 147L85.26 143.3M177.5 111.13L176.49 106.74M300 98L300 90.5M422.5 111.13L423.51 106.74M512.18 147L514.74 143.3" fill="none" stroke="var(--fg3, #636b7d)" stroke-width="0.7" opacity="0.6"/>
+  <ellipse cx="300" cy="196" rx="165" ry="100" fill="none" stroke="var(--fg3, #636b7d)" stroke-width="0.9" opacity="0.85"/>
+  <path d="M465 196L472.5 196M442.89 246L446.15 249.1M382.5 282.6L383.99 286.85M300 296L300 303.5M217.5 282.6L216.01 286.85M157.11 246L153.85 249.1M135 196L127.5 196M157.11 146L153.85 142.9M217.5 109.4L216.01 105.15M300 96L300 88.5M382.5 109.4L383.99 105.15M442.89 146L446.15 142.9" fill="none" stroke="var(--fg3, #636b7d)" stroke-width="0.7" opacity="0.6"/>
+  <ellipse cx="300" cy="196" rx="130" ry="55" fill="none" stroke="var(--fg3, #636b7d)" stroke-width="0.9" opacity="0.85"/>
+  <path d="M430 196L437.5 196M412.58 223.5L415.24 227.13M365 243.63L366.07 248M300 251L300 258.5M235 243.63L233.93 248M187.42 223.5L184.76 227.13M170 196L162.5 196M187.42 168.5L184.76 164.87M235 148.37L233.93 144M300 141L300 133.5M365 148.37L366.07 144M412.58 168.5L415.24 164.87" fill="none" stroke="var(--fg3, #636b7d)" stroke-width="0.7" opacity="0.6"/>
+  <ellipse cx="300" cy="196" rx="108" ry="63.61" fill="none" stroke="var(--fg3, #636b7d)" stroke-width="0.9" opacity="0.85"/>
+  <path d="M408 196L415.5 196M393.53 227.81L396.74 230.96M354 251.09L355.45 255.35M300 259.61L300 267.11M246 251.09L244.55 255.35M206.47 227.81L203.26 230.96M192 196L184.5 196M206.47 164.19L203.26 161.04M246 140.91L244.55 136.65M300 132.39L300 124.89M354 140.91L355.45 136.65M393.53 164.19L396.74 161.04" fill="none" stroke="var(--fg3, #636b7d)" stroke-width="0.7" opacity="0.6"/>
+  <ellipse cx="300" cy="196" rx="100" ry="39.93" fill="none" stroke="var(--fg3, #636b7d)" stroke-width="0.9" opacity="0.85"/>
+  <path d="M400 196L407.5 196M386.6 215.97L389.16 219.67M350 230.58L351.01 234.97M300 235.93L300 243.43M250 230.58L248.99 234.97M213.4 215.97L210.84 219.67M200 196L192.5 196M213.4 176.03L210.84 172.33M250 161.42L248.99 157.03M300 156.07L300 148.57M350 161.42L351.01 157.03M386.6 176.03L389.16 172.33" fill="none" stroke="var(--fg3, #636b7d)" stroke-width="0.7" opacity="0.6"/>
+  <ellipse cx="300" cy="196" rx="86" ry="46.79" fill="none" stroke="var(--fg3, #636b7d)" stroke-width="0.9" opacity="0.85"/>
+  <path d="M386 196L393.5 196M374.48 219.4L377.56 222.67M343 236.52L344.35 240.82M300 242.79L300 250.29M257 236.52L255.65 240.82M225.52 219.4L222.44 222.67M214 196L206.5 196M225.52 172.6L222.44 169.33M257 155.48L255.65 151.18M300 149.21L300 141.71M343 155.48L344.35 151.18M374.48 172.6L377.56 169.33" fill="none" stroke="var(--fg3, #636b7d)" stroke-width="0.7" opacity="0.6"/>
+  <ellipse cx="300" cy="196" rx="256" ry="109" fill="none" stroke="var(--line, #1f2533)" stroke-width="0.9"/>
+  <path d="M545 196L556 196M552.09 204.9L555.03 205.5M546.57 212.63L552.11 214.93M544.74 222.61L547.28 224.21M536 229.38L540.56 233.28M529.99 239.85L532.01 242.07M515.17 241.65L521.7 250.5M508.14 255.96L509.7 258.52M493.39 260.71L496.11 266.06M479.84 270.31L481.02 273.07M462.53 273.85L464.55 279.5M445.98 282.41L446.84 285.29M425.37 279.71L428 290.4M407.61 291.84L408.19 294.79M386.64 292.5L387.56 298.43M365.92 298.31L366.26 301.29M344 297.36L344.45 303.34M322.2 301.59L322.31 304.59M300 294L300 305M277.8 301.59L277.69 304.59M256 297.36L255.55 303.34M234.08 298.31L233.74 301.29M213.36 292.5L212.44 298.43M192.39 291.84L191.81 294.79M174.63 279.71L172 290.4M154.02 282.41L153.16 285.29M137.47 273.85L135.45 279.5M120.16 270.31L118.98 273.07M106.61 260.71L103.89 266.06M91.86 255.96L90.3 258.52M84.83 241.65L78.3 250.5M70.01 239.85L67.99 242.07M64 229.38L59.44 233.28M55.26 222.61L52.72 224.21M53.43 212.63L47.89 214.93M47.91 204.9L44.97 205.5M55 196L44 196M47.91 187.1L44.97 186.5M53.43 179.37L47.89 177.07M55.26 169.39L52.72 167.79M64 162.62L59.44 158.72M70.01 152.15L67.99 149.93M84.83 150.35L78.3 141.5M91.86 136.04L90.3 133.48M106.61 131.29L103.89 125.94M120.16 121.69L118.98 118.93M137.47 118.15L135.45 112.5M154.02 109.59L153.16 106.71M174.63 112.29L172 101.6M192.39 100.16L191.81 97.21M213.36 99.5L212.44 93.57M234.08 93.69L233.74 90.71M256 94.64L255.55 88.66M277.8 90.41L277.69 87.41M300 98L300 87M322.2 90.41L322.31 87.41M344 94.64L344.45 88.66M365.92 93.69L366.26 90.71M386.64 99.5L387.56 93.57M407.61 100.16L408.19 97.21M425.37 112.29L428 101.6M445.98 109.59L446.84 106.71M462.53 118.15L464.55 112.5M479.84 121.69L481.02 118.93M493.39 131.29L496.11 125.94M508.14 136.04L509.7 133.48M515.17 150.35L521.7 141.5M529.99 152.15L532.01 149.93M536 162.62L540.56 158.72M544.74 169.39L547.28 167.79M546.57 179.37L552.11 177.07M552.09 187.1L555.03 186.5" fill="none" stroke="var(--fg3, #636b7d)" stroke-width="0.6" opacity="0.55"/>
+  <path d="M300 179L300 132M285.19 187.65L245.52 165.27M314.81 187.65L354.48 165.27M284.52 203.03L256.76 215.65M315.48 203.03L343.24 215.65M300 213L300 271" fill="none" stroke="var(--fg3, #636b7d)" stroke-width="0.7" stroke-dasharray="2 3.5" opacity="0.5"/>
+  <g stroke="var(--gold, #c9a356)" fill="none">
+  <circle cx="300" cy="196" r="14" stroke-width="0.7" stroke-dasharray="1.6 3" opacity="0.8"/>
+  <path d="M291 196H309M300 187V205" stroke-width="0.9"/>
+  <circle cx="300" cy="196" r="2.6" fill="var(--gold, #c9a356)" stroke="none"/>
+  </g>
+  <circle cx="300" cy="96" r="34" fill="url(#sph)" stroke="var(--gold, #c9a356)" stroke-width="2"/>
+    <circle cx="300" cy="96" r="38.5" fill="none" stroke="var(--gold, #c9a356)" stroke-width="0.9" opacity="0.6"/>
+    <path d="M330.72 93.85A30.8 30.8 0 0 1 298.93 126.78M326.59 100.69A27 27 0 0 1 305.61 122.41M321.01 105.35A23 23 0 0 1 310.08 116.67" fill="none" stroke="var(--goldHi, #e3c383)" stroke-width="0.75" opacity="0.4"/>
+  <circle cx="222" cy="152" r="25" fill="url(#sph)" stroke="var(--gold, #c9a356)" stroke-width="1.7"/>
+    <path d="M243.75 150.48A21.8 21.8 0 0 1 221.24 173.79M239.73 155.13A18 18 0 0 1 225.74 169.61M234.79 157.69A14 14 0 0 1 228.14 164.58" fill="none" stroke="var(--goldHi, #e3c383)" stroke-width="0.75" opacity="0.4"/>
+  <circle cx="378" cy="152" r="25" fill="url(#sph)" stroke="var(--gold, #c9a356)" stroke-width="1.7"/>
+    <path d="M399.75 150.48A21.8 21.8 0 0 1 377.24 173.79M395.73 155.13A18 18 0 0 1 381.74 169.61M390.79 157.69A14 14 0 0 1 384.14 164.58" fill="none" stroke="var(--goldHi, #e3c383)" stroke-width="0.75" opacity="0.4"/>
+  <circle cx="234" cy="226" r="23" fill="url(#sph)" stroke="var(--gold, #c9a356)" stroke-width="1.7"/>
+    <path d="M253.75 224.62A19.8 19.8 0 0 1 233.31 245.79M249.76 228.78A16 16 0 0 1 237.33 241.65M244.96 230.88A12 12 0 0 1 239.26 236.79" fill="none" stroke="var(--goldHi, #e3c383)" stroke-width="0.75" opacity="0.4"/>
+  <circle cx="366" cy="226" r="23" fill="url(#sph)" stroke="var(--gold, #c9a356)" stroke-width="1.7"/>
+    <path d="M385.75 224.62A19.8 19.8 0 0 1 365.31 245.79M381.76 228.78A16 16 0 0 1 369.33 241.65M376.96 230.88A12 12 0 0 1 371.26 236.79" fill="none" stroke="var(--goldHi, #e3c383)" stroke-width="0.75" opacity="0.4"/>
+  <circle cx="300" cy="294" r="21" fill="url(#sph)" stroke="var(--gold, #c9a356)" stroke-width="1.7"/>
+    <path d="M317.76 292.76A17.8 17.8 0 0 1 299.38 311.79M313.79 296.43A14 14 0 0 1 302.91 307.69M309.14 298.07A10 10 0 0 1 304.38 302.99" fill="none" stroke="var(--goldHi, #e3c383)" stroke-width="0.75" opacity="0.4"/>
+  <g transform="translate(278.75 70.5) scale(0.21)">
+    <g fill="var(--gold, #c9a356)" stroke="var(--goldHi, #e3c383)" stroke-width="0.8" stroke-linejoin="round">
+    <path d="M16 66C8 92 6 120 18 140C29 155 48 162 72 160C62 149 50 132 44 110C38 92 26 74 16 66Z"/>
+    <path d="M16 66C8 92 6 120 18 140C29 155 48 162 72 160C62 149 50 132 44 110C38 92 26 74 16 66Z" transform="translate(200,0) scale(-1,1)"/>
+    <g fill="var(--gold, #c9a356)" stroke="var(--goldHi, #e3c383)" stroke-width="0.8">
+    <ellipse cx="61" cy="104" rx="5.8" ry="10" transform="rotate(-36 61 104)"/>
+    <ellipse cx="139" cy="104" rx="5.8" ry="10" transform="rotate(36 139 104)"/>
+    </g>
+    <path d="M84 163C86 178 83 190 71 199C84 197 93 201 100 212C107 201 116 197 129 199C117 190 114 178 116 163Z"/>
+    <path d="M100 18C106 32 118 54 123 86C126 112 119 134 114 152L86 152C81 134 74 112 77 86C82 54 94 32 100 18Z"/>
+    <path d="M64 146H136C137.7 146 139 147.3 139 149V159C139 160.7 137.7 162 136 162H64C62.3 162 61 160.7 61 159V149C61 147.3 62.3 146 64 146Z"/>
+    </g>
+    <g fill="none" stroke="var(--goldHi, #e3c383)" stroke-width="1.52" stroke-linecap="round">
+    <path d="M88 145C82 132 76 122 66 112"/>
+    <path d="M88 145C82 132 76 122 66 112" transform="translate(200,0) scale(-1,1)"/>
+    </g>
+    <g fill="none" stroke="var(--void, #070910)" stroke-width="0" stroke-linecap="round" opacity="0.85">
+    <path d="M100 38C97 70 96 112 99 148"/>
+    <path d="M23 82C28 104 37 128 54 151"/>
+    <path d="M23 82C28 104 37 128 54 151" transform="translate(200,0) scale(-1,1)"/>
+    <path d="M68 150.5H132"/><path d="M68 157.5H132"/>
+    <path d="M100 168C98 180 97 192 99 204"/>
+    </g>
+  </g>
+  <text x="300" y="52.6" fill="var(--gold, #c9a356)" font-size="11" letter-spacing="1.4" text-anchor="middle" opacity="0.95">I</text>
+  <text x="188.9" y="136.93" fill="var(--gold, #c9a356)" font-size="11" letter-spacing="1.4" text-anchor="middle" opacity="0.95">II</text>
+  <text x="411.1" y="136.93" fill="var(--gold, #c9a356)" font-size="11" letter-spacing="1.4" text-anchor="middle" opacity="0.95">III</text>
+  <text x="201.23" y="244.5" fill="var(--gold, #c9a356)" font-size="11" letter-spacing="1.4" text-anchor="middle" opacity="0.95">IV</text>
+  <text x="398.77" y="244.5" fill="var(--gold, #c9a356)" font-size="11" letter-spacing="1.4" text-anchor="middle" opacity="0.95">V</text>
+  <text x="300" y="331.6" fill="var(--gold, #c9a356)" font-size="11" letter-spacing="1.4" text-anchor="middle" opacity="0.95">VI</text>
+  <text x="28" y="33" fill="var(--fg2, #9aa1b2)" font-size="10.5" letter-spacing="3.2">PALLÆ MEDICEÆ</text>
+  <text x="612" y="33" fill="var(--gold, #c9a356)" font-size="10.5" letter-spacing="3.2" text-anchor="end">TABVLA I</text>
+  <text x="28" y="396" fill="var(--fg2, #9aa1b2)" font-size="10.5" letter-spacing="3.2">SEX CORPORA · ORBIBVS CONCENTRICIS · I–VI</text>
+  <text x="612" y="396" fill="var(--fg3, #636b7d)" font-size="10.5" letter-spacing="3.2" text-anchor="end">FOCVS COMMVNIS</text>
+  <text x="320" y="200" fill="var(--gold, #c9a356)" font-size="8" letter-spacing="2" opacity="0.8">F</text>
+</svg>
     </div>
   </div>
+</div></div>
 
-  <aside>
-    <div class="rail">
-      <div class="panel">
-        <h3>Readiness</h3>
-        <div class="body">
-          <div class="big num" style="color:var(--ok)">86<span style="font-size:17px;color:var(--fg-3)">/100</span></div>
-          <div class="sbar pass" style="margin:13px 0 16px"><i style="width:86%"></i></div>
-          <div class="kv"><span class="k">Signing and keys</span><span class="v">31/35</span></div>
-          <div class="kv"><span class="k">Code, token, audits</span><span class="v">25/35</span></div>
-          <div class="kv"><span class="k">Quantum readiness</span><span class="v">30/30</span></div>
-          <div class="kv"><span class="k">Gates passed</span><span class="v" style="color:var(--ok)">10 / 10</span></div>
-          <div class="kv"><span class="k">Reviewed</span><span class="v">2026-11-28</span></div>
-          <div class="kv"><span class="k">Expires</span><span class="v">2027-05-28</span></div>
-          <div class="kv"><span class="k">Reviewer</span><span class="v">[Named human]</span></div>
-          <div class="disc">
-            This records checks that passed on a date. It is not a rating of the token, not a prediction, and not advice to buy. If a check stops passing, it is revoked.
-          </div>
+<!-- ══════════ built on ══════════ -->
+<div class="strip"><div class="wrap">
+  <p class="strip-l">Built on</p>
+  <div class="strip-items">
+    <div>SOLANA</div><div>ANCHOR</div><div>SHA&#8209;256</div>
+    <div>WINTERNITZ OTS</div><div>NIST&nbsp;FIPS&nbsp;205</div>
+  </div>
+  <p class="note">That row is what the code is built on, not who is behind it. <b>We have no investors, no partners and no backers</b>, and until we do there is nothing to put here. Most launchpads put logos in this slot; we would rather leave it honest.</p>
+</div></div>
+
+<!-- ══════════ two audiences ══════════ -->
+<section class="flush"><div class="wrap">
+  <div class="split">
+    <div>
+      <p class="who">For projects</p>
+      <h3>Get checked by someone whose checklist is public before you ask anyone for money.</h3>
+      <p style="margin:14px 0 0;font-size:14px">The ten gates are published in full. You can read them, fail them privately, fix what failed, and come back. Nothing is scored in secret.</p>
+    </div>
+    <div>
+      <p class="who">For holders</p>
+      <h3>Read the evidence behind a score instead of trusting a badge that means nothing.</h3>
+      <p style="margin:14px 0 0;font-size:14px">Every gate carries a tag saying how we know &mdash; observed, documented, or merely stated. A score with no evidence behind it is just a colour.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- ══════════ stats ══════════ -->
+<section><div class="wrap">
+  <div class="hr-lbl"><span>Where this actually stands</span></div>
+  <div class="stats">
+    <div class="stat"><p class="n">0</p><p class="l">Projects launched</p><p class="s">none, ever</p></div>
+    <div class="stat"><p class="n">0</p><p class="l">Capital raised</p><p class="s">we take none</p></div>
+    <div class="stat"><p class="n">0</p><p class="l">Outside audits</p><p class="s">unfunded</p></div>
+    <div class="stat hl"><p class="n">30<span style="font-size:.5em;color:var(--fg-3)">/100</span></p><p class="l">Our own readiness score</p><p class="s">scored by our own gates</p></div>
+  </div>
+  <p style="margin:18px 0 0;font-size:13.5px;color:var(--fg-3);max-width:76ch">A launchpad that showed you three impressive numbers here on day one would be lying about one of them. We score ourselves with the same ten gates we would apply to anyone else, and we publish the result even though it is bad.</p>
+</div></section>
+
+<!-- ══════════ what this is ══════════ -->
+<section><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">What this does</p>
+    <h2>Three things we do, and <em>the fourth we refuse.</em></h2>
+  </div>
+  <div class="triad">
+    <div>
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+        <rect x="3" y="10" width="18" height="11" rx="1.5"/>
+        <path d="M7.5 10V6.8a4.5 4.5 0 0 1 9 0V10"/>
+        <circle cx="12" cy="15.5" r="1.3" fill="currentColor" stroke="none"/>
+      </svg>
+      <h3>Signatures built on hashing alone</h3>
+      <p>Winternitz one-time signatures over SHA&#8209;256. No elliptic curves, so Shor's algorithm has nothing to attack. A quantum computer is left brute-forcing a hash, which Grover only halves &mdash; 128 bits of margin left over.</p>
+    </div>
+    <div>
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+        <path d="M12 2.6 20.2 6v6.4c0 4.5-3.4 7.6-8.2 9-4.8-1.4-8.2-4.5-8.2-9V6z"/>
+        <path d="M8.7 12.2l2.3 2.3 4.3-4.6"/>
+      </svg>
+      <h3>Ten gates, published before anyone is scored</h3>
+      <p>The checklist is public and fixed. A project can read it, fail it privately, fix what failed and come back. Graduation needs 80 or more, all ten gates, and a human signature &mdash; and expires after six months.</p>
+    </div>
+    <div>
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+        <path d="M3 7.5h8.5M3 12h5.5M3 16.5h8.5"/>
+        <circle cx="17" cy="12" r="4.2"/>
+        <path d="M17 9.4v2.6l1.9 1.1"/>
+      </svg>
+      <h3>Keys that never touch a network</h3>
+      <p>The digest leaves on a QR code, the signature comes back as five slices. The signing machine needs a seed and a hash function and nothing else &mdash; no server, no service, no permission. An outage becomes a delay instead of a loss.</p>
+    </div>
+  </div>
+  <div class="callout warn" style="margin-top:22px">
+    <b>And not the fourth:</b> we do not hold your money, route your money, or promise you a return. There is no pool, no yield, no buyback and no revenue share. If a launchpad offers you those four things, the fifth thing it is offering you is its own insolvency.
+  </div>
+</div></section>
+
+<!-- ══════════ project cards ══════════ -->
+<section id="projects"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">Worked examples</p>
+    <h2>Three outcomes, <em>one of them a refusal.</em></h2>
+    <p>Nothing below is a real project and none of them exist. They are three worked examples showing the three outcomes the process can produce &mdash; including the one most launchpads never show you.</p>
+  </div>
+  <div class="filters">
+    <button class="fbtn on" data-f="all">All three</button>
+    <button class="fbtn" data-f="graduated">Graduated</button>
+    <button class="fbtn" data-f="review">In review</button>
+    <button class="fbtn" data-f="refused">Refused</button>
+  </div>
+  <div class="cards">
+
+    <article class="card" data-s="graduated">
+      <div class="card-h">
+        <div class="card-mk">A</div>
+        <div class="t">
+          <h3>Example A &mdash; a clean pass</h3>
+          <div class="sub">SPL &middot; new mint &middot; worked example</div>
+        </div>
+        <span class="badge ok">Graduated</span>
+      </div>
+      <div class="card-m">
+        <div><p class="k">Readiness</p><p class="v ok">86/100</p><div class="meter"><i class="ok" style="width:86%"></i></div></div>
+        <div><p class="k">Gates passed</p><p class="v ok">10 / 10</p></div>
+        <div><p class="k">Signing</p><p class="v">Offline W-OTS+</p></div>
+        <div><p class="k">Credential</p><p class="v">expires in 6mo</p></div>
+      </div>
+      <div class="card-f">
+        <span style="font:400 11.5px/1.4 var(--mono);color:var(--fg-3)">Audit signed &middot; opinion signed</span>
+        <a class="btn" href="#deal">Deal page</a>
+      </div>
+    </article>
+
+    <article class="card" data-s="review">
+      <div class="card-h">
+        <div class="card-mk">B</div>
+        <div class="t">
+          <h3>Example B &mdash; a meme coin, mid-review</h3>
+          <div class="sub">SPL &middot; new mint &middot; worked example</div>
+        </div>
+        <span class="badge wait">In review</span>
+      </div>
+      <div class="card-m">
+        <div><p class="k">Readiness</p><p class="v wait">61/100</p><div class="meter"><i style="width:61%"></i></div></div>
+        <div><p class="k">Gates passed</p><p class="v wait">7 / 10</p></div>
+        <div><p class="k">Signing</p><p class="v">Offline W-OTS+</p></div>
+        <div><p class="k">Blocking</p><p class="v bad">audit, opinion</p></div>
+      </div>
+      <div class="card-f">
+        <span style="font:400 11.5px/1.4 var(--mono);color:var(--fg-3)">A joke is allowed. A lie is not.</span>
+        <a class="btn" href="#deal">Deal page</a>
+      </div>
+    </article>
+
+    <article class="card" data-s="refused">
+      <div class="card-h">
+        <div class="card-mk">C</div>
+        <div class="t">
+          <h3>Example C &mdash; refused</h3>
+          <div class="sub">SPL &middot; existing mint &middot; worked example</div>
+        </div>
+        <span class="badge bad">Refused</span>
+      </div>
+      <div class="card-m">
+        <div><p class="k">Readiness</p><p class="v bad">22/100</p><div class="meter"><i class="bad" style="width:22%"></i></div></div>
+        <div><p class="k">Gates passed</p><p class="v bad">3 / 10</p></div>
+        <div><p class="k">Signing</p><p class="v bad">hot key, one signer</p></div>
+        <div><p class="k">Mint authority</p><p class="v bad">live, unrenounced</p></div>
+      </div>
+      <div class="card-f">
+        <span style="font:400 11.5px/1.4 var(--mono);color:var(--fg-3)">Refused at gate 2 &middot; may reapply</span>
+        <a class="btn" href="#deal">Deal page</a>
+      </div>
+    </article>
+
+  </div>
+  <p style="margin:20px 0 0;font-size:13.5px;color:var(--fg-3)">Example C is on the page deliberately. A launchpad that only ever shows you projects it approved has told you nothing about its standards &mdash; the refusals are the only evidence that the gates do anything.</p>
+</div></section>
+
+<!-- ══════════ readiness score ══════════ -->
+<section id="score"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">The Readiness Score</p>
+    <h2>Ten gates. <em>We pass one.</em></h2>
+    <p>One hundred points across three components. Every point has a stated reason and an evidence tag, so you can disagree with the score and point at exactly which line you disagree with.</p>
+  </div>
+  <div class="score-grid">
+    <div>
+    <div class="comp">
+      <div class="comp-row">
+        <div class="w">35</div>
+        <div class="b">
+          <h4>Signing and keys</h4>
+          <p>Four gates: upgrades behind a time lock (12), live code matching an outside audit (11), signers who are separate people (6), and a signing setup someone outside the project has reviewed (6).</p>
         </div>
       </div>
+      <div class="comp-row">
+        <div class="w">35</div>
+        <div class="b">
+          <h4>Code, token and audits</h4>
+          <p>Five gates: minting off (8), freezing off (7), no hidden token mover (8), liquidity locked (6), and the top ten holders under 35% (6).</p>
+        </div>
+      </div>
+      <div class="comp-row">
+        <div class="w">30</div>
+        <div class="b">
+          <h4>Quantum readiness</h4>
+          <p>One gate, carrying 30 points on its own: a quantum key plan on file, meaning hash-based signatures and a migration path that exists as published code rather than as a paragraph promising one later.</p>
+        </div>
+      </div>
+      <div class="comp-tot">
+        <span>Graduation threshold</span>
+        <b>80 points, all ten gates, and a named human signing off</b>
+      </div>
+    </div>
+      <figure class="plate">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 480" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="t t-d" font-family="Cardo, 'EB Garamond', 'Times New Roman', Georgia, serif">
+  <title id="t">Armillary sphere</title>
+  <desc id="t-d">A Renaissance armillary sphere: graduated horizon ring, meridian, equator, tropics and ecliptic about a small earth, carried on a turned stand.</desc>
+  <g fill="none" stroke="var(--gold, #c9a356)">
+  <circle cx="210" cy="196" r="150" stroke-width="1.5"/>
+  <circle cx="210" cy="196" r="141" stroke-width="1.1"/>
+  </g>
+  <path d="M351 196L360 196M350.81 203.38L353.8 203.54M350.23 210.74L355.7 211.31M349.26 218.06L352.23 218.53M347.92 225.32L353.3 226.46M346.2 232.49L354.89 234.82M344.1 239.57L349.33 241.27M341.63 246.53L344.44 247.6M338.81 253.35L343.83 255.59M335.63 260.01L338.3 261.37M332.11 266.5L339.9 271M328.25 272.79L330.77 274.43M324.07 278.88L328.52 282.11M319.58 284.73L321.91 286.62M314.78 290.35L318.87 294.03M309.7 295.7L316.07 302.07M304.35 300.78L308.03 304.87M298.73 305.58L300.62 307.91M292.88 310.07L296.11 314.52M286.79 314.25L288.43 316.77M280.5 318.11L285 325.9M274.01 321.63L275.37 324.3M267.35 324.81L269.59 329.83M260.53 327.63L261.6 330.44M253.57 330.1L255.27 335.33M246.49 332.2L248.82 340.89M239.32 333.92L240.46 339.3M232.06 335.26L232.53 338.23M224.74 336.23L225.31 341.7M217.38 336.81L217.54 339.8M210 337L210 346M202.62 336.81L202.46 339.8M195.26 336.23L194.69 341.7M187.94 335.26L187.47 338.23M180.68 333.92L179.54 339.3M173.51 332.2L171.18 340.89M166.43 330.1L164.73 335.33M159.47 327.63L158.4 330.44M152.65 324.81L150.41 329.83M145.99 321.63L144.63 324.3M139.5 318.11L135 325.9M133.21 314.25L131.57 316.77M127.12 310.07L123.89 314.52M121.27 305.58L119.38 307.91M115.65 300.78L111.97 304.87M110.3 295.7L103.93 302.07M105.22 290.35L101.13 294.03M100.42 284.73L98.09 286.62M95.93 278.88L91.48 282.11M91.75 272.79L89.23 274.43M87.89 266.5L80.1 271M84.37 260.01L81.7 261.37M81.19 253.35L76.17 255.59M78.37 246.53L75.56 247.6M75.9 239.57L70.67 241.27M73.8 232.49L65.11 234.82M72.08 225.32L66.7 226.46M70.74 218.06L67.77 218.53M69.77 210.74L64.3 211.31M69.19 203.38L66.2 203.54M69 196L60 196M69.19 188.62L66.2 188.46M69.77 181.26L64.3 180.69M70.74 173.94L67.77 173.47M72.08 166.68L66.7 165.54M73.8 159.51L65.11 157.18M75.9 152.43L70.67 150.73M78.37 145.47L75.56 144.4M81.19 138.65L76.17 136.41M84.37 131.99L81.7 130.63M87.89 125.5L80.1 121M91.75 119.21L89.23 117.57M95.93 113.12L91.48 109.89M100.42 107.27L98.09 105.38M105.22 101.65L101.13 97.97M110.3 96.3L103.93 89.93M115.65 91.22L111.97 87.13M121.27 86.42L119.38 84.09M127.12 81.93L123.89 77.48M133.21 77.75L131.57 75.23M139.5 73.89L135 66.1M145.99 70.37L144.63 67.7M152.65 67.19L150.41 62.17M159.47 64.37L158.4 61.56M166.43 61.9L164.73 56.67M173.51 59.8L171.18 51.11M180.68 58.08L179.54 52.7M187.94 56.74L187.47 53.77M195.26 55.77L194.69 50.3M202.62 55.19L202.46 52.2M210 55L210 46M217.38 55.19L217.54 52.2M224.74 55.77L225.31 50.3M232.06 56.74L232.53 53.77M239.32 58.08L240.46 52.7M246.49 59.8L248.82 51.11M253.57 61.9L255.27 56.67M260.53 64.37L261.6 61.56M267.35 67.19L269.59 62.17M274.01 70.37L275.37 67.7M280.5 73.89L285 66.1M286.79 77.75L288.43 75.23M292.88 81.93L296.11 77.48M298.73 86.42L300.62 84.09M304.35 91.22L308.03 87.13M309.7 96.3L316.07 89.93M314.78 101.65L318.87 97.97M319.58 107.27L321.91 105.38M324.07 113.12L328.52 109.89M328.25 119.21L330.77 117.57M332.11 125.5L339.9 121M335.63 131.99L338.3 130.63M338.81 138.65L343.83 136.41M341.63 145.47L344.44 144.4M344.1 152.43L349.33 150.73M346.2 159.51L354.89 157.18M347.92 166.68L353.3 165.54M349.26 173.94L352.23 173.47M350.23 181.26L355.7 180.69M350.81 188.62L353.8 188.46" fill="none" stroke="var(--gold, #c9a356)" stroke-width="0.6" opacity="0.55"/>
+  <g transform="rotate(46.2 210 196)" fill="none">
+  <ellipse cx="210" cy="196" rx="30" ry="128" stroke="var(--fg3, #636b7d)" stroke-width="0.9" opacity="0.8"/>
+  <ellipse cx="210" cy="196" rx="86" ry="128" stroke="var(--fg3, #636b7d)" stroke-width="0.9" opacity="0.8"/>
+  <ellipse cx="210" cy="146.8" rx="117.44" ry="30.28" stroke="var(--fg2, #9aa1b2)" stroke-width="0.8" opacity="0.75"/>
+  <ellipse cx="210" cy="245.2" rx="117.44" ry="30.28" stroke="var(--fg2, #9aa1b2)" stroke-width="0.8" opacity="0.75"/>
+  <ellipse cx="210" cy="82.53" rx="50.92" ry="13.13" stroke="var(--fg3, #636b7d)" stroke-width="0.8" opacity="0.75"/>
+  <ellipse cx="210" cy="309.47" rx="50.92" ry="13.13" stroke="var(--fg3, #636b7d)" stroke-width="0.8" opacity="0.75"/>
+  <ellipse cx="210" cy="196" rx="128" ry="33" stroke="var(--gold, #c9a356)" stroke-width="1.3"/>
+  <ellipse cx="210" cy="196" rx="121" ry="30.2" stroke="var(--gold, #c9a356)" stroke-width="0.9" opacity="0.85"/>
+  <path d="M338 196L338 196M330.82 196.81L337.3 199.45M329.8 198.41L335.2 202.86M327.38 200.71L331.74 206.2M323.43 203.36L326.93 209.42M320.85 212.5L320.85 212.5M311.21 208.8L313.55 215.4M303.2 211.35L305.12 218.08M294.07 213.71L295.65 220.52M283.95 215.82L285.24 222.7M274 224.58L274 224.58M261.26 219.19L262.06 226.15M248.97 220.41L249.55 227.38M236.23 221.29L236.61 228.28M223.19 221.82L223.38 228.82M210 229L210 229M196.81 221.82L196.62 228.82M183.77 221.29L183.39 228.28M171.03 220.41L170.45 227.38M158.74 219.19L157.94 226.15M146 224.58L146 224.58M136.05 215.82L134.76 222.7M125.93 213.71L124.35 220.52M116.8 211.35L114.88 218.08M108.79 208.8L106.45 215.4M99.15 212.5L99.15 212.5M96.57 203.36L93.07 209.42M92.62 200.71L88.26 206.2M90.2 198.41L84.8 202.86M89.18 196.81L82.7 199.45M82 196L82 196M89.18 195.19L82.7 192.55M90.2 193.59L84.8 189.14M92.62 191.29L88.26 185.8M96.57 188.64L93.07 182.58M99.15 179.5L99.15 179.5M108.79 183.2L106.45 176.6M116.8 180.65L114.88 173.92M125.93 178.29L124.35 171.48M136.05 176.18L134.76 169.3M146 167.42L146 167.42M158.74 172.81L157.94 165.85M171.03 171.59L170.45 164.62M183.77 170.71L183.39 163.72M196.81 170.18L196.62 163.18M210 163L210 163M223.19 170.18L223.38 163.18M236.23 170.71L236.61 163.72M248.97 171.59L249.55 164.62M261.26 172.81L262.06 165.85M274 167.42L274 167.42M283.95 176.18L285.24 169.3M294.07 178.29L295.65 171.48M303.2 180.65L305.12 173.92M311.21 183.2L313.55 176.6M320.85 179.5L320.85 179.5M323.43 188.64L326.93 182.58M327.38 191.29L331.74 185.8M329.8 193.59L335.2 189.14M330.82 195.19L337.3 192.55" stroke="var(--gold, #c9a356)" stroke-width="0.6" opacity="0.6"/>
+  <ellipse cx="210" cy="196" rx="128" ry="79.47" stroke="var(--goldHi, #e3c383)" stroke-width="1.3"/>
+  <ellipse cx="210" cy="196" rx="121" ry="75.17" stroke="var(--goldHi, #e3c383)" stroke-width="0.8" opacity="0.8"/>
+  <path d="M331 196L340.5 196M315.73 230.97L322.68 237.44M271.64 258.24L274.84 267.18M210 268.47L210 277.97M148.36 258.24L145.16 267.18M104.27 230.97L97.32 237.44M89 196L79.5 196M104.27 161.03L97.32 154.56M148.36 133.76L145.16 124.82M210 123.53L210 114.03M271.64 133.76L274.84 124.82M315.73 161.03L322.68 154.56" stroke="var(--goldHi, #e3c383)" stroke-width="0.8" opacity="0.7"/>
+  <path d="M210 46V346" stroke="var(--gold, #c9a356)" stroke-width="1.1" opacity="0.9"/>
+  <circle cx="210" cy="68" r="3.4" stroke="var(--gold, #c9a356)" stroke-width="1" fill="var(--void, #070910)"/>
+  <circle cx="210" cy="324" r="3.4" stroke="var(--gold, #c9a356)" stroke-width="1" fill="var(--void, #070910)"/>
+  <circle cx="210" cy="196" r="15" fill="var(--void, #070910)" stroke="var(--fg2, #9aa1b2)" stroke-width="1.1"/>
+  <ellipse cx="210" cy="196" rx="5" ry="15" stroke="var(--fg3, #636b7d)" stroke-width="0.65"/>
+  <ellipse cx="210" cy="196" rx="10.5" ry="15" stroke="var(--fg3, #636b7d)" stroke-width="0.65"/>
+  <ellipse cx="210" cy="196" rx="15" ry="4.4" stroke="var(--fg3, #636b7d)" stroke-width="0.65"/>
+  </g>
+  <g fill="none" stroke="var(--gold, #c9a356)">
+  <ellipse cx="210" cy="196" rx="141" ry="38" stroke-width="1.5"/>
+  <ellipse cx="210" cy="196" rx="127" ry="33.8" stroke-width="1.1"/>
+  </g>
+  <path d="M337 196L351 196M346.18 197.92L350.46 199.31M345.09 200.13L348.86 202.6M340.52 200.19L346.2 205.84M339.82 205.38L342.5 209M335.54 208.16L337.79 212.06M326.19 202.31L332.11 215M323.88 213.6L325.5 217.8M316.64 216.14L318.01 220.43M307.62 215.15L309.7 222.87M299.64 220.72L300.63 225.11M290.04 222.71L290.87 227.13M278.35 215.08L280.5 228.91M269.03 225.97L269.59 230.44M257.79 227.23L258.22 231.71M245.92 224.73L246.49 232.71M234.27 228.93L234.48 233.42M222.18 229.36L222.29 233.86M210 220L210 234M197.82 229.36L197.71 233.86M185.73 228.93L185.52 233.42M174.08 224.73L173.51 232.71M162.21 227.23L161.78 231.71M150.97 225.97L150.41 230.44M141.65 215.08L139.5 228.91M129.96 222.71L129.13 227.13M120.36 220.72L119.37 225.11M112.38 215.15L110.3 222.87M103.36 216.14L101.99 220.43M96.12 213.6L94.5 217.8M93.81 202.31L87.89 215M84.46 208.16L82.21 212.06M80.18 205.38L77.5 209M79.48 200.19L73.8 205.84M74.91 200.13L71.14 202.6M73.82 197.92L69.54 199.31M83 196L69 196M73.82 194.08L69.54 192.69M74.91 191.87L71.14 189.4M79.48 191.81L73.8 186.16M80.18 186.62L77.5 183M84.46 183.84L82.21 179.94M93.81 189.69L87.89 177M96.12 178.4L94.5 174.2M103.36 175.86L101.99 171.57M112.38 176.85L110.3 169.13M120.36 171.28L119.37 166.89M129.96 169.29L129.13 164.87M141.65 176.92L139.5 163.09M150.97 166.03L150.41 161.56M162.21 164.77L161.78 160.29M174.08 167.27L173.51 159.29M185.73 163.07L185.52 158.58M197.82 162.64L197.71 158.14M210 172L210 158M222.18 162.64L222.29 158.14M234.27 163.07L234.48 158.58M245.92 167.27L246.49 159.29M257.79 164.77L258.22 160.29M269.03 166.03L269.59 161.56M278.35 176.92L280.5 163.09M290.04 169.29L290.87 164.87M299.64 171.28L300.63 166.89M307.62 176.85L309.7 169.13M316.64 175.86L318.01 171.57M323.88 178.4L325.5 174.2M326.19 189.69L332.11 177M335.54 183.84L337.79 179.94M339.82 186.62L342.5 183M340.52 191.81L346.2 186.16M345.09 191.87L348.86 189.4M346.18 194.08L350.46 192.69" fill="none" stroke="var(--gold, #c9a356)" stroke-width="0.6" opacity="0.6"/>
+  <text x="327" y="199" fill="var(--goldHi, #e3c383)" font-size="9" letter-spacing="1" text-anchor="middle" opacity="0.9">E</text>
+  <text x="93" y="199" fill="var(--goldHi, #e3c383)" font-size="9" letter-spacing="1" text-anchor="middle" opacity="0.9">W</text>
+  <g fill="var(--void, #070910)" stroke="var(--gold, #c9a356)" stroke-width="1.2">
+  <path d="M203 342V368H217V342" fill="none"/>
+  <ellipse cx="210" cy="370" rx="20" ry="5"/>
+  <path d="M200 370C197 394 204 404 203 420H217C216 404 223 394 220 370Z"/>
+  <ellipse cx="210" cy="422" rx="27" ry="6.5"/>
+  <path d="M183 422V428C183 432 164 430 156 438H264C256 430 237 432 237 428V422"/>
+  <ellipse cx="210" cy="438" rx="54" ry="11"/>
+  <ellipse cx="210" cy="438" rx="42" ry="8" fill="none" stroke-width="0.7" opacity="0.7"/>
+  </g>
+  <text x="210" y="462" fill="var(--fg2, #9aa1b2)" font-size="10" letter-spacing="3.4" text-anchor="middle">SPHÆRA ARMILLARIS</text>
+</svg>
+        <figcaption>An armillary sphere measures a position by reading it off graduated rings anyone can inspect. The score works the same way: the rings are published, so you can check the reading.</figcaption>
+      </figure>
+    </div>
+    <div>
+      <h3 style="font-size:19px;font-weight:500;letter-spacing:-.02em;margin-bottom:16px">The ten gates, scored on ourselves</h3>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>#</th><th>Gate</th><th>Pts</th><th>Us</th></tr></thead>
+          <tbody>
+            <tr><td class="n">1</td><td><b>Minting switched off</b><br>mint authority renounced</td><td class="r">8</td><td><span class="badge bad">Fail</span></td></tr>
+            <tr><td class="n">2</td><td><b>Freezing switched off</b><br>freeze authority renounced</td><td class="r">7</td><td><span class="badge bad">Fail</span></td></tr>
+            <tr><td class="n">3</td><td><b>No hidden token mover</b><br>nothing can move balances uninvited</td><td class="r">8</td><td><span class="badge bad">Fail</span></td></tr>
+            <tr><td class="n">4</td><td><b>Liquidity locked</b><br>and for how long, in writing</td><td class="r">6</td><td><span class="badge bad">Fail</span></td></tr>
+            <tr><td class="n">5</td><td><b>Top 10 holders under 35%</b><br>measured, not asserted</td><td class="r">6</td><td><span class="badge bad">Fail</span></td></tr>
+            <tr><td class="n">6</td><td><b>Upgrades behind a time lock</b><br>a delay nobody can shorten</td><td class="r">12</td><td><span class="badge bad">Fail</span></td></tr>
+            <tr><td class="n">7</td><td><b>Live code matches an outside audit</b><br>by someone not paid for the answer</td><td class="r">11</td><td><span class="badge bad">Fail</span></td></tr>
+            <tr><td class="n">8</td><td><b>Signers are separate people</b><br>no one person can move value alone</td><td class="r">6</td><td><span class="badge bad">Fail</span></td></tr>
+            <tr><td class="n">9</td><td><b>Signing setup reviewed</b><br>by someone outside the project</td><td class="r">6</td><td><span class="badge bad">Fail</span></td></tr>
+            <tr><td class="n">10</td><td><b>Quantum key plan on file</b><br>vault, spec and implementation published</td><td class="r">30</td><td><span class="badge ok">Pass</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="comp-tot" style="border:1px solid var(--line-2);border-top:0">
+        <span>Our total</span><b class="fig">30 / 100</b>
+      </div>
+      <div class="callout" style="margin-top:16px">
+        <b>Five of those ten need a token, and we have not launched one.</b> We score them zero rather than waiving them, because waiving a gate inflates a score and the only thing this instrument is for is not inflating. The one gate we pass is worth 30 points, which is the entire score.
+      </div>
+      <div class="btnrow">
+        <a class="btn gold" href="index.html#gates">Read all ten in full</a>
+        <button class="btn" id="openSign2">Watch a signature get made</button>
+      </div>
+    </div>
+  </div>
+</div></section>
 
+<!-- ══════════ for projects / fees ══════════ -->
+<section id="for-projects"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">For projects</p>
+    <h2>What it costs, <em>posted.</em></h2>
+    <p>Every fee we charge is on this page. If a number is not settled yet it says so rather than being left vague &mdash; a launchpad that will not name a price before you apply is charging you something it does not want written down.</p>
+  </div>
+  <div class="two">
+    <div>
       <div class="panel">
-        <h3>Commit</h3>
-        <div class="body">
-          <div class="kv"><span class="k">Price</span><span class="v">One pool, one price</span></div>
-          <div class="kv"><span class="k">Platform fee</span><span class="v">0.75%</span></div>
-          <div class="kv"><span class="k">Signing</span><span class="v" style="color:var(--gold)">Offline capable</span></div>
-          <button class="btn gold" style="width:100%;margin-top:15px" id="openSign2">Review and sign offline</button>
-          <p style="font-size:12px;color:var(--fg-3);margin:11px 0 0;line-height:1.6">
-            Nothing can be committed in this preview. The signing flow is real and runs entirely in your browser.
-          </p>
+        <h3>Protocol fee</h3>
+        <div class="kv">
+          <span class="k">Total take, all fees combined</span><span class="v">0.75%</span>
+          <span class="k">Charged on</span><span class="v">launch volume</span>
+          <span class="k">Charged to holders</span><span class="v">nothing</span>
+          <span class="k">Split between desk, reviewers, treasury</span><span class="v">[CHECK]</span>
+        </div>
+        <p style="margin:16px 0 0;font-size:13.5px">The 0.75% is settled. How it divides between running the Watch Desk, paying reviewers and the treasury is not, and we would rather publish that gap than a number we might change.</p>
+      </div>
+      <div class="panel">
+        <h3>Review fees</h3>
+        <div class="kv">
+          <span class="k">Read the gates and self-assess</span><span class="v">free, always</span>
+          <span class="k">Preview tool</span><span class="v">free, always</span>
+          <span class="k">Watch Desk threat intel</span><span class="v">free, always</span>
+          <span class="k">Vault spec, open</span><span class="v">free, always</span>
+          <span class="k">Full graduation review</span><span class="v">[YOUR PRICE]</span>
+          <span class="k">Retrofit an existing token</span><span class="v">[YOUR PRICE]</span>
+        </div>
+        <p style="margin:16px 0 0;font-size:13.5px">The four free things stay free whether or not anyone ever pays us. They are the reason to trust the paid thing.</p>
+      </div>
+    </div>
+    <div>
+      <div class="panel">
+        <h3>Two ways in</h3>
+        <div class="att">
+          <div class="att-row">
+            <span class="badge info">Path one</span>
+            <div class="t"><b>Launch a new token here</b><i>Vault, keys and gates from the first block</i></div>
+          </div>
+          <div class="att-row absent">
+            <span class="badge none">Path two</span>
+            <div class="t"><b>Retrofit a token you already have</b><i>Not built yet &mdash; design only, no code</i></div>
+          </div>
+        </div>
+        <p style="margin:16px 0 0;font-size:13.5px">Path two is on this page because people keep asking for it, and marked unbuilt because it is. There is a design and no implementation. Taking money for it today would be taking money for a paragraph.</p>
+      </div>
+      <div class="panel">
+        <h3>What we refuse</h3>
+        <p style="font-size:14px">A meme coin is welcome. We check the keys, the authorities and the code &mdash; not whether the idea is serious. A joke with renounced mint authority and offline signing is in better shape than an earnest protocol with a hot key and one signer.</p>
+        <p style="font-size:14px;margin:0">What gets refused is concrete: a live mint authority nobody will explain, a single hot key, a team that will not say who holds the upgrade authority, or a claim on a website that the code does not do. Example C above failed at gate 2 and may reapply the day it is fixed.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ══════════ deal page ══════════ -->
+<section id="deal"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">Worked example &middot; deal page</p>
+    <h2>Example A, <em>in full.</em></h2>
+    <p>This is what a holder would read before deciding anything. It is a worked example &mdash; the project does not exist and the figures are illustrative.</p>
+  </div>
+  <div class="two">
+    <div>
+      <div class="panel">
+        <h3>Attestations</h3>
+        <div class="att">
+          <div class="att-row"><span class="badge ok">Signed</span>
+            <div class="t"><b>Code audit</b><i>worked example &mdash; illustrative only</i></div></div>
+          <div class="att-row"><span class="badge ok">Signed</span>
+            <div class="t"><b>Securities opinion</b><i>named lawyer, written, worked example</i></div></div>
+          <div class="att-row"><span class="badge ok">Observed</span>
+            <div class="t"><b>Offline signing demonstrated</b><i>we watched the ceremony</i></div></div>
+          <div class="att-row absent"><span class="badge none">Absent</span>
+            <div class="t"><b>Insurance</b><i>nobody underwrites this yet</i></div></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Token</h3>
+        <div class="tbl-wrap" style="border:0;background:transparent">
+          <table class="tbl">
+            <tr><td>Supply</td><td class="r">1,000,000,000</td></tr>
+            <tr><td>Decimals</td><td class="r">9</td></tr>
+            <tr><td>Mint authority</td><td class="r">renounced</td></tr>
+            <tr><td>Freeze authority</td><td class="r">renounced</td></tr>
+            <tr><td>Upgrade authority</td><td class="r">2-of-3, 72h lock</td></tr>
+            <tr><td>Signing scheme</td><td class="r">W-OTS+ / SHA-256</td></tr>
+          </table>
         </div>
       </div>
     </div>
-  </aside>
-</div>
+    <div>
+      <div class="panel">
+        <h3>Keys and authority</h3>
+        <div class="tbl-wrap" style="border:0;background:transparent">
+          <table class="tbl">
+            <thead><tr><th>Authority</th><th>Held by</th><th>Signs</th></tr></thead>
+            <tbody>
+              <tr><td>Vault withdrawal</td><td>2-of-3 humans</td><td class="r">offline</td></tr>
+              <tr><td>Successor rotation</td><td>2-of-3 humans</td><td class="r">offline</td></tr>
+              <tr><td>Program upgrade</td><td>2-of-3 + 72h</td><td class="r">offline</td></tr>
+              <tr><td>Mint</td><td>nobody</td><td class="r">renounced</td></tr>
+              <tr><td>Freeze</td><td>nobody</td><td class="r">renounced</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin:14px 0 0;font-size:13.5px">A table like this is the whole point. "Decentralised" is a word; this is a list of who can actually move the money.</p>
+      </div>
+      <div class="panel">
+        <h3>Readiness breakdown</h3>
+        <div class="kv">
+          <span class="k">Signing and keys</span><span class="v">32 / 35</span>
+          <span class="k">Code, token and audits</span><span class="v">31 / 35</span>
+          <span class="k">Quantum readiness</span><span class="v">23 / 30</span>
+        </div>
+        <div class="comp-tot" style="margin:16px -18px -18px;padding:14px 18px">
+          <span>Total</span><b class="fig">86 / 100 &middot; graduated</b>
+        </div>
+      </div>
+      <div class="panel" style="margin-bottom:0">
+        <h3>Before you commit</h3>
+        <p style="font-size:14px;margin:0">We do not hold your funds and we cannot recover them. The credential above expires six months from the signing date and says nothing about whether the token will be worth anything. It says the keys are in a defensible shape, which is a much smaller claim than it looks.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
 
-</main>
+<!-- ══════════ FAQ ══════════ -->
+<section id="faq"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">Questions</p>
+    <h2>Plain answers, <em>including the bad ones.</em></h2>
+  </div>
+  <div class="narrow" style="width:100%;max-width:900px;margin:0">
+  <div class="faq">
+    <details open>
+      <summary><span class="qn">01</span>What is Medici?</summary>
+      <div class="a">
+        <p>A launchpad for Solana tokens with two unusual properties: the signing keys are hash-based rather than elliptic-curve, so they hold up against a quantum computer, and the checklist a project is measured against is published in advance instead of being decided behind a door.</p>
+        <p>It is a preview. The vault code is written and tested in two languages, and it has never been deployed to a live chain. Nothing has launched here.</p>
+      </div>
+    </details>
+    <details>
+      <summary><span class="qn">02</span>What is the Readiness Score?</summary>
+      <div class="a">
+        <p>One hundred points: 35 for signing and keys, 35 for code, token and audits, 30 for quantum readiness. Graduation needs 80 or more, all ten gates passed, and a named human signing off. The credential expires after six months because key hygiene decays.</p>
+        <p>Every point carries an evidence tag &mdash; observed, documented, stated or absent &mdash; so you can see which parts we verified ourselves and which parts somebody simply told us.</p>
+      </div>
+    </details>
+    <details>
+      <summary><span class="qn">03</span>Can a meme coin launch here?</summary>
+      <div class="a">
+        <p>Yes, if it meets the parameters. We check the keys, the authorities and the code. We do not check whether the idea is serious, and we are not the right people to judge that.</p>
+        <p>A joke token with renounced mint authority, offline signing and two signers is in genuinely better shape than a solemn protocol with a hot key on a laptop. The gates do not care which one made you laugh.</p>
+      </div>
+    </details>
+    <details>
+      <summary><span class="qn">04</span>What does it cost?</summary>
+      <div class="a">
+        <p>0.75% of launch volume, total, across all fees. Holders pay nothing. The preview tool, the Watch Desk, the published gates and the vault spec are free and stay free.</p>
+        <p>The graduation review price and the retrofit price are not set yet, and the fees page says so rather than guessing. Nothing is charged to anyone today.</p>
+      </div>
+    </details>
+    <details>
+      <summary><span class="qn">05</span>Does this make my token safe?</summary>
+      <div class="a">
+        <p>No, and we will not say that it does. What the signature scheme does is narrow: it removes one specific failure, which is an attacker with a quantum computer deriving your private key from your public key. That attack is real and it is coming. It is also not the attack that drains most wallets today.</p>
+        <p>Phishing, a hot key on a laptop, a malicious upgrade, a signing screen that shows one thing and signs another &mdash; none of those are fixed by better maths. The gates exist because the maths alone is not enough, and a score of 86 still means a project that can lose everything.</p>
+      </div>
+    </details>
+    <details>
+      <summary><span class="qn">06</span>Why would a project be refused?</summary>
+      <div class="a">
+        <p>Concrete reasons only, and the reason is published. A live mint authority nobody will explain. A single hot key. A team that will not say who holds the upgrade authority. A claim on a website the code does not actually do.</p>
+        <p>A refusal is not permanent. Example C on this page failed at gate 2 and may reapply the day it is fixed. We would rather publish our refusals than have you guess what our standards are.</p>
+      </div>
+    </details>
+    <details>
+      <summary><span class="qn">07</span>What does this not do yet?</summary>
+      <div class="a">
+        <p>A good deal. The vault has never run on a live chain &mdash; it is tested locally and on nothing else. There is no outside audit, because audits cost money we have not raised. There is no securities opinion, so there is no token and there will not be one until a lawyer writes one down.</p>
+        <p>The retrofit path is designed and not built. The Watch Desk runs when somebody runs it rather than on a schedule. Our own readiness score is 30 out of 100 and we publish it on the first screen of this page for that reason.</p>
+      </div>
+    </details>
+  </div>
+  </div>
+</div></section>
 
+<!-- ══════════ closing CTA ══════════ -->
+<section class="cta-band"><div class="wrap">
+  <p class="eyebrow" style="justify-content:center">Nothing to buy</p>
+  <h2>Read the gates. Score something. <em>Tell us what is wrong.</em></h2>
+  <p style="margin:16px auto 0;max-width:54ch;text-align:center">There is nothing to sign up for and nothing to pay. The most useful thing you can do with this page is find the part that does not hold up.</p>
+  <div class="btnrow">
+    <a class="btn gold lg" href="index.html#gates">Read all ten gates</a>
+    <a class="btn lg" href="console.html">Run the test console</a>
+    <a class="btn lg" href="https://github.com/sestra8/Medici-Vaulting">Read the code</a>
+  </div>
+</div></section>
+
+<!-- ══════════ risk warning ══════════ -->
+<section id="risk"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">Risk summary &middot; v0.1 draft &middot; December 2026</p>
+    <h2>Five things that can <em>go wrong.</em></h2>
+    <p>This section is modelled on the summary a UK-regulated firm is required to put in front of a retail investor. We are not regulated by anybody and nothing obliges us to publish it. It is here because the five headings are the right five headings.</p>
+  </div>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <tbody>
+        <tr><td class="n">1</td><td><b>You could lose all of your money.</b><br>Tokens reviewed here can fail, be exploited, or be abandoned, exactly like tokens reviewed nowhere. A readiness score of 86 does not change that. Do not put in money you need.</td></tr>
+        <tr><td class="n">2</td><td><b>If something goes wrong, nobody is required to help you.</b><br>We take no custody and hold no keys, so we cannot reverse, refund or recover anything. There is no compensation scheme behind any of this. Our own insurance line reads "absent" because nobody underwrites it.</td></tr>
+        <tr><td class="n">3</td><td><b>You may not be able to sell when you want to.</b><br>Liquidity can disappear faster than you can act, and a locked-liquidity gate says the liquidity is locked, not that a buyer exists at your price.</td></tr>
+        <tr><td class="n">4</td><td><b>This is complicated, and the complexity hides the risk.</b><br>One-time signatures, successor vaults, five-slice broadcasts, upgrade time locks. If a part of this page does not make sense to you, treat that as a reason to stay out rather than a reason to trust us.</td></tr>
+        <tr><td class="n">5</td><td><b>Do not concentrate.</b><br>The usual rule of thumb is to keep high-risk holdings to a small share of your money. We have no basis to tell you what your share should be, and anybody who does name a number for you is guessing.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout warn" style="margin-top:18px">
+    <b>Not reviewed or approved by anyone.</b> Nothing described here has been licensed, reviewed, registered or approved by any financial regulator in any country. Nothing on this page is protected by the FDIC, the SIPC, or any equivalent scheme anywhere &mdash; those names appear here only to say that they do not apply. Digital assets are not legal tender and are not backed by any government.
+  </div>
+</div></section>
+
+<!-- ══════════ footer ══════════ -->
 <footer><div class="wrap">
-  Medici (working name) &middot; an OMNICLO LLC venture &middot; Addison, Illinois<br>
-  Preview interface. Unaudited, devnet only. Nothing here is an offer of anything, and nothing here is financial or legal advice.
+  <div class="fcols">
+    <div class="fcol fbrand">
+      <a class="brand" href="#top" style="margin-bottom:0">
+        <svg class="mk" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="15" fill="none" stroke="var(--line-3)" stroke-width="1"/>
+          <circle cx="16" cy="6.6" r="3.1" fill="var(--gold)"/>
+          <circle cx="8.2" cy="12.4" r="3.1" fill="var(--gold)" opacity=".82"/>
+          <circle cx="23.8" cy="12.4" r="3.1" fill="var(--gold)" opacity=".82"/>
+          <circle cx="8.2" cy="20.6" r="3.1" fill="var(--gold)" opacity=".64"/>
+          <circle cx="23.8" cy="20.6" r="3.1" fill="var(--gold)" opacity=".64"/>
+          <circle cx="16" cy="26" r="3.1" fill="var(--gold)" opacity=".46"/>
+        </svg>
+        <b>Medici</b>
+      </a>
+      <p>Working name. An OMNICLO LLC venture, Addison, Illinois. Preview interface &mdash; unaudited, devnet only.</p>
+    </div>
+    <div class="fcol">
+      <h5>Pages</h5>
+      <a href="index.html">The case</a>
+      <a href="#score">Readiness Score</a>
+      <a href="console.html">Test console</a>
+      <a href="index.html#watch">Watch Desk</a>
+    </div>
+    <div class="fcol">
+      <h5>Legal</h5>
+      <span>Terms of service</span>
+      <span>Privacy policy</span>
+      <span>Securities opinion</span>
+      <span>Risk disclosure</span>
+    </div>
+    <div class="fcol">
+      <h5>Security</h5>
+      <a href="https://github.com/sestra8/Medici-Vaulting">Source code</a>
+      <a href="index.html#gates">The ten gates</a>
+      <a href="#risk">Risk summary</a>
+      <span>Audit report</span>
+      <span>Bug bounty</span>
+    </div>
+    <div class="fcol">
+      <h5>Updates</h5>
+      <span>X / Twitter</span>
+      <span>Newsroom</span>
+      <span>Mailing list</span>
+    </div>
+  </div>
+  <p class="eyebrow" style="margin:26px 0 12px">Disclosure &middot; v0.1 draft &middot; December 2026 &middot; written by the operator, not by counsel</p>
+  <p class="fdisc">
+    <b>Nothing on this page is an offer, a solicitation, or investment, legal or tax advice.</b>
+    Medici is a working name for a preview interface operated by OMNICLO LLC, an Illinois limited liability company. No token exists. No security is offered. No project has launched and no capital has been raised. The vault program described here has been tested locally and has never been deployed to a public blockchain. It has not been audited by any third party.
+    <br><br>
+    A Readiness Score, a credential, or any badge shown on this page is an opinion about key custody and code hygiene at a point in time. It is not a guarantee, a warranty, an insurance policy, or a prediction about the value of anything. It expires. Digital assets can lose all of their value, and projects reviewed here can fail, be exploited, or be abandoned like any other.
+    <br><br>
+    We do not take custody of funds, route payments, or hold keys on anyone's behalf, and we cannot recover anything that is lost. Post-quantum signatures address one specific future attack and do not make any token safe. <b>[LAWYER]</b> &mdash; this disclaimer is a draft written by the operator and has not been reviewed by counsel.
+  </p>
+  <div class="fbot">
+    <span>&copy; 2026 OMNICLO LLC &middot; All rights reserved</span>
+    <span>W-OTS+ / SHA-256 &middot; devnet &middot; unaudited &middot; 30/100</span>
+  </div>
 </div></footer>
+
+</div><!-- /.page -->
 
 <!-- ══ air-gapped signing modal ══ -->
 <div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="mtitle">
   <div class="modal">
     <div class="mhead">
-      <h3 id="mtitle">Sign offline</h3>
+      <h3 id="mtitle">Air-gapped signing</h3>
       <button class="x" id="closeSign" aria-label="Close">&times;</button>
     </div>
     <div class="steps">
-      <div class="stp on" data-s="0">1 · Review</div>
-      <div class="stp" data-s="1">2 · Carry out</div>
-      <div class="stp" data-s="2">3 · Sign</div>
-      <div class="stp" data-s="3">4 · Carry back</div>
+      <div class="stp on" data-s="0">1 &middot; Review</div>
+      <div class="stp" data-s="1">2 &middot; Carry out</div>
+      <div class="stp" data-s="2">3 &middot; Sign</div>
+      <div class="stp" data-s="3">4 &middot; Carry back</div>
     </div>
     <div class="mbody" id="mbody"></div>
     <div class="mfoot">
@@ -430,6 +1159,57 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:26px 0 44px;
   </div>
 </div>
 
+<script>
+/* ── the star field: drawn once, no animation loop ── */
+(() => {
+  const c = document.getElementById('sky');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const DPR = Math.min(devicePixelRatio || 1, 2);
+  let stars = [];
+  function seed() {
+    const n = Math.round(innerWidth * innerHeight / 13000);
+    stars = Array.from({ length: Math.min(n, 320) }, () => ({
+      x: Math.random(), y: Math.random(),
+      r: Math.random() * 0.85 + 0.2,
+      a: Math.random() * 0.34 + 0.08
+    }));
+  }
+  function draw() {
+    c.width = innerWidth * DPR; c.height = innerHeight * DPR;
+    c.style.width = innerWidth + 'px'; c.style.height = innerHeight + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    for (const s of stars) {
+      ctx.globalAlpha = s.a;
+      ctx.fillStyle = s.r > 1 ? '#c9a356' : '#dfe3ec';
+      ctx.beginPath(); ctx.arc(s.x * innerWidth, s.y * innerHeight, s.r, 0, 6.2832); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  seed(); draw();
+  let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { seed(); draw(); }, 180); });
+})();
+
+/* ── card filters ── */
+document.querySelectorAll('.fbtn').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.fbtn').forEach(x => x.classList.toggle('on', x === b));
+  const f = b.dataset.f;
+  document.querySelectorAll('.card').forEach(c =>
+    c.classList.toggle('hidden', f !== 'all' && c.dataset.s !== f));
+});
+
+/* ── mobile nav ── */
+(() => {
+  const b = document.getElementById('burger'), n = document.getElementById('nav');
+  if (!b || !n) return;
+  b.onclick = () => {
+    const open = n.classList.toggle('m');
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  };
+  n.querySelectorAll('a').forEach(a => a.addEventListener('click', () => n.classList.remove('m')));
+})();
+</script>
 <script>
 /* ════════════════════════════════════════════════════════
    A real QR encoder. Byte mode, EC level L, versions 1–5
@@ -581,73 +1361,6 @@ const QR = (() => {
   }
   return { draw, encode };
 })();
-
-/* ════════ the gates on the example deal page ════════ */
-const GATES = [
-  ['Minting switched off', 8, 'p', 'Observed'],
-  ['Freezing switched off', 7, 'p', 'Observed'],
-  ['No hidden token mover', 8, 'p', 'Observed'],
-  ['Liquidity locked', 6, 'p', 'Observed'],
-  ['Top 10 holders under 35%', 6, 'p', 'Observed'],
-  ['Upgrades behind a time lock', 12, 'p', 'Observed'],
-  ['Live code matches an outside audit', 11, 'p', 'Documented'],
-  ['Signers are separate people', 6, 'p', 'Stated'],
-  ['Signing setup reviewed', 6, 'p', 'Documented'],
-  ['Quantum key plan on file', 30, 'p', 'Observed']
-];
-document.getElementById('gatelist').innerHTML = GATES.map(([n, pts, st, ev]) => `
-  <div class="gaterow ${st}">
-    <span class="ic">${st === 'p' ? '✓' : st === 'f' ? '✕' : '·'}</span>
-    <span>${n}<span class="ev">${ev}</span></span>
-    <span class="pts">${pts}</span>
-  </div>`).join('');
-
-/* ════════ example projects ════════ */
-const PROJECTS = [
-  { nm: 'Example Alpha', tk: 'XMPA', sym: 'XA', status: 'graduated', score: 86, gates: 10,
-    atts: [['Review', 'signed'], ['Audit', 'signed'], ['Legal', 'pending']],
-    meta: ['Reviewed 2026-11-28', 'Expires 2027-05-28'] },
-  { nm: 'Example Beta', tk: 'XMPB', sym: 'XB', status: 'review', score: 64, gates: 7,
-    atts: [['Review', 'pending'], ['Audit', 'pending'], ['Legal', 'none']],
-    meta: ['Opened 2026-12-02', '3 gates open'] },
-  { nm: 'Example Gamma', tk: 'XMPG', sym: 'XG', status: 'refused', score: 82, gates: 8,
-    atts: [['Review', 'signed'], ['Audit', 'none'], ['Legal', 'none']],
-    meta: ['Refused 2026-11-14', 'Published with consent'] }
-];
-const STATUS = {
-  graduated: ['ok', 'Graduated'], review: ['wait', 'In review'], refused: ['bad', 'Refused']
-};
-const grid = document.getElementById('grid');
-function render(filter = 'all') {
-  grid.innerHTML = PROJECTS.map(p => {
-    const [cls, label] = STATUS[p.status];
-    const hid = filter !== 'all' && filter !== p.status ? ' hidden' : '';
-    const bar = p.status === 'graduated' ? 'pass' : p.status === 'refused' ? 'fail' : '';
-    return `<article class="card${hid}">
-      <div class="chead">
-        <span class="tok">${p.sym}</span>
-        <div><div class="nm">${p.nm}</div><div class="tk">$${p.tk}</div></div>
-        <span class="st"><span class="tag ${cls}"><span class="d"></span>${label}</span></span>
-      </div>
-      <div class="atts">${p.atts.map(([n, s]) => `
-        <span class="att ${s}">${s === 'signed' ? '✓' : s === 'pending' ? '◴' : '✕'} ${n}</span>`).join('')}
-      </div>
-      <div class="scorerow">
-        <div class="sbar ${bar}"><i style="width:${p.score}%"></i></div>
-        <span class="sval">${p.score}/100</span>
-      </div>
-      <div class="cmeta"><span>Gates <b>${p.gates}/10</b></span>${p.meta.map(m => `<span>${m}</span>`).join('')}</div>
-    </article>`;
-  }).join('');
-}
-render();
-for (const k of ['all', 'review', 'graduated', 'refused'])
-  document.getElementById('n-' + k).textContent =
-    k === 'all' ? PROJECTS.length : PROJECTS.filter(p => p.status === k).length;
-document.querySelectorAll('.fchip').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.fchip').forEach(x => x.classList.toggle('on', x === b));
-  render(b.dataset.f);
-});
 
 /* ════════ the air-gapped signing flow ════════ */
 const DIGEST = '6e2226adc1285b9cb19cdd2081c1d08fe9ac7b5c1f34929442516ca744febf36';

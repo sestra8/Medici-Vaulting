@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="t t-d" font-family="Cardo, 'EB Garamond', 'Times New Roman', Georgia, serif">
+  <title id="t">Giglio — the Florentine lily</title>
+  <desc id="t-d">A fleur-de-lis with side petals sweeping outward and upward and stamens between the petals.</desc>
+  <g>
+    <g fill="var(--gold, #c9a356)" stroke="var(--goldHi, #e3c383)" stroke-width="1.1" stroke-linejoin="round">
+    <path d="M16 66C8 92 6 120 18 140C29 155 48 162 72 160C62 149 50 132 44 110C38 92 26 74 16 66Z"/>
+    <path d="M16 66C8 92 6 120 18 140C29 155 48 162 72 160C62 149 50 132 44 110C38 92 26 74 16 66Z" transform="translate(200,0) scale(-1,1)"/>
+    <g fill="var(--gold, #c9a356)" stroke="var(--goldHi, #e3c383)" stroke-width="1.1">
+    <ellipse cx="61" cy="104" rx="5.8" ry="10" transform="rotate(-36 61 104)"/>
+    <ellipse cx="139" cy="104" rx="5.8" ry="10" transform="rotate(36 139 104)"/>
+    </g>
+    <path d="M84 163C86 178 83 190 71 199C84 197 93 201 100 212C107 201 116 197 129 199C117 190 114 178 116 163Z"/>
+    <path d="M100 18C106 32 118 54 123 86C126 112 119 134 114 152L86 152C81 134 74 112 77 86C82 54 94 32 100 18Z"/>
+    <path d="M64 146H136C137.7 146 139 147.3 139 149V159C139 160.7 137.7 162 136 162H64C62.3 162 61 160.7 61 159V149C61 147.3 62.3 146 64 146Z"/>
+    </g>
+    <g fill="none" stroke="var(--goldHi, #e3c383)" stroke-width="2.09" stroke-linecap="round">
+    <path d="M88 145C82 132 76 122 66 112"/>
+    <path d="M88 145C82 132 76 122 66 112" transform="translate(200,0) scale(-1,1)"/>
+    </g>
+    <g fill="none" stroke="var(--void, #070910)" stroke-width="1.2" stroke-linecap="round" opacity="0.85">
+    <path d="M100 38C97 70 96 112 99 148"/>
+    <path d="M23 82C28 104 37 128 54 151"/>
+    <path d="M23 82C28 104 37 128 54 151" transform="translate(200,0) scale(-1,1)"/>
+    <path d="M68 150.5H132"/><path d="M68 157.5H132"/>
+    <path d="M100 168C98 180 97 192 99 204"/>
+    </g>
+  </g>
+</svg>
