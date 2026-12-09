@@ -1,19 +1,12 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Medici · Yield ratings</title>
-<meta name="description" content="We do not offer yield. We rate it: where the return actually comes from, and who can take your money.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500;600&family=Inter+Tight:wght@500;600&display=swap" rel="stylesheet">
+<meta name="description" content="Rate any yield venue in your browser, and see what real stablecoin savings rates have actually paid. Free, non-custodial, nothing to deposit.">
+<link rel="stylesheet" href="app-shell.css">
 <style>
-/* ═══════════════════════════════════════════════════════════
-   Register: institutional. Near-black ground, hairline rules,
-   monospace for anything that is data, one accent. The type
-   does the work; nothing glows.
-   ═══════════════════════════════════════════════════════════ */
 :root{
   --bg:#070910; --surf:#0b0e16; --surf-2:#10141e; --surf-3:#161b28;
   --line:#1c2230; --line-2:#28303f; --line-3:#39445a;
@@ -23,1295 +16,895 @@
   --wait:#d4a03c; --wait-bg:rgba(212,160,60,.09);
   --bad:#dd5f52; --bad-bg:rgba(221,95,82,.09);
   --info:#5b93d4; --info-bg:rgba(91,147,212,.09);
-  --display:"Inter Tight","Inter",-apple-system,BlinkMacSystemFont,sans-serif;
-  --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --sans:"Inter Tight","Inter",-apple-system,BlinkMacSystemFont,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
   --serif:"EB Garamond",Georgia,serif;
-  --gut:clamp(18px,4vw,34px);
-  color-scheme:dark;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.25);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.3);
 }
-*,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{
-  margin:0;background:var(--bg);color:var(--fg);
-  font:400 17px/1.47 var(--sans);letter-spacing:-.014em;
-  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
-  overflow-x:hidden;
-}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font:400 15.5px/1.55 var(--sans);
+  letter-spacing:-.011em;-webkit-font-smoothing:antialiased}
 img,svg,canvas{max-width:100%;display:block}
-a{color:inherit}
-button{font-family:inherit;color:inherit}
-::selection{background:var(--gold);color:#07090f}
+a{color:var(--gold);text-decoration:none}
+a:hover{color:var(--gold-hi)}
+.wrap{width:min(1120px,100% - 40px);margin:0 auto}
 
-/* ── the sky: one faint field, drawn once, never animated ── */
-#sky{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.34}
-.page{position:relative;z-index:1}
+h1,h2,h3,h4{font-family:var(--sans);letter-spacing:-.022em;color:var(--fg);font-weight:600}
+h1{font-size:clamp(34px,5.4vw,56px);line-height:1.04;letter-spacing:-.028em}
+h2{font-size:clamp(26px,3.6vw,38px);line-height:1.1;letter-spacing:-.024em}
+h3{font-size:19px;line-height:1.3}
+h4{font-size:15.5px;line-height:1.35;letter-spacing:-.014em}
+p{color:var(--fg-2);max-width:68ch;line-height:1.55}
+p.lead{font-size:18.5px;line-height:1.5;color:var(--fg);max-width:54ch}
+.eyebrow{font:500 10.5px/1 var(--mono);letter-spacing:.17em;text-transform:uppercase;
+  color:var(--gold);display:inline-flex;align-items:center;gap:8px;margin:0 0 14px}
+.eyebrow::before{content:"";width:18px;height:1px;background:var(--gold)}
+em{font-family:var(--serif);font-style:italic;color:var(--gold);font-weight:500}
 
-.wrap{width:min(1140px,100% - var(--gut)*2);margin-inline:auto}
-.narrow{width:min(760px,100% - var(--gut)*2);margin-inline:auto}
+section{padding:clamp(56px,7vw,96px) 0}
+.sec-head{max-width:70ch;margin:0 0 clamp(26px,3.5vw,38px)}
+.sec-head p{margin-top:12px}
 
-/* ── typography scale ── */
-.eyebrow{
-  font:500 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;
-  color:var(--fg-3);margin:0 0 18px;display:flex;align-items:center;gap:10px;
-}
-.eyebrow::before{content:"";width:22px;height:1px;background:var(--line-3);flex:none}
-h1{
-  font:600 clamp(40px,7.4vw,88px)/1.05 var(--display);
-  letter-spacing:-.025em;margin:0 0 20px;
-}
-h1 em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--gold);letter-spacing:-.01em}
-h2{
-  font:600 clamp(28px,4.1vw,46px)/1.1 var(--display);
-  letter-spacing:-.02em;margin:0 0 16px;
-}
-h2 em{font-family:var(--serif);font-style:italic;color:var(--gold);letter-spacing:-.005em}
-h3{font:600 19px/1.25 var(--display);letter-spacing:-.016em;margin:0 0 10px}
-h4{font:500 13.5px/1.4 var(--sans);letter-spacing:0;margin:0 0 8px}
-p{margin:0 0 14px;color:var(--fg-2);max-width:68ch}
-p.lead{font-size:21px;line-height:1.35;color:var(--fg);max-width:46ch;letter-spacing:-.011em}
-.mono{font-family:var(--mono)}
-b,strong{color:var(--fg);font-weight:500}
-hr.rule{border:0;border-top:1px solid var(--line);margin:0}
+/* ─ hero ─ */
+.hero{padding-top:clamp(40px,5vw,72px);padding-bottom:32px}
+.hero h1{max-width:18ch;margin-bottom:22px}
+.hero .lead{margin-bottom:28px}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;
+  padding:13px 22px;border-radius:999px;font:500 14.5px/1 var(--sans);letter-spacing:-.008em;
+  border:1px solid var(--line-2);background:var(--surf-2);color:var(--fg);cursor:pointer;
+  text-decoration:none;transition:background .15s,border-color .15s,color .15s,transform .08s}
+.btn:hover{background:var(--surf-3);border-color:var(--line-3)}
+.btn.gold{background:var(--gold);color:#000;border-color:var(--gold)}
+.btn.gold:hover{background:var(--gold-hi);border-color:var(--gold-hi);color:#000}
+.btn:active{transform:translateY(1px)}
 
-section{padding:clamp(56px,8vw,104px) 0;border-top:1px solid var(--line)}
-section.flush{border-top:0}
+/* ─ live rate strip — three real venues ─ */
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:34px 0 0}
+@media (max-width:760px){.strip{grid-template-columns:1fr}}
+.strip-card{background:var(--surf);border:1px solid var(--line);border-radius:18px;
+  padding:18px 20px;box-shadow:var(--shadow-sm);
+  display:flex;flex-direction:column;gap:6px;transition:border-color .15s,transform .15s}
+.strip-card:hover{border-color:var(--line-3);transform:translateY(-1px)}
+.strip-card .l{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3)}
+.strip-card .n{font:500 32px/1 var(--mono);letter-spacing:-.022em;color:var(--fg);
+  font-variant-numeric:tabular-nums;margin:4px 0 2px}
+.strip-card .n .pct{color:var(--ok);font-size:28px}
+.strip-card .s{font-size:12.5px;color:var(--fg-2)}
 
-/* ── announcement bar ── */
-.annc{
-  background:var(--surf-2);border-bottom:1px solid var(--line);
-  font:500 11.5px/1 var(--mono);letter-spacing:.06em;
-}
-.annc .wrap{display:flex;align-items:center;gap:12px;padding:11px 0;flex-wrap:wrap}
-.annc .dot{width:6px;height:6px;border-radius:50%;background:var(--wait);flex:none;
-  box-shadow:0 0 0 3px var(--wait-bg)}
-.annc b{color:var(--gold);font-weight:500}
-.annc .sep{color:var(--fg-3)}
+/* ─ what this is / what this is not ─ */
+.wh{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:36px}
+@media (max-width:760px){.wh{grid-template-columns:1fr}}
+.wh-card{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:22px 24px}
+.wh-card b{color:var(--fg);display:block;margin-bottom:8px;font-weight:600;font-size:15.5px}
+.wh-card p{font-size:14px;color:var(--fg-2);margin:0}
+.wh-card.warn{border-color:rgba(212,160,60,.28);background:linear-gradient(180deg,var(--wait-bg),var(--surf))}
 
-/* ── nav ── */
-header{
-  position:sticky;top:0;z-index:40;background:rgba(7,9,16,.86);
-  backdrop-filter:blur(14px) saturate(1.3);border-bottom:1px solid var(--line);
-}
-header .wrap{display:flex;align-items:center;gap:26px;height:62px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex:none}
-.brand .mk{width:28px;height:28px;flex:none}
-.brand b{font-family:var(--serif);font-size:19.5px;font-weight:500;letter-spacing:.005em}
-.brand span{font:500 9px/1 var(--mono);letter-spacing:.17em;color:var(--fg-3);
-  border:1px solid var(--line-2);padding:3px 5px;border-radius:2px}
-nav{display:flex;align-items:center;gap:3px;margin-left:auto}
-nav a{
-  font:400 13px/1 var(--sans);letter-spacing:0;color:var(--fg-2);
-  text-decoration:none;padding:9px 11px;border-radius:3px;transition:color .14s,background .14s;
-}
-nav a:hover{color:var(--fg);background:var(--surf-2)}
-nav a.on{color:var(--fg)}
-.navsep{width:1px;height:20px;background:var(--line-2);margin:0 8px;flex:none}
-
-/* ── buttons ── */
-.btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  font:500 13px/1 var(--sans);letter-spacing:0;
-  padding:11px 17px;border:1px solid var(--line-2);background:transparent;
-  color:var(--fg);border-radius:3px;cursor:pointer;text-decoration:none;
-  transition:border-color .15s,background .15s,color .15s;white-space:nowrap;
-}
-.btn:hover{border-color:var(--line-3);background:var(--surf-2)}
-.btn.gold{background:var(--gold);border-color:var(--gold);color:#0a0c12;font-weight:600}
-.btn.gold:hover{background:var(--gold-hi);border-color:var(--gold-hi)}
-.btn.lg{padding:14px 22px;font-size:14px}
-.btn[disabled]{opacity:.4;cursor:not-allowed}
-.btn[disabled]:hover{border-color:var(--line-2);background:transparent}
-.btnrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-
-/* ── status pill ── */
-.pill{
-  display:inline-flex;align-items:center;gap:9px;
-  font:500 11px/1 var(--mono);letter-spacing:.07em;
-  border:1px solid var(--line-2);background:var(--surf-2);
-  padding:7px 12px;border-radius:999px;color:var(--fg-2);
-}
-.pill .led{width:6px;height:6px;border-radius:50%;flex:none}
-.pill .led.wait{background:var(--wait);box-shadow:0 0 0 3px var(--wait-bg)}
-.pill .led.ok{background:var(--ok);box-shadow:0 0 0 3px var(--ok-bg)}
-.pill b{color:var(--fg);font-weight:500}
-.pill .d{color:var(--fg-3)}
-
-/* ── badges ── */
-.badge{
-  display:inline-flex;align-items:center;gap:6px;
-  font:500 10.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;
-  padding:5px 8px;border-radius:2px;border:1px solid;
-}
-.badge.ok{color:var(--ok);border-color:rgba(63,185,129,.3);background:var(--ok-bg)}
-.badge.wait{color:var(--wait);border-color:rgba(212,160,60,.3);background:var(--wait-bg)}
-.badge.bad{color:var(--bad);border-color:rgba(221,95,82,.3);background:var(--bad-bg)}
-.badge.none{color:var(--fg-3);border-color:var(--line-2);background:transparent}
-.badge.info{color:var(--info);border-color:rgba(91,147,212,.3);background:var(--info-bg)}
-
-/* ── hero ── */
-.hero{padding:clamp(60px,10vw,128px) 0 clamp(46px,6vw,74px);position:relative}
-.hero-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:clamp(28px,5vw,64px);align-items:center}
-.hero h1{max-width:15ch}
-.hero p.lead{margin-bottom:26px}
-.hero-art{position:relative}
-.hero-art svg{width:100%;height:auto;display:block}
-
-/* ── "built on" strip ── */
-.strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);
-  background:var(--surf);padding:22px 0}
-.strip-l{font:500 10px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;
-  color:var(--fg-3);margin:0 0 14px}
-.strip-items{display:flex;gap:0;flex-wrap:wrap;align-items:stretch}
-.strip-items div{
-  font:500 13px/1 var(--mono);letter-spacing:.04em;color:var(--fg-2);
-  padding:7px 20px 7px 0;margin-right:20px;border-right:1px solid var(--line-2);
-}
-.strip-items div:last-child{border-right:0}
-.strip .note{font-size:12.5px;color:var(--fg-3);margin:14px 0 0;max-width:none}
-
-/* ── two-audience split ── */
-.split{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line)}
-.split > div{padding:clamp(24px,3.4vw,38px)}
-.split > div + div{border-left:1px solid var(--line)}
-.split .who{font:500 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;
-  color:var(--gold);margin:0 0 14px}
-.split h3{font-size:clamp(19px,2.4vw,25px);font-weight:400;letter-spacing:-.022em;line-height:1.2}
-
-/* ── stat triplet ── */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line)}
-.stat{padding:clamp(20px,2.8vw,32px);border-right:1px solid var(--line)}
-.stat:last-child{border-right:0}
-.stat .n{
-  font:500 clamp(30px,5.2vw,54px)/1 var(--mono);letter-spacing:-.03em;
-  color:var(--fg);margin:0 0 9px;font-variant-numeric:tabular-nums;
-}
-.stat.hl .n{color:var(--gold)}
-.stat .l{font:400 12.5px/1.4 var(--sans);color:var(--fg-2);margin:0}
-.stat .s{font:400 11px/1.4 var(--mono);letter-spacing:.04em;color:var(--fg-3);margin:6px 0 0}
-
-/* ── feature triad ── */
-.triad{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
-  border:1px solid var(--line)}
-.triad > div{background:var(--bg);padding:clamp(22px,3vw,32px)}
-.triad .ico{width:30px;height:30px;margin:0 0 18px;color:var(--gold)}
-.triad p{font-size:14.5px;margin:0}
-
-/* ── project cards ── */
-.filters{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 22px}
-.fbtn{
-  font:500 11.5px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;
-  padding:8px 13px;border:1px solid var(--line-2);background:transparent;
-  color:var(--fg-3);border-radius:2px;cursor:pointer;transition:all .14s;
-}
-.fbtn:hover{color:var(--fg-2);border-color:var(--line-3)}
-.fbtn.on{color:#0a0c12;background:var(--gold);border-color:var(--gold)}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(316px,1fr));gap:16px}
-.card{
-  border:1px solid var(--line);background:var(--surf);
-  display:flex;flex-direction:column;transition:border-color .16s;
-}
-.card:hover{border-color:var(--line-3)}
-.card.hidden{display:none}
-.card-h{display:flex;align-items:flex-start;gap:13px;padding:19px 19px 15px;min-height:92px}
-.card-mk{
-  width:40px;height:40px;flex:none;border:1px solid var(--line-2);border-radius:3px;
-  display:grid;place-items:center;font:500 15px/1 var(--serif);color:var(--gold);
-  background:var(--surf-2);
-}
-.card-h .t{flex:1;min-width:0}
-.card-h h3{margin:0 0 4px;font-size:15.5px}
-.card-h .sub{font:400 11.5px/1.3 var(--mono);letter-spacing:.05em;color:var(--fg-3)}
-.card-m{border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr}
-.card-m > div{padding:13px 19px;border-top:1px solid var(--line);min-height:74px}
-.card-m > div:nth-child(1),.card-m > div:nth-child(2){border-top:0}
-.card-m > div:nth-child(odd){border-right:1px solid var(--line)}
-.card-m .k{font:400 10.5px/1 var(--mono);letter-spacing:.11em;text-transform:uppercase;
-  color:var(--fg-3);margin:0 0 6px}
-.card-m .v{font:500 15px/1 var(--mono);letter-spacing:-.01em;color:var(--fg);
+/* ─ tiers ─ */
+.tiers{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media (max-width:860px){.tiers{grid-template-columns:1fr}}
+.tier{background:var(--surf);border:1px solid var(--line);border-radius:22px;
+  padding:26px 28px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:18px;
+  transition:border-color .15s,transform .15s}
+.tier:hover{border-color:var(--line-3)}
+.tier .top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.tier .roman{font:500 13px/1 var(--mono);letter-spacing:.2em;color:var(--fg-3)}
+.tier .ttl{font:500 23px/1.15 var(--sans);letter-spacing:-.022em;color:var(--fg);margin:7px 0 10px}
+.tier .who{font-size:14px;color:var(--fg-2);max-width:40ch}
+.tier .apy{text-align:right;flex:none}
+.tier .apy b{font:500 30px/1 var(--mono);letter-spacing:-.025em;display:block;
   font-variant-numeric:tabular-nums}
-.card-m .v.ok{color:var(--ok)} .card-m .v.bad{color:var(--bad)} .card-m .v.wait{color:var(--wait)}
-.card-f{padding:14px 19px;border-top:1px solid var(--line);margin-top:auto;
-  display:flex;align-items:center;gap:10px;justify-content:space-between}
+.tier .apy small{font:500 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3)}
+.t1 .apy b{color:var(--ok)} .t2 .apy b{color:var(--info)}
+.t3 .apy b{color:var(--wait)} .t4 .apy b{color:var(--bad)}
+.tier .alloc{height:10px;border-radius:5px;overflow:hidden;background:var(--surf-3);display:flex}
+.tier .alloc i{display:block;height:100%}
+.tier .alloc i.stable{background:var(--ok)} .tier .alloc i.blue{background:var(--info)}
+.tier .alloc i.vol{background:var(--wait)} .tier .alloc i.deg{background:var(--bad)}
+.tier .legend{display:flex;flex-wrap:wrap;gap:12px;font:500 11.5px/1 var(--mono);color:var(--fg-3)}
+.tier .legend span{display:flex;align-items:center;gap:6px}
+.tier .legend i{width:8px;height:8px;border-radius:2px;flex:none}
+.tier .trap{font-size:13px;color:var(--fg-2);padding:12px 14px;background:var(--surf-2);
+  border-radius:12px;border:1px solid var(--line)}
+.tier .trap b{color:var(--fg);font-weight:600}
+.tier .venues{display:flex;flex-direction:column;gap:9px}
+.ven-row{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:11px 14px;background:var(--surf-2);border-radius:12px;
+  transition:background .14s}
+.ven-row:hover{background:var(--surf-3)}
+.ven-row .lhs{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.ven-row .name{font:500 14.5px/1.2 var(--sans);letter-spacing:-.012em;color:var(--fg)}
+.ven-row .sub{font-size:12px;color:var(--fg-3)}
+.ven-row .rate{font:500 17px/1 var(--mono);color:var(--fg);letter-spacing:-.012em;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.t1 .ven-row .rate{color:var(--ok)}
+.t2 .ven-row .rate{color:var(--info)}
+.t3 .ven-row .rate{color:var(--wait)}
+.ven-row .go{color:var(--gold);font:500 12px/1 var(--mono);letter-spacing:.06em;
+  padding:6px 10px;border:1px solid var(--line-2);border-radius:999px;transition:border-color .14s}
+.ven-row .go:hover{border-color:var(--gold)}
 
-/* score meter */
-.meter{height:3px;background:var(--surf-3);border-radius:2px;overflow:hidden;margin:8px 0 0}
-.meter i{display:block;height:100%;background:var(--gold);border-radius:2px}
-.meter i.ok{background:var(--ok)} .meter i.bad{background:var(--bad)}
+/* ─ chart card ─ */
+.chart-card{background:var(--surf);border:1px solid var(--line);border-radius:22px;
+  padding:28px 30px;box-shadow:var(--shadow);margin:0 0 20px}
+.chart-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin:0 0 20px}
+.chart-head h3{font:600 20px/1.2 var(--sans);letter-spacing:-.02em}
+.chart-head p{font-size:13.5px;margin:6px 0 0;max-width:56ch}
+.chart-leg{display:flex;gap:16px;flex-wrap:wrap;font:500 11.5px/1 var(--mono);color:var(--fg-3)}
+.chart-leg span{display:flex;align-items:center;gap:7px}
+.chart-leg i{width:12px;height:3px;border-radius:2px;flex:none}
+.chart-svg{width:100%;display:block;height:auto}
 
-/* ── readiness score (the Legion Score analogue) ── */
-.score-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(28px,5vw,56px);align-items:start}
-.comp{border:1px solid var(--line);background:var(--surf)}
-.comp-row{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:flex-start}
-.comp-row:last-child{border-bottom:0}
-.comp-row .w{font:400 22px/1 var(--mono);color:var(--gold);flex:none;width:44px;
-  letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.comp-row .b{flex:1;min-width:0}
-.comp-row h4{margin:0 0 5px}
-.comp-row p{font-size:13.5px;margin:0;color:var(--fg-3)}
-.comp-tot{padding:15px 20px;background:var(--surf-2);border-top:1px solid var(--line-2);
-  display:flex;justify-content:space-between;align-items:baseline;gap:18px;
-  font:500 10.5px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3)}
-.comp-tot b{font:500 14px/1.35 var(--sans);color:var(--fg);letter-spacing:0;
-  text-transform:none;text-align:right}
-.plate{margin:34px 0 0;padding:0;max-width:280px}
-.plate svg{width:100%;height:auto;display:block;opacity:.9}
-.plate figcaption{font:400 12.5px/1.6 var(--sans);color:var(--fg-3);margin:14px 0 0;max-width:34ch}
-.comp-tot b.fig{font-family:var(--mono);font-size:17px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+/* ─ simulator ─ */
+.sim-grid{display:grid;grid-template-columns:1.35fr .9fr;gap:22px;align-items:start}
+@media (max-width:980px){.sim-grid{grid-template-columns:1fr}}
+.sim-ctrls{display:flex;flex-direction:column;gap:14px;padding:22px 24px;
+  background:var(--surf-2);border-radius:18px;border:1px solid var(--line)}
+.sim-ctrls label{display:flex;flex-direction:column;gap:7px;
+  font:500 10.5px/1 var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--fg-3)}
+.sim-ctrls input{background:var(--bg);border:1px solid var(--line-2);border-radius:12px;
+  color:var(--fg);padding:11px 13px;font:500 15px/1 var(--mono);
+  font-variant-numeric:tabular-nums;transition:border-color .14s}
+.sim-ctrls input:focus{outline:none;border-color:var(--gold)}
+.sim-ctrls input[readonly]{opacity:.7;cursor:not-allowed}
+.sim-out{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.sim-stat{padding:12px 14px;background:var(--surf);border:1px solid var(--line);border-radius:12px}
+.sim-stat .l{font:500 10px/1 var(--mono);letter-spacing:.15em;color:var(--fg-3);text-transform:uppercase}
+.sim-stat .v{font:500 19px/1 var(--mono);color:var(--fg);letter-spacing:-.018em;
+  font-variant-numeric:tabular-nums;margin-top:7px}
 
-/* ── gates table ── */
-.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
-.tbl th{
-  font:500 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;
-  color:var(--fg-3);text-align:left;padding:11px 13px;border-bottom:1px solid var(--line-2);
-  white-space:nowrap;
-}
-.tbl td{padding:12px 13px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--fg-2)}
-.tbl tr:last-child td{border-bottom:0}
-.tbl td.n{font-family:var(--mono);color:var(--fg-3);width:30px;font-variant-numeric:tabular-nums}
-.tbl td.r{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--fg)}
-.tbl td b{color:var(--fg)}
-.tbl-wrap{border:1px solid var(--line);background:var(--surf);overflow-x:auto}
+/* ─ 5 sources accordion ─ */
+.src{background:var(--surf);border:1px solid var(--line);border-radius:14px;margin:0 0 10px;
+  overflow:hidden;transition:border-color .15s}
+.src:hover{border-color:var(--line-2)}
+.src summary{cursor:pointer;padding:18px 22px;display:flex;align-items:center;gap:16px;
+  list-style:none;transition:background .14s}
+.src summary::-webkit-details-marker{display:none}
+.src summary:hover{background:var(--surf-2)}
+.src .num{font:500 12px/1 var(--mono);color:var(--gold);width:22px;flex:none}
+.src .ttl{flex:1;font:600 15.5px/1.2 var(--sans);letter-spacing:-.012em}
+.src .verdict{font:500 10px/1 var(--mono);letter-spacing:.11em;text-transform:uppercase;
+  padding:5px 9px;border-radius:999px;border:1px solid;white-space:nowrap;flex:none}
+.src .verdict.real{color:var(--ok);border-color:rgba(63,185,129,.3);background:var(--ok-bg)}
+.src .verdict.mixed{color:var(--wait);border-color:rgba(212,160,60,.3);background:var(--wait-bg)}
+.src .verdict.fake{color:var(--bad);border-color:rgba(221,95,82,.3);background:var(--bad-bg)}
+.src .chev{color:var(--fg-3);font-size:14px;transition:transform .22s;flex:none}
+.src[open] .chev{transform:rotate(180deg)}
+.src .body{padding:0 22px 22px;font-size:14px;color:var(--fg-2);line-height:1.6}
+.src .body b{color:var(--fg)}
+.src .body p{margin:0 0 10px;max-width:70ch}
+.src .body p:last-child{margin-bottom:0}
 
-/* ── FAQ accordion ── */
-.faq{border:1px solid var(--line);background:var(--surf)}
-.faq details{border-bottom:1px solid var(--line)}
-.faq details:last-child{border-bottom:0}
-.faq summary{
-  padding:19px 22px;cursor:pointer;list-style:none;display:flex;gap:16px;align-items:center;
-  font:400 16px/1.35 var(--sans);letter-spacing:-.015em;color:var(--fg);
-  transition:background .14s;
-}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary:hover{background:var(--surf-2)}
-.faq summary::after{
-  content:"+";margin-left:auto;font:400 20px/1 var(--mono);color:var(--gold);flex:none;
-  transition:transform .18s;
-}
-.faq details[open] summary::after{content:"\2212"}
-.faq .a{padding:0 22px 20px 54px}
-.faq .a p{font-size:14.5px;margin:0 0 11px}
-.faq .a p:last-child{margin:0}
-.faq summary .qn{font:500 11px/1 var(--mono);color:var(--fg-3);flex:none;letter-spacing:.06em}
+/* ─ rate-any-venue tool ─ */
+.tool{background:var(--surf);border:1px solid var(--line);border-radius:22px;
+  padding:28px 30px;box-shadow:var(--shadow)}
+.tool .grid{display:grid;grid-template-columns:1.2fr .85fr;gap:28px;align-items:start}
+@media (max-width:980px){.tool .grid{grid-template-columns:1fr}}
+.tool .form{display:flex;flex-direction:column;gap:22px}
+.tool input[type=text],.tool input[type=number]{
+  background:var(--bg);border:1px solid var(--line-2);border-radius:12px;
+  color:var(--fg);padding:12px 14px;font:400 15px/1 var(--sans);width:100%;
+  transition:border-color .14s,background .14s}
+.tool input[type=text]:focus,.tool input[type=number]:focus{outline:none;border-color:var(--gold)}
+.tool .field{display:flex;flex-direction:column;gap:9px}
+.tool .flabel{font:500 10.5px/1 var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--fg-3)}
+.tool .opts{display:flex;gap:7px;flex-wrap:wrap}
+.tool .opt{padding:10px 14px;background:var(--surf-2);border:1px solid var(--line-2);
+  border-radius:999px;color:var(--fg-2);font:500 13px/1 var(--sans);letter-spacing:-.008em;
+  cursor:pointer;transition:background .14s,border-color .14s,color .14s;text-align:left;
+  display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.tool .opt:hover{background:var(--surf-3);color:var(--fg)}
+.tool .opt.on{background:var(--gold-dim);border-color:var(--gold);color:var(--fg)}
+.tool .opt small{font:400 11.5px/1.3 var(--sans);color:var(--fg-3);letter-spacing:0}
+.tool .opt.on small{color:var(--fg-2)}
+.tool .apy-inp{display:flex;align-items:center;gap:0;background:var(--bg);border:1px solid var(--line-2);
+  border-radius:12px;overflow:hidden;transition:border-color .14s}
+.tool .apy-inp:focus-within{border-color:var(--gold)}
+.tool .apy-inp input{border:0;background:transparent;flex:1;width:auto}
+.tool .apy-inp span{padding:0 14px;color:var(--fg-3);font-family:var(--mono)}
+.tool .out{background:var(--surf-2);border:1px solid var(--line);border-radius:18px;padding:24px 26px}
+.tool .score{display:flex;align-items:center;gap:20px}
+.tool .dial{position:relative;width:118px;height:118px;flex:none}
+.tool .dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+.tool .dial .n{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.tool .dial .n b{font:500 34px/1 var(--mono);color:var(--fg);letter-spacing:-.025em}
+.tool .dial .n span{font:500 11px/1 var(--mono);color:var(--fg-3);margin-top:4px;display:block}
+.tool .verdict{flex:1;min-width:0}
+.tool .verdict h4{font:600 17px/1.25 var(--sans);letter-spacing:-.016em;margin:0 0 6px}
+.tool .verdict p{font-size:13.5px;color:var(--fg-2);margin:0}
+.tool .notes{margin:18px 0 0;display:flex;flex-direction:column;gap:10px}
+.tool .notes div{font-size:13px;color:var(--fg-2);padding:10px 13px;background:var(--surf);border-radius:10px;
+  border-left:3px solid var(--line-3);line-height:1.5}
+.tool .notes div.good{border-left-color:var(--ok)}
+.tool .notes div.warn{border-left-color:var(--wait)}
+.tool .notes div.bad{border-left-color:var(--bad)}
+.tool .acts{display:flex;gap:8px;margin-top:18px}
+.tool .foot{font:400 12px/1.5 var(--mono);color:var(--fg-3);margin:16px 0 0}
 
-/* ── callout ── */
-.callout{
-  border:1px solid var(--line-2);border-left:2px solid var(--gold);
-  background:var(--surf-2);padding:15px 18px;margin:0 0 16px;
-  font-size:14px;line-height:1.6;color:var(--fg-2);
-}
-.callout b{color:var(--fg)}
-.callout.warn{border-left-color:var(--bad)}
+/* ─ cold wallet matrix ─ */
+.cold-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.cold-card{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+.cold-card h4{margin:0 0 6px}
+.cold-card p{font-size:13.5px;color:var(--fg-2);margin:0 0 12px}
+.cold-card .list{display:flex;flex-direction:column;gap:6px;font:500 12.5px/1.3 var(--mono);color:var(--fg-2)}
+.cold-card .list span{display:flex;align-items:center;gap:8px}
+.cold-card .list span::before{content:"✓";color:var(--ok);font-weight:700;width:12px}
+.cold-card .list span.nope::before{content:"✗";color:var(--bad)}
 
-/* ── footer ── */
-footer{border-top:1px solid var(--line);background:var(--surf);padding:clamp(40px,6vw,64px) 0 32px}
-.fcols{display:grid;grid-template-columns:1.5fr repeat(4,1fr);gap:clamp(20px,3vw,36px);
-  padding-bottom:34px;border-bottom:1px solid var(--line)}
-.fcol h5{font:500 10.5px/1 var(--mono);letter-spacing:.17em;text-transform:uppercase;
-  color:var(--fg-3);margin:0 0 15px}
-.fcol a,.fcol span{display:block;font-size:13.5px;color:var(--fg-2);text-decoration:none;
-  padding:4px 0;transition:color .14s}
-.fcol a:hover{color:var(--fg)}
-.fcol span{color:var(--fg-3)}
-.fcol span::after{content:" — not yet";font-family:var(--mono);font-size:10.5px;letter-spacing:.06em}
-.fbrand p{font-size:13px;color:var(--fg-3);margin:14px 0 0;max-width:38ch}
-.fdisc{padding-top:26px;font-size:12.5px;line-height:1.75;color:var(--fg-3);max-width:none}
-.fdisc b{color:var(--fg-2);font-weight:500}
-.fbot{padding-top:20px;margin-top:20px;border-top:1px solid var(--line);
-  display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;
-  font:400 11.5px/1.6 var(--mono);letter-spacing:.05em;color:var(--fg-3)}
-
-/* ── deal page / panels ── */
-.panel{border:1px solid var(--line);background:var(--surf);padding:clamp(20px,2.8vw,30px);margin:0 0 16px}
-.panel > h3{display:flex;align-items:center;gap:11px;margin:0 0 18px;
-  font:500 11px/1 var(--mono);letter-spacing:.17em;text-transform:uppercase;color:var(--fg-3)}
-.panel > h3::after{content:"";flex:1;height:1px;background:var(--line)}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:9px 20px;font-size:13.5px}
-.kv .k{color:var(--fg-3)}
-.kv .v{font-family:var(--mono);text-align:right;color:var(--fg);font-variant-numeric:tabular-nums}
-.att{display:grid;gap:9px}
-.att-row{display:flex;align-items:center;gap:13px;padding:13px 15px;border:1px solid var(--line);
-  background:var(--surf-2);border-radius:3px}
-.att-row .t{flex:1;min-width:0}
-.att-row .t b{display:block;font-size:14px;font-weight:500;letter-spacing:0}
-.att-row .t i{font-style:normal;font-size:12.5px;color:var(--fg-3)}
-.att-row.absent{opacity:.62}
-
-/* ── signing modal ── */
-.scrim{
-  position:fixed;inset:0;z-index:90;background:rgba(3,4,8,.86);
-  backdrop-filter:blur(5px);display:none;place-items:center;padding:20px;
-}
-.scrim.on{display:grid}
-.modal{
-  width:min(600px,100%);max-height:90vh;display:flex;flex-direction:column;
-  background:var(--bg);border:1px solid var(--line-2);border-radius:4px;
-  box-shadow:0 40px 90px rgba(0,0,0,.6);
-}
-.mhead{display:flex;align-items:center;gap:14px;padding:18px 22px;border-bottom:1px solid var(--line)}
-.mhead h3{margin:0;font:500 11px/1 var(--mono);letter-spacing:.17em;text-transform:uppercase;color:var(--fg-3)}
-.x{margin-left:auto;background:none;border:0;color:var(--fg-3);font-size:24px;line-height:1;
-  cursor:pointer;padding:0 2px;transition:color .14s}
-.x:hover{color:var(--fg)}
-.steps{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
-.stp{
-  font:500 10.5px/1 var(--mono);letter-spacing:.07em;padding:12px 6px;text-align:center;
-  color:var(--fg-3);border-right:1px solid var(--line);border-bottom:2px solid transparent;
-}
-.stp:last-child{border-right:0}
-.stp.on{color:var(--gold);border-bottom-color:var(--gold)}
-.stp.done{color:var(--ok)}
-.mbody{padding:24px 22px;overflow-y:auto;flex:1}
-.mbody h4{font-size:19px;font-weight:400;letter-spacing:-.022em;margin:0 0 14px;color:var(--fg)}
-.mbody p{font-size:14px}
-.mbody table{width:100%;border-collapse:collapse;font-size:13.5px;margin:0}
-.mbody table td{padding:9px 0;border-bottom:1px solid var(--line);color:var(--fg-2)}
-.mbody table td.r{text-align:right;font-family:var(--mono);color:var(--fg)}
-.mbody table tr:last-child td{border-bottom:0}
-.qrbox{background:#fff;padding:14px;border-radius:3px;width:fit-content;margin:0 auto 10px}
-.qrbox canvas{display:block;image-rendering:pixelated}
-.qrcap{font:400 11px/1.5 var(--mono);letter-spacing:.05em;color:var(--fg-3);
-  text-align:center;margin:0 0 18px}
-.mfoot{display:flex;align-items:center;gap:10px;padding:16px 22px;border-top:1px solid var(--line)}
-.mfoot .sp{flex:1}
-
-/* ── misc ── */
-.hr-lbl{display:flex;align-items:center;gap:14px;margin:0 0 26px}
-.hr-lbl span{font:500 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--fg-3)}
-.hr-lbl::after{content:"";flex:1;height:1px;background:var(--line)}
-.sec-head{margin:0 0 clamp(26px,4vw,42px);max-width:72ch}
-.sec-head p{margin:0}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,4vw,46px)}
-.cta-band{text-align:center;padding:clamp(56px,9vw,110px) 0}
-.cta-band h2{max-width:22ch;margin-inline:auto}
-.cta-band .btnrow{justify-content:center;margin-top:26px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-
-/* ── responsive ── */
-@media (max-width:1000px){
-  .hero-grid{grid-template-columns:1fr;gap:34px}
-  .hero-art{max-width:460px}
-  .score-grid{grid-template-columns:1fr}
-  .fcols{grid-template-columns:1fr 1fr 1fr}
-  .stats{grid-template-columns:1fr 1fr}
-  .stat:nth-child(2){border-right:0}
-  .stat:nth-child(3),.stat:nth-child(4){border-top:1px solid var(--line)}
-}
-@media (max-width:760px){
-  .triad{grid-template-columns:1fr}
-  .split{grid-template-columns:1fr}
-  .split > div + div{border-left:0;border-top:1px solid var(--line)}
-  .two{grid-template-columns:1fr}
-  nav{display:none}
-  nav.m{display:flex;position:fixed;inset:62px 0 auto;background:var(--bg);
-    border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;padding:8px;gap:2px}
-  nav.m a{padding:13px 14px;font-size:15px}
-  .navsep{display:none}
-  .burger{display:grid !important}
-  .faq .a{padding-left:22px}
-}
-@media (max-width:560px){
-  .fcols{grid-template-columns:1fr 1fr}
-  .stats{grid-template-columns:1fr}
-  .stat{border-right:0;border-top:1px solid var(--line)}
-  .stat:first-child{border-top:0}
-}
-.burger{display:none;width:34px;height:34px;place-items:center;background:none;
-  border:1px solid var(--line-2);border-radius:3px;cursor:pointer;margin-left:auto}
-.burger svg{width:16px;height:16px}
-@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;scroll-behavior:auto}}
-
-/* ═══════════════ the desk ═══════════════ */
-.desk-grid{display:grid;grid-template-columns:1fr 352px;gap:clamp(20px,3vw,34px);align-items:start}
-@media (max-width:1020px){.desk-grid{grid-template-columns:1fr}}
-
-/* brief card */
-.brief{border:1px solid var(--line);background:var(--surf);margin:0 0 14px}
-.brief-h{padding:17px 20px;display:flex;gap:14px;align-items:flex-start;border-bottom:1px solid var(--line)}
-.marks{display:flex;flex-direction:column;gap:5px;flex:none;width:52px}
-.mk{font:500 10.5px/1 var(--mono);letter-spacing:.08em;padding:5px 6px;border-radius:2px;
-  text-align:center;border:1px solid}
-.mk.q{color:var(--info);border-color:rgba(91,147,212,.3);background:var(--info-bg)}
-.mk.s1,.mk.s2{color:var(--fg-3);border-color:var(--line-2);background:transparent}
-.mk.s3{color:var(--wait);border-color:rgba(212,160,60,.3);background:var(--wait-bg)}
-.mk.s4{color:var(--bad);border-color:rgba(221,95,82,.3);background:var(--bad-bg)}
-.brief-h .t{flex:1;min-width:0}
-.brief-h h3{font:400 16.5px/1.33 var(--sans);letter-spacing:-.016em;margin:0 0 7px;color:var(--fg)}
-.brief-meta{font:400 11px/1 var(--mono);letter-spacing:.06em;color:var(--fg-3);
-  display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.brief-meta .id{color:var(--gold)}
-.brief-b{padding:17px 20px}
-.brief-b p{font-size:14px;margin:0 0 11px}
-.brief-b p:last-child{margin:0}
-.brief-b .sowhat{border-left:2px solid var(--gold);padding:0 0 0 14px;margin:14px 0 0}
-.brief-b .sowhat b{display:block;font:500 10px/1 var(--mono);letter-spacing:.17em;
-  text-transform:uppercase;color:var(--fg-3);margin:0 0 7px}
-.brief-f{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:9px;
-  flex-wrap:wrap;align-items:center}
-.brief-f .sp{flex:1}
-.tiny{font:500 11px/1 var(--mono);letter-spacing:.06em;color:var(--fg-3);
-  background:none;border:0;cursor:pointer;padding:6px 0;transition:color .14s}
-.tiny:hover{color:var(--gold)}
-
-/* the floor — community */
-.floor{border-top:1px solid var(--line);background:var(--surf-2);display:none}
-.floor.open{display:block}
-.floor-h{padding:13px 20px;border-bottom:1px solid var(--line);
-  font:500 10.5px/1 var(--mono);letter-spacing:.17em;text-transform:uppercase;color:var(--fg-3);
-  display:flex;align-items:center;gap:10px}
-.floor-h .ct{color:var(--gold)}
-.post{padding:15px 20px;border-bottom:1px solid var(--line);display:flex;gap:13px}
-.post:last-of-type{border-bottom:0}
-.av{width:32px;height:32px;flex:none;border-radius:50%;border:1px solid var(--line-2);
-  background:var(--surf-3);display:grid;place-items:center;
-  font:500 12px/1 var(--mono);color:var(--fg-3)}
-.post .b{flex:1;min-width:0}
-.post .who{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:0 0 6px}
-.post .who b{font:500 13.5px/1 var(--sans);color:var(--fg)}
-.post .who span{font:400 11.5px/1 var(--mono);color:var(--fg-3)}
-.post .txt{font-size:14px;line-height:1.55;color:var(--fg-2);margin:0}
-.post .why{margin:9px 0 0;font:400 10.5px/1.4 var(--mono);letter-spacing:.05em;color:var(--fg-3);
-  display:flex;gap:7px;flex-wrap:wrap;align-items:center}
-.why code{background:var(--surf-3);border:1px solid var(--line);border-radius:2px;
-  padding:3px 6px;color:var(--gold);font-size:10px}
-.stance{font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;
-  padding:4px 7px;border-radius:2px;border:1px solid;flex:none}
-.stance.agree{color:var(--ok);border-color:rgba(63,185,129,.3);background:var(--ok-bg)}
-.stance.dispute{color:var(--bad);border-color:rgba(221,95,82,.3);background:var(--bad-bg)}
-.stance.context{color:var(--info);border-color:rgba(91,147,212,.3);background:var(--info-bg)}
-
-/* join strip */
-.join{border:1px solid var(--line-2);background:var(--surf-2);padding:15px 18px;
-  display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:0 0 20px}
-.join .k{font:500 13px/1 var(--mono);letter-spacing:.06em;color:var(--gold);
-  border:1px solid var(--line-3);border-radius:3px;padding:8px 12px;background:var(--bg)}
-.join p{margin:0;font-size:13.5px;flex:1;min-width:240px}
-
-/* rule table */
-.rules{border:1px solid var(--line);background:var(--surf)}
-.rule{padding:13px 17px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:flex-start}
-.rule:last-child{border-bottom:0}
-.rule .op{font:500 10px/1 var(--mono);letter-spacing:.1em;flex:none;width:62px;padding-top:2px}
-.rule .op.inc{color:var(--ok)} .rule .op.exc{color:var(--bad)}
-.rule .d{flex:1;min-width:0;font-size:13.5px;color:var(--fg-2)}
-.rule .d code{font-family:var(--mono);font-size:12px;color:var(--gold);
-  background:var(--surf-3);padding:2px 5px;border-radius:2px;border:1px solid var(--line)}
-
-/* side rail */
-.rail{position:sticky;top:76px}
-.rail .panel{margin-bottom:14px}
-.rail .panel:last-child{margin-bottom:0}
-.statline{display:flex;justify-content:space-between;align-items:baseline;
-  padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
-.statline:last-child{border-bottom:0}
-.statline span{color:var(--fg-3)}
-.statline b{font-family:var(--mono);color:var(--fg);font-variant-numeric:tabular-nums}
-
-/* debate prompt */
-.prompt{border:1px solid var(--line-2);border-left:2px solid var(--gold);background:var(--surf-2);
-  padding:16px 18px;margin:0 0 12px}
-.prompt .pq{font:400 15.5px/1.4 var(--sans);letter-spacing:-.012em;color:var(--fg);margin:0 0 9px}
-.prompt .pm{font:400 11px/1 var(--mono);letter-spacing:.07em;color:var(--fg-3)}
-
-/* cadence bars */
-.cadence{display:flex;gap:3px;align-items:flex-end;height:46px;margin:14px 0 8px}
-.cadence i{flex:1;background:var(--surf-3);border-radius:1px;min-height:3px;display:block}
-.cadence i.on{background:var(--gold)}
-.cadence i.lo{background:var(--line-3)}
-
-/* ═══════════ yield ═══════════ */
-.tier{border:1px solid var(--line);background:var(--surf);margin:0 0 16px;overflow:hidden}
-.tier-h{padding:20px 22px;display:flex;gap:18px;align-items:flex-start;border-bottom:1px solid var(--line)}
-.tier-n{font:400 34px/1 var(--mono);color:var(--line-3);flex:none;width:40px;letter-spacing:-.03em}
-.tier-h .t{flex:1;min-width:0}
-.tier-h h3{font:500 20px/1.2 var(--sans);letter-spacing:-.022em;margin:0 0 7px}
-.tier-h .who{font-size:14px;color:var(--fg-2);margin:0}
-.tier-apy{flex:none;text-align:right}
-.tier-apy .n{font:500 26px/1 var(--mono);letter-spacing:-.02em;font-variant-numeric:tabular-nums;
-  display:block;margin:0 0 5px}
-.tier-apy .l{font:400 10px/1 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--fg-3)}
-.t1 .n{color:var(--ok)} .t2 .n{color:var(--info)}
-.t3 .n{color:var(--wait)} .t4 .n{color:var(--bad)}
-.tier-body{display:grid;grid-template-columns:1fr}
-@media (max-width:820px){.tier-body{grid-template-columns:1fr}}
-.tier-body > div{padding:18px 22px}
-.tier-body > div + div{border-left:1px solid var(--line)}
-@media (max-width:820px){.tier-body > div + div{border-left:0;border-top:1px solid var(--line)}}
-.tier-body h4{font:500 10px/1 var(--mono);letter-spacing:.17em;text-transform:uppercase;
-  color:var(--fg-3);margin:0 0 13px}
-.alloc{display:flex;height:9px;border-radius:2px;overflow:hidden;margin:0 0 13px;background:var(--surf-3)}
-.alloc i{display:block;height:100%}
-.alloc i.stable{background:var(--ok)} .alloc i.blue{background:var(--info)}
-.alloc i.vol{background:var(--wait)} .alloc i.deg{background:var(--bad)}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font:400 11.5px/1 var(--mono);color:var(--fg-3)}
-.legend span{display:flex;align-items:center;gap:6px}
-.legend i{width:8px;height:8px;border-radius:2px;flex:none}
-.tier-f{padding:14px 22px;border-top:1px solid var(--line);background:var(--surf-2);
-  font-size:13.5px;color:var(--fg-2)}
-.tier-f b{color:var(--fg)}
-.drawdown{font:500 13px/1 var(--mono);color:var(--bad)}
-
-/* source-of-yield taxonomy */
-.src5{border:1px solid var(--line);background:var(--surf)}
-.src5 > div{padding:17px 20px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:flex-start}
-.src5 > div:last-child{border-bottom:0}
-.src5 .num{font:500 12px/1 var(--mono);color:var(--gold);flex:none;width:20px;padding-top:3px}
-.src5 .c{flex:1;min-width:0}
-.src5 h4{font:500 15.5px/1.3 var(--sans);letter-spacing:-.012em;margin:0 0 6px;color:var(--fg)}
-.src5 p{font-size:13.5px;margin:0}
-.src5 .verdict{font:500 10.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;
-  flex:none;padding:5px 8px;border-radius:2px;border:1px solid;align-self:flex-start}
-.src5 .verdict.real{color:var(--ok);border-color:rgba(63,185,129,.3);background:var(--ok-bg)}
-.src5 .verdict.mixed{color:var(--wait);border-color:rgba(212,160,60,.3);background:var(--wait-bg)}
-.src5 .verdict.fake{color:var(--bad);border-color:rgba(221,95,82,.3);background:var(--bad-bg)}
-
-/* graveyard */
+/* ─ graveyard table ─ */
+.grave-card{background:var(--surf);border:1px solid var(--line);border-radius:22px;
+  padding:28px 30px;box-shadow:var(--shadow);overflow:hidden}
 .grave{width:100%;border-collapse:collapse;font-size:13.5px}
 .grave th{font:500 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3);
-  text-align:left;padding:11px 13px;border-bottom:1px solid var(--line-2);white-space:nowrap}
-.grave td{padding:13px 13px;border-bottom:1px solid var(--line);color:var(--fg-2);vertical-align:top}
+  text-align:left;padding:12px 14px;border-bottom:1px solid var(--line-2);white-space:nowrap}
+.grave td{padding:16px 14px;border-bottom:1px solid var(--line);color:var(--fg-2);vertical-align:top}
 .grave tr:last-child td{border-bottom:0}
 .grave td.r{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 .grave td:first-child b{color:var(--fg);display:block;margin-bottom:3px}
-.grave td b{color:var(--fg)}
-.grave .adv{color:var(--wait);font-family:var(--mono)}
-.grave .got{color:var(--bad);font-family:var(--mono)}
+.grave .adv{color:var(--wait)}
+.grave .got{color:var(--bad)}
 
-/* ═══════════ reading light + scroll reveal ═══════════ */
-#lamp{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;
-  transition:opacity .5s ease;mix-blend-mode:screen}
-#lamp.on{opacity:1}
-#lamp i{position:absolute;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;
-  background:radial-gradient(circle closest-side,
-    rgba(201,163,86,.055) 0%, rgba(201,163,86,.028) 42%, rgba(201,163,86,0) 72%);
-  will-change:transform}
+/* ─ faq ─ */
+.faq .src .ttl{font-size:14.5px}
 
-/* sections rise once, then stay put */
-.rise-in{opacity:0;transform:translateY(16px);
-  transition:opacity .7s cubic-bezier(.22,.61,.36,1),transform .7s cubic-bezier(.22,.61,.36,1)}
-.rise-in.seen{opacity:1;transform:none}
-
-/* the lamp is a reading aid, not decoration — it goes away when asked */
-@media (prefers-reduced-motion:reduce){
-  #lamp{display:none}
-  .rise-in{opacity:1;transform:none;transition:none}
-}
-.lamp-toggle{position:fixed;right:16px;bottom:16px;z-index:60;
-  width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
-  background:var(--surf-2);border:1px solid var(--line-2);color:var(--fg-3);
-  cursor:pointer;transition:color .15s,border-color .15s,background .15s}
-.lamp-toggle:hover{color:var(--gold);border-color:var(--line-3)}
-.lamp-toggle.on{color:var(--gold);border-color:var(--gold)}
-.lamp-toggle svg{width:17px;height:17px}
-@media (max-width:760px){.lamp-toggle{display:none}}
-
-
-/* ─ bubble polish: rounded, lifted, breathable ─────────────────── */
-.card,.brief,.panel,.tier,.quiz,.tbl-wrap,.faq,.rules,.src5,.comp,.big,.chart{
-  border-radius:16px;
-  box-shadow:0 1px 0 rgba(255,255,255,.02) inset, 0 8px 24px rgba(0,0,0,.18);
-}
-.callout{border-radius:12px}
-.btn{border-radius:999px;padding:12px 20px}
-.btn.lg{padding:15px 24px}
-.badge{border-radius:999px;padding:6px 11px}
-.pill{padding:8px 14px}
-.fbtn{border-radius:999px;padding:9px 16px}
-.stat{padding:clamp(24px,3vw,34px)}
-.stat .n{font-weight:500}
-.card:hover,.brief:hover{transform:translateY(-1px);
-  box-shadow:0 1px 0 rgba(255,255,255,.03) inset, 0 12px 32px rgba(0,0,0,.22)}
-.card{transition:transform .18s cubic-bezier(.22,.61,.36,1),box-shadow .18s}
-.card-mk{border-radius:10px}
-.meter{border-radius:999px}
-.meter i{border-radius:999px}
-section{padding:clamp(72px,9vw,120px) 0}
-/* inner-card padding bump for air */
-.brief-h,.brief-b{padding:22px 24px}
-.brief-f{padding:14px 24px}
-.panel{padding:clamp(24px,3vw,32px)}
-/* tabular numbers stay crisp */
-.card-m .v,.stat .n,.comp-tot b{font-feature-settings:"tnum" 1}
-/* kill the reading lamp — not needed on this register */
-#lamp,.lamp-toggle{display:none !important}
-
-/* ─ Rate-a-venue tool ───────────────────────────────────────── */
-.rate-grid{display:grid;grid-template-columns:1.2fr .95fr;gap:clamp(20px,3vw,34px);align-items:start}
-@media (max-width:980px){.rate-grid{grid-template-columns:1fr}}
-.rate-form{display:flex;flex-direction:column;gap:22px}
-.rate-field{display:flex;flex-direction:column;gap:10px}
-.rate-l{font:500 11.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--fg-3)}
-.rate-form input{
-  background:var(--surf);border:1px solid var(--line-2);border-radius:999px;
-  padding:14px 18px;color:var(--fg);font:500 14.5px/1 var(--sans);
-  transition:border-color .14s,background .14s;
-}
-.rate-form input:focus{outline:none;border-color:var(--gold);background:var(--surf-2)}
-.rate-apy{position:relative;display:flex;align-items:center;gap:0;
-  background:var(--surf);border:1px solid var(--line-2);border-radius:999px;padding:0 18px}
-.rate-apy input{background:transparent;border:0;padding:14px 0;flex:1;min-width:0}
-.rate-apy input:focus{background:transparent}
-.rate-apy span{font:500 14px/1 var(--mono);color:var(--fg-3)}
-
-.rate-opts{display:grid;gap:8px}
-[data-group="sources"]{grid-template-columns:repeat(2,1fr)}
-@media (max-width:620px){[data-group="sources"]{grid-template-columns:1fr}}
-[data-group="custody"],[data-group="reserves"]{grid-template-columns:repeat(3,1fr)}
-@media (max-width:620px){[data-group="custody"],[data-group="reserves"]{grid-template-columns:1fr}}
-.ropt{
-  display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start;
-  text-align:left;padding:13px 16px;background:var(--surf);border:1px solid var(--line);
-  border-radius:14px;color:var(--fg-2);cursor:pointer;
-  font:500 13.5px/1.3 var(--sans);letter-spacing:-.005em;
-  transition:all .14s;
-}
-.ropt b{grid-row:span 2;font:500 12px/1 var(--mono);color:var(--gold);
-  background:var(--gold-dim);width:24px;height:24px;border-radius:50%;
-  display:grid;place-items:center;margin-top:1px}
-.ropt span{color:var(--fg)}
-.ropt i{font-style:normal;grid-column:2;font:400 11.5px/1.3 var(--mono);color:var(--fg-3);letter-spacing:.03em}
-[data-group="custody"] .ropt,[data-group="reserves"] .ropt{grid-template-columns:1fr;text-align:center}
-.ropt:hover{border-color:var(--line-3);background:var(--surf-2)}
-.ropt.on{border-color:var(--gold);background:var(--gold-dim);color:var(--fg)}
-.ropt.on b{background:var(--gold);color:var(--bg)}
-
-.rate-out{
-  position:sticky;top:calc(var(--top-h) + 14px);
-  background:var(--surf);border:1px solid var(--line);border-radius:20px;
-  padding:clamp(20px,2.6vw,28px);display:flex;flex-direction:column;gap:18px;
-  box-shadow:0 1px 0 rgba(255,255,255,.02) inset,0 12px 32px rgba(0,0,0,.2);
-}
-.rate-score{display:flex;gap:18px;align-items:center}
-.rate-dial{position:relative;width:110px;height:110px;flex:none}
-.rate-dial svg{width:100%;height:100%}
-.rate-dial-n{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
-.rate-dial-n b{font:500 32px/1 var(--mono);color:var(--fg);letter-spacing:-.02em}
-.rate-dial-n span{font:500 11px/1 var(--mono);color:var(--fg-3);margin-top:3px}
-.rate-verdict{flex:1;min-width:0}
-.rate-verdict-n{font:500 17px/1.25 var(--sans);letter-spacing:-.016em;color:var(--fg);margin:0 0 6px}
-.rate-verdict-c{font:400 13.5px/1.5 var(--sans);color:var(--fg-2);margin:0}
-.rate-notes{display:flex;flex-direction:column;gap:9px}
-.rate-note{
-  display:flex;gap:11px;padding:11px 14px;border-radius:12px;
-  font:400 13px/1.5 var(--sans);color:var(--fg-2);
-}
-.rate-note.good{background:var(--ok-bg);border:1px solid rgba(63,185,129,.25);color:var(--fg)}
-.rate-note.warn{background:var(--wait-bg);border:1px solid rgba(212,160,60,.25);color:var(--fg)}
-.rate-note.bad{background:var(--bad-bg);border:1px solid rgba(221,95,82,.25);color:var(--fg)}
-.rate-note svg{width:18px;height:18px;flex:none;margin-top:1px}
-.rate-foot{display:flex;gap:9px;margin-top:4px}
-.rate-foot .btn{flex:1;padding:11px 16px;font-size:12.5px}
-.rate-fine{font:400 12px/1.6 var(--mono);letter-spacing:.03em;color:var(--fg-3);margin:20px 0 0;max-width:72ch}
-
+/* reduce motion */
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="app-shell.css">
 </head>
 <body>
-<canvas id="sky" aria-hidden="true"></canvas>
-<div class="page">
+<main>
 
-<div class="annc"><div class="wrap">
-  <span class="dot"></span>
-  <span>We do not take deposits, hold funds, or pay yield &mdash; <b>we rate other people's</b></span>
-  <span class="sep">&middot;</span>
-  <span>ratings <b>preview &mdash; 0 venues rated</b></span>
-</div></div>
-
-<header><div class="wrap">
-  <a class="brand" href="index.html">
-    <svg class="mk" viewBox="0 0 32 32" aria-hidden="true">
-      <circle cx="16" cy="16" r="15" fill="none" stroke="var(--line-3)" stroke-width="1"/>
-      <circle cx="16" cy="6.6" r="3.1" fill="var(--gold)"/>
-      <circle cx="8.2" cy="12.4" r="3.1" fill="var(--gold)" opacity=".82"/>
-      <circle cx="23.8" cy="12.4" r="3.1" fill="var(--gold)" opacity=".82"/>
-      <circle cx="8.2" cy="20.6" r="3.1" fill="var(--gold)" opacity=".64"/>
-      <circle cx="23.8" cy="20.6" r="3.1" fill="var(--gold)" opacity=".64"/>
-      <circle cx="16" cy="26" r="3.1" fill="var(--gold)" opacity=".46"/>
-    </svg>
-    <b>Medici</b><span>YIELD</span>
-  </a>
-  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 4h14M1 8h14M1 12h14"/></svg>
-  </button>
-  <nav id="nav">
-    <a href="launchpad.html">Launch</a>
-    <a href="desk.html">Desk</a>
-    <a href="yield.html" class="on">Yield</a>
-    <a href="index.html">The case</a>
-    <span class="navsep"></span>
-    <a href="console.html">Console</a>
-  </nav>
-</div></header>
-
-<!-- ══════ hero ══════ -->
-<div class="hero" style="padding-bottom:40px"><div class="wrap">
+<!-- ─────────────────────── HERO ─────────────────────── -->
+<section class="hero"><div class="wrap">
   <p class="eyebrow">Yield ratings &middot; free, always</p>
-  <h1 style="max-width:17ch">Somebody is paying you. <em>Find out who.</em></h1>
-  <p class="lead">Every advertised APY has a source. If you cannot name it in one sentence, the source is you &mdash; or the person who deposits after you.</p>
+  <h1>Earn on stablecoins. <em>Know who's paying you.</em></h1>
+  <p class="lead">Rate any lending platform or staking service in your browser. See what real stablecoin savings rates have actually paid. Nothing to deposit, no account to open.</p>
   <div class="btnrow">
-    <a class="btn gold lg" href="#where">The five sources</a>
-    <a class="btn lg" href="#graveyard">What 20% APY cost last time</a>
+    <a class="btn gold" href="#tool">Rate a venue</a>
+    <a class="btn" href="#tiers">See the 4 plans</a>
+    <a class="btn" href="#proof">What rates have done</a>
   </div>
-</div></div>
 
-<div class="strip"><div class="wrap">
-  <p class="strip-l">What this page is</p>
-  <div class="strip-items">
-    <div>A RATING</div><div>NOT AN OFFER</div><div>NON&#8209;CUSTODIAL</div><div>NOTHING TO DEPOSIT</div>
+  <div class="strip">
+    <div class="strip-card">
+      <span class="l">Sky Savings Rate &middot; sUSDS</span>
+      <span class="n"><span class="pct">3.80%</span></span>
+      <span class="s">2 Dec 2026 &middot; governance-set &middot; sky.money</span>
+    </div>
+    <div class="strip-card">
+      <span class="l">Aave V3 USDC &middot; Ethereum</span>
+      <span class="n"><span class="pct">3.60%</span></span>
+      <span class="s">2 Dec 2026 &middot; supply APY &middot; DeFiLlama</span>
+    </div>
+    <div class="strip-card">
+      <span class="l">Native SOL staking</span>
+      <span class="n"><span class="pct" style="color:var(--info)">6&ndash;7%</span></span>
+      <span class="s">validator-dependent &middot; Ledger-compatible</span>
+    </div>
   </div>
-  <p class="note"><b>Medici does not hold your money and will not.</b> There is no pool here, no account to fund, and no button that moves your funds anywhere. What this page does is score other people's yield products the same way the launchpad scores token launches: where the return comes from, who can take the principal, and what happened the last time this exact structure was tried. You keep custody from the first click to the last.</p>
-</div></div>
 
-<!-- ══════ RATE ANY VENUE — interactive tool ══════ -->
-<section id="rate" style="background:linear-gradient(180deg,var(--surf),var(--bg))"><div class="wrap">
+  <div class="wh">
+    <div class="wh-card">
+      <b>What this page is.</b>
+      <p>A rating tool. The five sources of yield in plain language. Four preset plans you can compare on shape, not number. And a historical chart of three real stablecoin venues so you can see what the rates have actually done.</p>
+    </div>
+    <div class="wh-card warn">
+      <b>What this page is not.</b>
+      <p>Medici does not hold your money and will not. There is no pool here, no account to fund, and no button that moves your funds anywhere. Every rate quoted below is on somebody else's live page. You keep custody from the first click to the last.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- ─────────────────────── FOUR TIERS ─────────────────────── -->
+<section id="tiers" style="background:linear-gradient(180deg,var(--bg),var(--surf) 60%,var(--bg))"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">Four shapes &middot; pick your risk, not your APY</p>
+    <h2>Four plans. <em>Each one is a shape, not a product.</em></h2>
+    <p>These are the archetypes real venues build around. Pick a shape; then rate the venue inside it. Every band shown is what products of this shape have historically advertised — not a forecast, and never a rate we're paying you.</p>
+  </div>
+
+  <div class="tiers">
+
+    <!-- Tier I -->
+    <div class="tier t1">
+      <div class="top">
+        <div>
+          <p class="roman">PLAN I</p>
+          <h3 class="ttl">Preservation</h3>
+          <p class="who">For someone who wants the dollar value to still be there. Yield is a bonus; losing principal is the only thing that matters.</p>
+        </div>
+        <div class="apy"><b>4&ndash;9%</b><small>advertised band</small></div>
+      </div>
+      <div>
+        <div class="alloc"><i class="stable" style="width:100%"></i></div>
+        <div class="legend" style="margin-top:9px"><span><i class="stable"></i>stablecoins 100%</span></div>
+      </div>
+      <div class="venues">
+        <a class="ven-row" href="https://sky.money/susds" target="_blank" rel="noopener">
+          <div class="lhs"><span class="name">Sky Savings Rate (sUSDS)</span><span class="sub">governance-set &middot; sky.money &middot; Dec 2&nbsp;2026</span></div>
+          <span class="rate">3.80%</span><span class="go">Verify</span>
+        </a>
+        <a class="ven-row" href="https://defillama.com/yields/pool/aa70268e-4b52-42bf-a116-608b370f9501" target="_blank" rel="noopener">
+          <div class="lhs"><span class="name">Aave V3 USDC (Ethereum)</span><span class="sub">supply APY &middot; DeFiLlama &middot; Dec 2&nbsp;2026</span></div>
+          <span class="rate">3.60%</span><span class="go">Verify</span>
+        </a>
+        <a class="ven-row" href="https://defillama.com/protocol/compound-v3" target="_blank" rel="noopener">
+          <div class="lhs"><span class="name">Compound V3 USDC (Ethereum)</span><span class="sub">30-day avg &middot; DeFiLlama</span></div>
+          <span class="rate">~3.30%</span><span class="go">Verify</span>
+        </a>
+        <a class="ven-row" href="https://spark.fi" target="_blank" rel="noopener">
+          <div class="lhs"><span class="name">Spark USDS</span><span class="sub">passes the Sky Savings Rate through &middot; spark.fi</span></div>
+          <span class="rate">tracks SSR</span><span class="go">Verify</span>
+        </a>
+      </div>
+      <div class="trap"><b>The trap:</b> "stablecoin" is a marketing word, not a category. Fiat-backed, overcollateralised and algorithmic are three different instruments and only the first two have ever survived a run.</div>
+    </div>
+
+    <!-- Tier II -->
+    <div class="tier t2">
+      <div class="top">
+        <div>
+          <p class="roman">PLAN II</p>
+          <h3 class="ttl">Ballast</h3>
+          <p class="who">Some exposure to the asset class, but most of the position should stop moving when the market does.</p>
+        </div>
+        <div class="apy"><b>6&ndash;14%</b><small>advertised band</small></div>
+      </div>
+      <div>
+        <div class="alloc"><i class="stable" style="width:70%"></i><i class="blue" style="width:30%"></i></div>
+        <div class="legend" style="margin-top:9px">
+          <span><i class="stable"></i>stablecoins 70%</span>
+          <span><i class="blue"></i>staked majors 30%</span>
+        </div>
+      </div>
+      <div class="venues">
+        <a class="ven-row" href="https://solana.com/staking" target="_blank" rel="noopener">
+          <div class="lhs"><span class="name">Native SOL staking</span><span class="sub">you pick the validator &middot; Ledger-native</span></div>
+          <span class="rate">6&ndash;7%</span><span class="go">Verify</span>
+        </a>
+        <a class="ven-row" href="https://jito.network" target="_blank" rel="noopener">
+          <div class="lhs"><span class="name">Jito JitoSOL</span><span class="sub">liquid + MEV boost &middot; jito.network</span></div>
+          <span class="rate">7.5&ndash;8.5%</span><span class="go">Verify</span>
+        </a>
+        <a class="ven-row" href="https://marinade.finance" target="_blank" rel="noopener">
+          <div class="lhs"><span class="name">Marinade (mSOL / Native)</span><span class="sub">marinade.finance &middot; Dec 2026</span></div>
+          <span class="rate">6&ndash;7.2%</span><span class="go">Verify</span>
+        </a>
+        <a class="ven-row" href="https://lido.fi" target="_blank" rel="noopener">
+          <div class="lhs"><span class="name">Lido stETH (Ethereum)</span><span class="sub">native in Ledger Wallet since Jun&nbsp;2026</span></div>
+          <span class="rate">~2.30%</span><span class="go">Verify</span>
+        </a>
+      </div>
+      <div class="trap"><b>The trap:</b> the quoted APY is in token terms. Earning 7% more of an asset that fell 70% is a 68% loss with a good-looking number printed on it.</div>
+    </div>
+
+    <!-- Tier III -->
+    <div class="tier t3">
+      <div class="top">
+        <div>
+          <p class="roman">PLAN III</p>
+          <h3 class="ttl">Exposure</h3>
+          <p class="who">Actually wants the upside; keeping one leg in stablecoins so there is something left to rebuild from.</p>
+        </div>
+        <div class="apy"><b>10&ndash;30%</b><small>advertised band</small></div>
+      </div>
+      <div>
+        <div class="alloc"><i class="stable" style="width:25%"></i><i class="blue" style="width:35%"></i><i class="vol" style="width:40%"></i></div>
+        <div class="legend" style="margin-top:9px">
+          <span><i class="stable"></i>stable 25%</span>
+          <span><i class="blue"></i>majors 35%</span>
+          <span><i class="vol"></i>smaller assets 40%</span>
+        </div>
+      </div>
+      <div class="venues">
+        <a class="ven-row" href="https://ethena.fi" target="_blank" rel="noopener">
+          <div class="lhs"><span class="name">Ethena sUSDe</span><span class="sub">ETH perp-basis trade &middot; can flip negative</span></div>
+          <span class="rate">volatile</span><span class="go">Verify</span>
+        </a>
+        <a class="ven-row" href="https://curve.fi" target="_blank" rel="noopener">
+          <div class="lhs"><span class="name">Curve stable LP (3pool, LUSD)</span><span class="sub">trader fees &middot; depeg exposure</span></div>
+          <span class="rate">2&ndash;10%</span><span class="go">Verify</span>
+        </a>
+        <a class="ven-row" href="https://pendle.finance" target="_blank" rel="noopener">
+          <div class="lhs"><span class="name">Pendle fixed-yield slices</span><span class="sub">splits yield from principal &middot; market-priced</span></div>
+          <span class="rate">implied</span><span class="go">Verify</span>
+        </a>
+        <a class="ven-row" href="https://mintscan.io" target="_blank" rel="noopener">
+          <div class="lhs"><span class="name">Cosmos-ecosystem staking</span><span class="sub">inflation-funded &middot; Ledger-signable</span></div>
+          <span class="rate">10&ndash;25%</span><span class="go">Verify</span>
+        </a>
+      </div>
+      <div class="trap"><b>The trap:</b> rebalancing. The discipline that makes this shape work is selling the leg that went up — the single hardest thing to do and the reason most people end up holding Plan IV without choosing it.</div>
+    </div>
+
+    <!-- Tier IV -->
+    <div class="tier t4">
+      <div class="top">
+        <div>
+          <p class="roman">PLAN IV</p>
+          <h3 class="ttl">The Graveyard</h3>
+          <p class="who">The maximum-APY chase. You asked for this one as a marketing stunt. Here it is, advertised honestly — which turns out to be the most striking version of it.</p>
+        </div>
+        <div class="apy"><b>30%+</b><small>advertised, historically</small></div>
+      </div>
+      <div>
+        <div class="alloc"><i class="deg" style="width:100%"></i></div>
+        <div class="legend" style="margin-top:9px"><span><i class="deg"></i>whatever is paying most this week 100%</span></div>
+      </div>
+      <div class="trap" style="background:var(--bad-bg);border-color:rgba(221,95,82,.25)">
+        <b>Why no linked venues.</b> We refuse to name names here. Every advertised 30%+ APY in crypto's history has been paid out of emissions or out of the next depositor. The honest version of this tier is the graveyard table lower on this page — the one that sent a founder to prison for twelve years.
+      </div>
+    </div>
+
+  </div>
+</div></section>
+
+<!-- ─────────────────────── PROOF: HISTORY + SIM ─────────────────────── -->
+<section id="proof"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">Prove it &middot; real history, 10 paths, your browser</p>
+    <h2>What Plan&nbsp;I rates <em>have actually done.</em></h2>
+    <p>Fifteen months of three real stablecoin venues, read from each one's own page or from DeFiLlama. Then ten random continuations drawn from the Sky Savings Rate's empirical distribution. Everything renders in your browser — nothing is sent anywhere.</p>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-head">
+      <div>
+        <h3>Stablecoin yield, Oct&nbsp;2025 &rarr; Dec&nbsp;2026</h3>
+        <p>Rates move. That is the entire point of this chart. A "4% APY" today was somebody else's 5% last year.</p>
+      </div>
+      <div class="chart-leg">
+        <span><i style="background:var(--ok)"></i>Sky Savings Rate (sUSDS)</span>
+        <span><i style="background:var(--info)"></i>Aave V3 USDC</span>
+        <span><i style="background:var(--wait)"></i>Compound V3 USDC</span>
+      </div>
+    </div>
+    <svg class="chart-svg" id="histChart" viewBox="0 0 900 320" preserveAspectRatio="none" role="img" aria-label="Historical APY for Sky, Aave and Compound stablecoin savings rates over fifteen months"></svg>
+    <p style="font-size:12.5px;color:var(--fg-3);margin:16px 0 0;line-height:1.55">
+      Sources: sky.money for the Sky Savings Rate; DeFiLlama pool pages aEthUSDC and cUSDCv3; monthly snapshots cross-checked against earnpark and stablecoininsider. Click any <b style="color:var(--fg-2)">Verify</b> above to see today's number live.
+    </p>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-head">
+      <div>
+        <h3>Ten random 12-month paths</h3>
+        <p>Each path draws its monthly rate from the empirical distribution above, plus a small AR(1) drift and noise. This is a shape of outcomes, not a prediction. Reseeds on every click.</p>
+      </div>
+    </div>
+    <div class="sim-grid">
+      <div>
+        <svg class="chart-svg" id="simChart" viewBox="0 0 900 340" preserveAspectRatio="none" role="img" aria-label="Ten Monte Carlo paths of a 12-month balance under empirical Plan I rates"></svg>
+      </div>
+      <div class="sim-ctrls">
+        <label>Starting balance ($)
+          <input id="simStart" type="number" min="1" step="100" value="10000">
+        </label>
+        <label>Historical mean (locked)
+          <input id="simMean" type="text" value="3.80% APY" readonly>
+        </label>
+        <label>Historical range (locked)
+          <input id="simRange" type="text" value="3.50% — 4.75%" readonly>
+        </label>
+        <button class="btn gold" id="simRun" type="button">Run 10 new paths</button>
+        <div class="sim-out">
+          <div class="sim-stat"><p class="l">Median end</p><p class="v" id="simMed">—</p></div>
+          <div class="sim-stat"><p class="l">Worst of 10</p><p class="v" id="simLo">—</p></div>
+          <div class="sim-stat"><p class="l">Best of 10</p><p class="v" id="simHi">—</p></div>
+          <div class="sim-stat"><p class="l">Spread</p><p class="v" id="simSpr">—</p></div>
+        </div>
+        <p style="font-size:11.5px;color:var(--fg-3);margin:2px 0 0;line-height:1.5">
+          Not a return promise. Not a recommendation. Not us holding your money.
+        </p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ─────────────────────── FIVE SOURCES ─────────────────────── -->
+<section id="sources" style="background:linear-gradient(180deg,var(--bg),var(--surf-2) 50%,var(--bg))"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">The five sources of yield</p>
+    <h2>Every advertised APY is one of these. <em>Or a blend.</em></h2>
+    <p>If you cannot name the source in one sentence, the source is you — or the person who deposits after you. Tap any row to open it.</p>
+  </div>
+
+  <details class="src" open>
+    <summary><span class="num">01</span><span class="ttl">Someone borrowed it</span><span class="verdict real">Real</span><span class="chev">▾</span></summary>
+    <div class="body">
+      <p>A borrower posts collateral, takes your asset, and pays interest. The return is real and it comes from a person with an obligation.</p>
+      <p><b>Your risk:</b> they default and the collateral does not cover it — which is precisely what happened when a hedge fund failed in 2022 and took four lenders down with it. Aave and Compound live here.</p>
+    </div>
+  </details>
+  <details class="src">
+    <summary><span class="num">02</span><span class="ttl">The chain is paying you to secure it</span><span class="verdict real">Real</span><span class="chev">▾</span></summary>
+    <div class="body">
+      <p>Staking rewards. Real, and paid for doing real work (validating blocks). But understand what it is: the chain issues new tokens, so everyone who did not stake is diluted — and you are diluted less.</p>
+      <p><b>In token terms you gain; in share-of-network terms you are standing still faster than everyone else.</b> Lido, Jito and Marinade live here.</p>
+    </div>
+  </details>
+  <details class="src">
+    <summary><span class="num">03</span><span class="ttl">Traders are paying you fees</span><span class="verdict mixed">Real, partly offset</span><span class="chev">▾</span></summary>
+    <div class="body">
+      <p>You supply liquidity to a pool and take a cut of the trades. Real income — but the pool rebalances against you as prices move, and that loss can be larger than every fee you earned.</p>
+      <p>The advertised APY almost never nets it off. Curve and Uniswap live here.</p>
+    </div>
+  </details>
+  <details class="src">
+    <summary><span class="num">04</span><span class="ttl">The protocol prints its own token</span><span class="verdict fake">Not income</span><span class="chev">▾</span></summary>
+    <div class="body">
+      <p>Emissions. The project pays you a yield in a token it creates. This is not income — it is dilution with your name on it, paid at a rate that collapses the moment inflows stop.</p>
+      <p>Every advertised 100%+ APY in crypto's history has had this as its main source. The APY and the token price fall together, at exactly the moment you most want to exit.</p>
+    </div>
+  </details>
+  <details class="src">
+    <summary><span class="num">05</span><span class="ttl">The next depositor is paying you</span><span class="verdict fake">Not real</span><span class="chev">▾</span></summary>
+    <div class="body">
+      <p>There is no source. The yield is paid from new deposits. This structure has one bad week and ends.</p>
+      <p>The polite name is "unsustainable yield farming." The honest name is in the table at the bottom of this page. It shows what happened the last time somebody paid a 20% APY from this source.</p>
+    </div>
+  </details>
+</div></section>
+
+<!-- ─────────────────────── RATE A VENUE ─────────────────────── -->
+<section id="tool"><div class="wrap">
   <div class="sec-head">
     <p class="eyebrow">Rate any yield venue &middot; in-browser tool</p>
     <h2>Score what you are looking at. <em>Right here.</em></h2>
-    <p>Answer six questions about any lending platform, staking service or yield aggregator. You get a 0&ndash;10 rating, the source of its yield named, and the one trap that applies. Nothing is sent anywhere.</p>
+    <p>Answer six questions about any lending platform, staking service or yield aggregator. You get a 0–10 rating, the source of its yield named, and the one trap that applies. Nothing is sent anywhere.</p>
   </div>
 
-  <div class="rate-grid">
-    <div class="rate-form">
-      <label class="rate-field">
-        <span class="rate-l">What are you rating?</span>
-        <input id="rName" type="text" placeholder="e.g. Aave, Lido, a random high-APY site" autocomplete="off">
-      </label>
+  <div class="tool">
+    <div class="grid">
+      <div class="form">
+        <div class="field">
+          <span class="flabel">What are you rating?</span>
+          <input id="rName" type="text" placeholder="e.g. Aave, Lido, a random high-APY site">
+        </div>
 
-      <div class="rate-field">
-        <span class="rate-l">The source of the yield &mdash; pick everything that applies</span>
-        <div class="rate-opts" data-group="sources">
-          <button class="ropt" data-v="borrow">
-            <b>01</b><span>Someone borrowed it</span><i>a borrower posts collateral</i></button>
-          <button class="ropt" data-v="stake">
-            <b>02</b><span>The chain is paying me to secure it</span><i>staking rewards</i></button>
-          <button class="ropt" data-v="lp">
-            <b>03</b><span>Traders are paying me fees</span><i>liquidity-pool share</i></button>
-          <button class="ropt" data-v="emit">
-            <b>04</b><span>The protocol prints its own token</span><i>emissions, dilution</i></button>
-          <button class="ropt" data-v="next">
-            <b>05</b><span>The next depositor pays me</span><i>no visible source</i></button>
-          <button class="ropt" data-v="unknown">
-            <b>?</b><span>I cannot tell</span><i>that is itself a finding</i></button>
+        <div class="field">
+          <span class="flabel">Source of the yield — pick everything that applies</span>
+          <div class="opts" data-group="sources">
+            <button class="opt" data-v="borrow"><b>Someone borrowed it</b><small>a borrower posts collateral</small></button>
+            <button class="opt" data-v="stake"><b>The chain is paying me to secure it</b><small>staking rewards</small></button>
+            <button class="opt" data-v="lp"><b>Traders are paying me fees</b><small>liquidity-pool share</small></button>
+            <button class="opt" data-v="emit"><b>The protocol prints its own token</b><small>emissions, dilution</small></button>
+            <button class="opt" data-v="next"><b>The next depositor pays me</b><small>no visible source</small></button>
+            <button class="opt" data-v="unknown"><b>I cannot tell</b><small>that is itself a finding</small></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="flabel">Do they take custody of your funds?</span>
+          <div class="opts" data-group="custody">
+            <button class="opt" data-v="non"><b>You keep the keys</b></button>
+            <button class="opt" data-v="part"><b>Partial / wrapped</b></button>
+            <button class="opt" data-v="full"><b>They hold it</b></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="flabel">Do they publish reserves or on-chain proof?</span>
+          <div class="opts" data-group="reserves">
+            <button class="opt" data-v="live"><b>Live, on-chain</b></button>
+            <button class="opt" data-v="attest"><b>Dated attestation</b></button>
+            <button class="opt" data-v="none"><b>No proof published</b></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="flabel">Advertised APY — optional</span>
+          <div class="apy-inp">
+            <input id="rApy" type="number" min="0" max="999" step="0.1" placeholder="0">
+            <span>%</span>
+          </div>
         </div>
       </div>
 
-      <div class="rate-field">
-        <span class="rate-l">Do they take custody of your funds?</span>
-        <div class="rate-opts" data-group="custody">
-          <button class="ropt" data-v="non">You keep the keys</button>
-          <button class="ropt" data-v="part">Partial / wrapped</button>
-          <button class="ropt" data-v="full">They hold it</button>
+      <aside class="out" id="rOut">
+        <div class="score">
+          <div class="dial">
+            <svg viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="7"/>
+              <circle id="rArc" cx="50" cy="50" r="42" fill="none" stroke="var(--fg-3)" stroke-width="7"
+                      stroke-dasharray="0 999" stroke-linecap="round"/>
+            </svg>
+            <div class="n"><b id="rScore">—</b><span>/10</span></div>
+          </div>
+          <div class="verdict">
+            <h4 id="rVerdict">Answer a few questions</h4>
+            <p id="rCaption">Pick at least one source of yield to start.</p>
+          </div>
         </div>
-      </div>
-
-      <div class="rate-field">
-        <span class="rate-l">Do they publish reserves or on-chain proof?</span>
-        <div class="rate-opts" data-group="reserves">
-          <button class="ropt" data-v="live">Live, on-chain</button>
-          <button class="ropt" data-v="attest">Dated attestation</button>
-          <button class="ropt" data-v="none">No proof published</button>
+        <div class="notes" id="rNotes"></div>
+        <div class="acts">
+          <button class="btn" id="rCopy">Copy as a note</button>
+          <button class="btn" id="rReset">Reset</button>
         </div>
-      </div>
-
-      <label class="rate-field">
-        <span class="rate-l">Advertised APY &mdash; optional</span>
-        <div class="rate-apy"><input id="rApy" type="number" min="0" max="999" step="0.1" placeholder="0">
-          <span>%</span></div>
-      </label>
+        <p class="foot">Not advice. This rates how a venue's yield is <i>structured</i>, not whether the venue will be solvent next week. Our ratings are opinions formed from your inputs — no venue is being scored against a database here.</p>
+      </aside>
     </div>
-
-    <aside class="rate-out" id="rOut">
-      <div class="rate-score">
-        <div class="rate-dial">
-          <svg viewBox="0 0 100 100" aria-hidden="true">
-            <circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="7"/>
-            <circle id="rDialArc" cx="50" cy="50" r="42" fill="none" stroke="var(--fg-3)" stroke-width="7"
-              stroke-linecap="round" transform="rotate(-90 50 50)" stroke-dasharray="0 264"/>
-          </svg>
-          <div class="rate-dial-n"><b id="rScore">—</b><span>/10</span></div>
-        </div>
-        <div class="rate-verdict">
-          <p class="rate-verdict-n" id="rVerdict">Answer a few questions</p>
-          <p class="rate-verdict-c" id="rCaption">Pick at least one source of yield to start.</p>
-        </div>
-      </div>
-      <div class="rate-notes" id="rNotes"></div>
-      <div class="rate-foot">
-        <button class="btn" id="rCopy">Copy as a note</button>
-        <button class="btn" id="rReset">Reset</button>
-      </div>
-    </aside>
   </div>
-
-  <p class="rate-fine">Not advice. This rates how a venue's yield is structured, not whether the venue will be solvent next week. Our ratings are opinions formed from your inputs &mdash; no venue is being scored against a database here.</p>
 </div></section>
 
-<!-- ══════ where yield comes from ══════ -->
-<section id="where"><div class="wrap">
+<!-- ─────────────────────── COLD WALLET ─────────────────────── -->
+<section id="cold" style="background:linear-gradient(180deg,var(--bg),var(--surf) 60%,var(--bg))"><div class="wrap">
   <div class="sec-head">
-    <p class="eyebrow">The five sources</p>
-    <h2>There are five. <em>One of them is not real.</em></h2>
-    <p>Every yield in crypto is one of these, or a blend. The number on the banner tells you almost nothing; which of these five is paying it tells you nearly everything.</p>
+    <p class="eyebrow">Cold-wallet matrix &middot; which plans can be signed from a Ledger</p>
+    <h2>Keys offline. <em>Yield on.</em></h2>
+    <p>Everything in Plans I and II can be driven by signatures from a hardware wallet. The keys never touch a browser. These are the integrations as of Dec&nbsp;2026 — check Ledger Wallet's Earn tab for the current list.</p>
   </div>
-  <div class="src5">
-    <div>
-      <span class="num">01</span>
-      <div class="c">
-        <h4>Someone borrowed it</h4>
-        <p>A borrower posts collateral, takes your asset, and pays interest. The return is real and it comes from a person with an obligation. Your risk is that they default and the collateral does not cover it &mdash; which is precisely what happened when a hedge fund failed in 2022 and took four lenders down with it.</p>
+  <div class="cold-grid">
+    <div class="cold-card">
+      <h4>Plan I (stablecoins)</h4>
+      <p>Supply to Aave, Compound, Sky Savings — all signed from the hardware wallet via WalletConnect.</p>
+      <div class="list">
+        <span>Aave V3 USDC</span>
+        <span>Sky Savings Rate (sUSDS)</span>
+        <span>Compound V3 USDC</span>
+        <span>Spark USDS</span>
       </div>
-      <span class="verdict real">Real</span>
     </div>
-    <div>
-      <span class="num">02</span>
-      <div class="c">
-        <h4>The chain is paying you to secure it</h4>
-        <p>Staking rewards. Real, and paid for doing real work. But understand what it is: the chain issues new tokens, so everyone who did not stake is diluted and you are diluted less. In token terms you gain; in share-of-network terms you are standing still faster than everyone else.</p>
+    <div class="cold-card">
+      <h4>Plan II — Solana</h4>
+      <p>Native SOL staking is built into Ledger Wallet directly. Jito and Marinade sign through Phantom or Solflare with Ledger as the signer.</p>
+      <div class="list">
+        <span>Native SOL staking (Ledger Wallet)</span>
+        <span>Jito JitoSOL (Phantom + Ledger)</span>
+        <span>Marinade mSOL (Solflare + Ledger)</span>
       </div>
-      <span class="verdict real">Real</span>
     </div>
-    <div>
-      <span class="num">03</span>
-      <div class="c">
-        <h4>Traders are paying you fees</h4>
-        <p>You supply liquidity to a pool and take a cut of the trades. Real income &mdash; but the pool rebalances against you as prices move, and that loss can be larger than every fee you earned. The advertised APY almost never nets it off.</p>
+    <div class="cold-card">
+      <h4>Plan II — Ethereum</h4>
+      <p>Lido and Kiln both integrated directly into Ledger Wallet's Earn tab. MEV Max staking with Lido added June 2026.</p>
+      <div class="list">
+        <span>Lido stETH (native in Ledger Wallet)</span>
+        <span>Kiln pooled ETH (~3.5%)</span>
+        <span>Rocket Pool rETH (via WalletConnect)</span>
       </div>
-      <span class="verdict mixed">Real, partly offset</span>
     </div>
-    <div>
-      <span class="num">04</span>
-      <div class="c">
-        <h4>The protocol is printing its own token to pay you</h4>
-        <p>This is what most eye-catching APYs actually are. The yield is paid in a token the protocol creates at will. It is not income, it is dilution with your name on it, and the number falls as soon as emissions slow or the token price does. A 40% APY of this kind is a 40% bet on that token.</p>
+    <div class="cold-card">
+      <h4>What this does <em>not</em> protect against</h4>
+      <p>Smart-contract risk at the venue. If Aave's contract breaks, your Ledger signed the transaction that put funds there. Cold-signing protects the key, not the destination.</p>
+      <div class="list">
+        <span class="nope">Smart-contract exploits</span>
+        <span class="nope">Protocol insolvency</span>
+        <span class="nope">Oracle manipulation</span>
       </div>
-      <span class="verdict mixed">Not income</span>
     </div>
-    <div>
-      <span class="num">05</span>
-      <div class="c">
-        <h4>The next depositor is paying you</h4>
-        <p>There is no source. New deposits fund old withdrawals and the arrangement works until redemptions exceed inflows on one bad week. Everybody who got out early was paid by somebody who did not. This is not a risky investment, it is a different thing wearing its clothes.</p>
-      </div>
-      <span class="verdict fake">Not yield</span>
-    </div>
-  </div>
-  <div class="callout warn" style="margin-top:20px">
-    <b>The one-sentence test.</b> Ask a yield product which of the five it is. If it cannot answer, you have your answer.
   </div>
 </div></section>
 
-<!-- ══════ four tiers ══════ -->
-<section id="tiers"><div class="wrap">
-  <div class="sec-head">
-    <p class="eyebrow">Four allocation shapes</p>
-    <h2>Pick your risk, <em>not your APY.</em></h2>
-    <p>Four archetypes, from everything-in-stablecoins to the one built purely to chase a number. These are shapes we rate venues against &mdash; not products, not offers, and nothing here takes a deposit. Every band shown is what products of this shape have historically advertised. It is not a forecast, not a promise, and not verified by us.</p>
-  </div>
-
-  <div class="tier t1">
-    <div class="tier-h">
-      <span class="tier-n">I</span>
-      <div class="t">
-        <h3>Preservation</h3>
-        <p class="who">For someone who wants the dollar value to still be there. The yield is a bonus and losing the principal is the only thing that matters.</p>
-      </div>
-      <div class="tier-apy"><span class="n">4&ndash;9%</span><span class="l">advertised band</span></div>
-    </div>
-    <div class="tier-body">
-      <div>
-        <h4>Shape</h4>
-        <div class="alloc"><i class="stable" style="width:100%"></i></div>
-        <div class="legend"><span><i class="stable"></i>stablecoins 100%</span></div>
-        <p style="font-size:13.5px;margin:14px 0 0">Major fiat-backed stablecoins, lent against overcollateralised borrowers on venues with a public reserve attestation.</p>
-      </div>
-      </div>
-    <div class="tier-f"><b>The trap in this tier:</b> &ldquo;stablecoin&rdquo; is a marketing word, not a category. Fiat-backed, overcollateralised and algorithmic are three different instruments and only the first two have ever survived a run.</div>
-  </div>
-
-  <div class="tier t2">
-    <div class="tier-h">
-      <span class="tier-n">II</span>
-      <div class="t">
-        <h3>Ballast</h3>
-        <p class="who">For someone who wants some exposure to the asset class but wants most of the position to stop moving when the market does.</p>
-      </div>
-      <div class="tier-apy"><span class="n">6&ndash;14%</span><span class="l">advertised band</span></div>
-    </div>
-    <div class="tier-body">
-      <div>
-        <h4>Shape</h4>
-        <div class="alloc"><i class="stable" style="width:70%"></i><i class="blue" style="width:30%"></i></div>
-        <div class="legend"><span><i class="stable"></i>stablecoins 70%</span><span><i class="blue"></i>staked major assets 30%</span></div>
-        <p style="font-size:13.5px;margin:14px 0 0">The volatile leg is staked rather than lent, so the yield is source 02 &mdash; the chain paying for real work &mdash; rather than someone's credit.</p>
-      </div>
-      </div>
-    <div class="tier-f"><b>The trap in this tier:</b> the quoted APY is in token terms. Earning 7% more of an asset that fell 70% is a 68% loss with a good-looking yield number printed on it.</div>
-  </div>
-
-  <div class="tier t3">
-    <div class="tier-h">
-      <span class="tier-n">III</span>
-      <div class="t">
-        <h3>Exposure</h3>
-        <p class="who">For someone who actually wants the upside and is keeping one leg in stablecoins so there is something left to rebuild from.</p>
-      </div>
-      <div class="tier-apy"><span class="n">10&ndash;30%</span><span class="l">advertised band</span></div>
-    </div>
-    <div class="tier-body">
-      <div>
-        <h4>Shape</h4>
-        <div class="alloc"><i class="stable" style="width:25%"></i><i class="blue" style="width:35%"></i><i class="vol" style="width:40%"></i></div>
-        <div class="legend"><span><i class="stable"></i>stablecoins 25%</span><span><i class="blue"></i>majors 35%</span><span><i class="vol"></i>smaller assets 40%</span></div>
-        <p style="font-size:13.5px;margin:14px 0 0">Much of the headline yield here is source 04 &mdash; token emissions &mdash; which means the APY and the token price fall together, at the moment you most want to exit.</p>
-      </div>
-      </div>
-    <div class="tier-f"><b>The trap in this tier:</b> rebalancing. The discipline that makes this shape work is selling the leg that went up, which is the single hardest thing to do and the reason most people end up holding tier IV without choosing it.</div>
-  </div>
-
-  <div class="tier t4">
-    <div class="tier-h">
-      <span class="tier-n">IV</span>
-      <div class="t">
-        <h3>The Graveyard Tier</h3>
-        <p class="who">The maximum-APY chase. You asked for this one as a marketing stunt. Here it is, advertised honestly &mdash; which turns out to be the most striking version of it.</p>
-      </div>
-      <div class="tier-apy"><span class="n">30%+</span><span class="l">advertised, historically</span></div>
-    </div>
-    <div class="tier-body">
-      <div>
-        <h4>Shape</h4>
-        <div class="alloc"><i class="deg" style="width:100%"></i></div>
-        <div class="legend"><span><i class="deg"></i>whatever is paying most this week 100%</span></div>
-        <p style="font-size:13.5px;margin:14px 0 0">Almost entirely source 04 and source 05. The highest advertised numbers in this tier have, without exception on the record below, been paid out of emissions or out of the next depositor.</p>
-      </div>
-      </div>
-    <div class="tier-f"><b>What we will not do:</b> put a million-dollar deposit target on this. The pitch &ldquo;put in a million and earn an enormous yield, but you might lose everything&rdquo; is the pitch every entry in the table below used, and it is the specific thing that sent one of their founders to prison for twelve years. The honest version of that marketing stunt is the table itself.</div>
-  </div>
-</div></section>
-
-<!-- ══════ the graveyard ══════ -->
+<!-- ─────────────────────── GRAVEYARD ─────────────────────── -->
 <section id="graveyard"><div class="wrap">
   <div class="sec-head">
-    <p class="eyebrow">The graveyard &middot; the marketing stunt, done honestly</p>
+    <p class="eyebrow">The graveyard &middot; what 20% APY cost last time</p>
     <h2>Every one of these <em>advertised a number.</em></h2>
-    <p>These are the large consumer yield products that stopped paying. They were not obscure. They had audits, institutional backers, television advertising and hundreds of thousands of customers who were not reckless people.</p>
+    <p>The honest version of Plan&nbsp;IV. Each row is a public failure with the number it advertised and the figure its users recovered. Every source is linked below the table.</p>
   </div>
-  <div class="tbl-wrap">
+
+  <div class="grave-card">
     <table class="grave">
-      <thead><tr><th>Product</th><th>What it promised</th><th>What happened</th><th class="r">Scale</th></tr></thead>
+      <thead>
+        <tr><th>Venue &middot; year</th><th>Shape</th><th class="r">Advertised APY</th><th class="r">Depositors recovered</th></tr>
+      </thead>
       <tbody>
         <tr>
-          <td><b>Celsius</b>Earn accounts</td>
-          <td class="adv">High yield on deposits,<br>marketed as safer than a bank</td>
-          <td>Froze withdrawals June 2022, bankrupt the following month. The SEC and FTC both acted. The founder pleaded guilty and was sentenced to <b>12 years in prison</b>; prosecutors said he had made $48m while assuring customers the platform was sound.</td>
-          <td class="r"><span class="got">$5bn</span><br>customer losses<br><span style="color:var(--fg-3);font-size:11px">$4.7bn FTC settlement</span></td>
+          <td><b>Anchor Protocol / Terra UST</b> &middot; 2022<br><small>paid from a subsidy funded by the treasury and new mints</small></td>
+          <td>Algorithmic stablecoin savings</td>
+          <td class="r adv">~19.5%</td>
+          <td class="r got">near zero</td>
         </tr>
         <tr>
-          <td><b>BlockFi</b>Interest Accounts</td>
-          <td class="adv">Interest on deposited crypto,<br>paid monthly</td>
-          <td>The SEC charged it in February 2022 because the interest accounts were unregistered securities &mdash; before any collapse. It then failed anyway, through a $680m exposure to a single counterparty. Notably, its customers were eventually made whole on allowed claims.</td>
-          <td class="r"><span class="got">$100m</span><br>SEC penalty<br><span style="color:var(--ok);font-size:11px">claims later recovered</span></td>
+          <td><b>Celsius Network</b> &middot; 2022<br><small>CEO sentenced to 12 years, Dec 2024</small></td>
+          <td>Centralised yield + prop trading</td>
+          <td class="r adv">up to 17%</td>
+          <td class="r got">~79¢ per $1</td>
         </tr>
         <tr>
-          <td><b>Genesis</b>via Gemini Earn</td>
-          <td class="adv">Yield on crypto lent out<br>through a trusted exchange</td>
-          <td>Halted withdrawals November 2022 holding roughly $900m belonging to about 340,000 retail customers who had reached it through a consumer brand they trusted. Bankrupt January 2023.</td>
-          <td class="r"><span class="got">~$900m</span><br>frozen<br><span style="color:var(--fg-3);font-size:11px">~340,000 people</span></td>
+          <td><b>BlockFi</b> &middot; 2022<br><small>$100M SEC settlement 2022; bankruptcy 2023</small></td>
+          <td>Centralised lending / rehypothecation</td>
+          <td class="r adv">up to 9%</td>
+          <td class="r got">partial, multi-year</td>
         </tr>
         <tr>
-          <td><b>Anchor</b>on TerraUSD</td>
-          <td class="adv">A famous, widely advertised<br>near-20% on a &ldquo;stable&rdquo; coin</td>
-          <td>The stablecoin lost its peg in May 2022 and fell about 98% within the month. It was the trigger for most of the rest of this table.</td>
-          <td class="r"><span class="got">&minus;98%</span><br>peg loss<br><span style="color:var(--fg-3);font-size:11px">in under a month</span></td>
+          <td><b>Voyager Digital</b> &middot; 2022<br><small>FDIC misrepresentation settlement</small></td>
+          <td>Centralised lending</td>
+          <td class="r adv">up to 12%</td>
+          <td class="r got">partial</td>
         </tr>
         <tr>
-          <td><b>The sector</b>2022 as a whole</td>
-          <td class="adv">Yield, from five separate<br>well-funded companies</td>
-          <td>Celsius, BlockFi, Genesis, Voyager and Hodlnaut all froze withdrawals and filed for bankruptcy in the same year. Depositors became unsecured creditors, which means they queued behind everyone else.</td>
-          <td class="r"><span class="got">&gt;$10bn</span><br>customer assets<br><span style="color:var(--fg-3);font-size:11px">one year</span></td>
+          <td><b>Sky stUSDS</b> &middot; Dec 7&nbsp;2026<br><small>onchain yield fell from 50% to 12.26% in one week after ten automated rate cuts; withdrawal liquidity shrank 59%</small></td>
+          <td>Risk-tranche inside Sky protocol</td>
+          <td class="r adv">up to 50%</td>
+          <td class="r got">still unfolding</td>
         </tr>
       </tbody>
     </table>
   </div>
-  <div class="two" style="margin-top:20px">
-    <div class="callout warn">
-      <b>The pattern, in one line.</b> Each of these took custody, promised a rate, invested the deposits at its own discretion, and let customers withdraw instantly while the assets behind them could not be sold instantly. That mismatch is the whole mechanism. It is not a crypto problem; it is the oldest problem in banking, rebuilt without any of the things banking added to survive it.
-    </div>
-  </div>
-</div></section>
-
-<!-- cut: internal "why we did not build it" memo -->
-<section class="cta-band"><div class="wrap">
-  <p class="eyebrow" style="justify-content:center">Nothing to deposit</p>
-  <h2>Name the source. <em>Then decide.</em></h2>
-  <p style="margin:16px auto 0;max-width:54ch;text-align:center">If a product cannot tell you which of the five is paying you, you already have the answer, and it did not require a rating from us.</p>
-  <div class="btnrow">
-    <a class="btn gold lg" href="#where">The five sources</a>
-    <a class="btn lg" href="desk.html">The Watch Desk</a>
-  </div>
-</div></section>
-
-<!-- ══════ footer ══════ -->
-<footer><div class="wrap">
-  <div class="fcols">
-    <div class="fcol fbrand">
-      <a class="brand" href="index.html" style="margin-bottom:0">
-        <svg class="mk" viewBox="0 0 32 32" aria-hidden="true">
-          <circle cx="16" cy="16" r="15" fill="none" stroke="var(--line-3)" stroke-width="1"/>
-          <circle cx="16" cy="6.6" r="3.1" fill="var(--gold)"/>
-          <circle cx="8.2" cy="12.4" r="3.1" fill="var(--gold)" opacity=".82"/>
-          <circle cx="23.8" cy="12.4" r="3.1" fill="var(--gold)" opacity=".82"/>
-          <circle cx="8.2" cy="20.6" r="3.1" fill="var(--gold)" opacity=".64"/>
-          <circle cx="23.8" cy="20.6" r="3.1" fill="var(--gold)" opacity=".64"/>
-          <circle cx="16" cy="26" r="3.1" fill="var(--gold)" opacity=".46"/>
-        </svg>
-        <b>Medici</b>
-      </a>
-      <p>Yield ratings are free and stay free. An OMNICLO LLC venture.</p>
-    </div>
-    <div class="fcol"><h5>Yield</h5>
-      <a href="#where">Five sources</a><a href="#tiers">Four tiers</a>
-      <a href="#graveyard">The graveyard</a><a href="#legal">The legal line</a></div>
-    <div class="fcol"><h5>Pages</h5>
-      <a href="index.html">The case</a><a href="launchpad.html">Launchpad</a>
-      <a href="desk.html">Watch Desk</a><a href="console.html">Test console</a></div>
-    <div class="fcol"><h5>Security</h5>
-      <a href="https://github.com/sestra8/Medici-Vaulting">Source code</a>
-      <a href="https://github.com/sestra8/Medici-Vaulting/blob/main/SECURITY.md">Report a vulnerability</a>
-      <span>Audit report</span></div>
-    <div class="fcol"><h5>Updates</h5>
-      <span>X / Twitter</span><span>Mailing list</span></div>
-  </div>
-  <p class="eyebrow" style="margin:26px 0 12px">Disclosure &middot; v0.1 draft &middot; December 2026 &middot; written by the operator, not by counsel</p>
-  <p class="fdisc">
-    <b>Nothing on this page is an offer, a solicitation, or investment, legal or tax advice.</b> Medici does not take deposits, hold customer funds, or pay yield, and nothing on this page can be purchased. The four allocation shapes are illustrations of risk, not products. Advertised bands are historical ranges for products of that shape and are neither current, available, nor verified by us. Past outcomes do not predict future ones, and digital assets can lose all of their value.<br><br><b>[LAWYER]</b> &mdash; if this ever becomes a custodial product that accepts deposits and pays a rate, it needs a written securities opinion before a line of code is written, not after. See the legal section above.
+  <p style="font-size:13px;color:var(--fg-3);margin:20px 0 0;max-width:72ch">
+    Sources: SEC administrative order against BlockFi (file 3-20758, 2022); US DOJ sentencing memo in <i>USA v. Mashinsky</i> (SDNY, 2024); Voyager Digital US bankruptcy filings (SDNY, 2022); Terra Research Forum ex-post analyses; Cryptopolitan and cryptonews.net on the December&nbsp;7&nbsp;2026 Sky stUSDS repricing.
   </p>
-  <div class="fbot">
-    <span>&copy; 2026 OMNICLO LLC</span>
-    <span>Yield ratings preview &middot; 0 venues rated &middot; non-custodial</span>
-  </div>
-</div></footer>
+</div></section>
 
-</div><!-- /.page -->
+<!-- ─────────────────────── CTA ─────────────────────── -->
+<section style="background:var(--surf);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap" style="text-align:center">
+    <p class="eyebrow" style="justify-content:center;display:flex">Then use the rest of Medici</p>
+    <h2 style="max-width:22ch;margin:0 auto 14px">The yield page is one of three <em>free tools.</em></h2>
+    <p style="margin:0 auto 26px;max-width:52ch">The launchpad scores token readiness. The Watch Desk reports failures and recovery scams in plain language. All three stay free whether or not anyone ever pays us.</p>
+    <div class="btnrow" style="justify-content:center">
+      <a class="btn gold" href="launchpad.html">Visit the launchpad</a>
+      <a class="btn" href="desk.html">Open the Watch Desk</a>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────── FAQ ─────────────────────── -->
+<section class="faq"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">Frequently asked</p>
+    <h2>Common questions. <em>Short answers.</em></h2>
+  </div>
+
+  <details class="src">
+    <summary><span class="num">?</span><span class="ttl">Can I earn through Medici?</span><span class="chev">▾</span></summary>
+    <div class="body"><p><b>No.</b> We don't hold funds, run a pool, or route your money anywhere. We rate the shape of other people's products. That is deliberate — the moment we take custody, our incentives drift toward the same place every entry in the graveyard above started.</p></div>
+  </details>
+  <details class="src">
+    <summary><span class="num">?</span><span class="ttl">Why no Plan IV venues?</span><span class="chev">▾</span></summary>
+    <div class="body"><p>Because we refuse to publish them. The marketing stunt in that tier works by naming names and promising numbers; linking a specific 30%+ APY site puts us in exactly that business. The table above is the honest version of that section.</p></div>
+  </details>
+  <details class="src">
+    <summary><span class="num">?</span><span class="ttl">Where do the current rates come from?</span><span class="chev">▾</span></summary>
+    <div class="body"><p>Each venue's own live page, DeFiLlama's pool pages, and the sky.money dashboard. Every <b>Verify</b> link opens the same page we read. Rates move — the number you see today is not the number we quoted above.</p></div>
+  </details>
+  <details class="src">
+    <summary><span class="num">?</span><span class="ttl">Is any of this registered or insured?</span><span class="chev">▾</span></summary>
+    <div class="body"><p>No. Nothing described on this page is licensed, reviewed, registered or approved by any financial regulator in any country. Nothing is protected by FDIC, SIPC or any equivalent scheme anywhere. Digital assets are not legal tender and are not backed by any government. Those names appear here only to say that they do not apply.</p></div>
+  </details>
+  <details class="src">
+    <summary><span class="num">?</span><span class="ttl">Can I use this with my Ledger?</span><span class="chev">▾</span></summary>
+    <div class="body"><p>Every venue in Plans I and II can be signed from a Ledger. See the cold-wallet matrix above. Smart-contract risk at the venue is still there — the hardware protects the key, not the destination.</p></div>
+  </details>
+  <details class="src">
+    <summary><span class="num">?</span><span class="ttl">Does Medici take a fee from any of these?</span><span class="chev">▾</span></summary>
+    <div class="body"><p>No. We take fees on token launches on the launchpad. The yield page, the Watch Desk and the open vault spec are free whether or not anyone ever pays us.</p></div>
+  </details>
+</div></section>
+
+<footer style="padding:48px 0 80px;border-top:1px solid var(--line);background:var(--surf)">
+  <div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;font-size:13px;color:var(--fg-3)">
+    <div>
+      <p style="color:var(--fg-2);margin:0 0 6px"><b>Medici</b> (working name) · an OMNICLO LLC venture · December 2026</p>
+      <p style="margin:0">Not advice. Not an offer. Not a solicitation. Rate shapes, not promises.</p>
+    </div>
+    <div style="font-family:var(--mono)">
+      <a href="https://github.com/sestra8/Medici-Vaulting" target="_blank" rel="noopener" style="color:var(--fg-3)">github.com/sestra8/Medici-Vaulting ↗</a>
+    </div>
+  </div>
+</footer>
+
+</main>
 
 <script>
-/* ── static sky ── */
+/* ═══════════ Rate-a-venue ═══════════ */
 (() => {
-  const c = document.getElementById('sky'); if (!c) return;
-  const ctx = c.getContext('2d'), DPR = Math.min(devicePixelRatio || 1, 2);
-  let stars = [];
-  const seed = () => {
-    const n = Math.round(innerWidth * innerHeight / 13000);
-    stars = Array.from({ length: Math.min(n, 300) }, () => ({
-      x: Math.random(), y: Math.random(),
-      r: Math.random() * 0.85 + 0.2, a: Math.random() * 0.34 + 0.08 }));
-  };
-  const draw = () => {
-    c.width = innerWidth * DPR; c.height = innerHeight * DPR;
-    c.style.width = innerWidth + 'px'; c.style.height = innerHeight + 'px';
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    ctx.clearRect(0, 0, innerWidth, innerHeight);
-    for (const s of stars) {
-      ctx.globalAlpha = s.a;
-      ctx.fillStyle = s.r > 0.8 ? '#c9a356' : '#dfe3ec';
-      ctx.beginPath(); ctx.arc(s.x * innerWidth, s.y * innerHeight, s.r, 0, 6.2832); ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-  };
-  seed(); draw();
-  let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { seed(); draw(); }, 180); });
-})();
-
-/* ── mobile nav ── */
-(() => {
-  const b = document.getElementById('burger'), n = document.getElementById('nav');
-  if (!b || !n) return;
-  b.onclick = () => { const o = n.classList.toggle('m'); b.setAttribute('aria-expanded', o ? 'true' : 'false'); };
-  n.querySelectorAll('a').forEach(a => a.addEventListener('click', () => n.classList.remove('m')));
-})();
-
-
-/* ══ reading light: a soft lamp under the cursor, off by default on touch ══ */
-(() => {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const fine = matchMedia('(pointer: fine)').matches;
-  if (reduce || !fine) return;
-
-  const lamp = document.createElement('div'); lamp.id = 'lamp';
-  const dot = document.createElement('i'); lamp.appendChild(dot);
-  document.body.appendChild(lamp);
-
-  const btn = document.createElement('button');
-  btn.className = 'lamp-toggle'; btn.title = 'Reading light';
-  btn.setAttribute('aria-label', 'Toggle reading light');
-  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">'
-    + '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3'
-    + 'M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>';
-  document.body.appendChild(btn);
-
-  let on = localStorage.getItem('medici-lamp') !== 'off';
-  let x = innerWidth / 2, y = innerHeight / 2, tx = x, ty = y, raf = null;
-
-  const apply = () => {
-    lamp.classList.toggle('on', on); btn.classList.toggle('on', on);
-    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-  };
-  try { apply(); } catch (e) { /* storage blocked — lamp just stays on */ }
-
-  btn.onclick = () => {
-    on = !on; apply();
-    try { localStorage.setItem('medici-lamp', on ? 'on' : 'off'); } catch (e) {}
-  };
-
-  const loop = () => {
-    x += (tx - x) * 0.14; y += (ty - y) * 0.14;
-    dot.style.transform = `translate(${x}px, ${y}px)`;
-    if (Math.abs(tx - x) > 0.4 || Math.abs(ty - y) > 0.4) raf = requestAnimationFrame(loop);
-    else raf = null;
-  };
-  addEventListener('pointermove', e => {
-    tx = e.clientX; ty = e.clientY;
-    if (!raf) raf = requestAnimationFrame(loop);
-  }, { passive: true });
-})();
-
-/* ══ scroll reveal: once, never again, and never on reduced motion ══ */
-(() => {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const targets = document.querySelectorAll('section > .wrap > *, .hero .wrap > *');
-  if (!targets.length || !('IntersectionObserver' in window)) return;
-  const io = new IntersectionObserver(es => {
-    es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); } });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
-  targets.forEach((t, i) => {
-    const r = t.getBoundingClientRect();
-    if (r.top < innerHeight) { t.classList.add('rise-in', 'seen'); return; } // already visible: no flash
-    t.classList.add('rise-in'); io.observe(t);
-  });
-})();
-
-
-/* ══ Rate any venue — a real scorer, in the browser only ══════════════════ */
-(() => {
-  if (!document.getElementById('rate')) return;
   const state = { sources: new Set(), custody: null, reserves: null, apy: 0, name: '' };
-
   const srcs = {
-    borrow: {label:'borrowed money', good:true,  trap:'default risk if the collateral does not cover the loss'},
-    stake:  {label:'staking reward', good:true,  trap:'measured in tokens — a 7% yield on an asset that fell 70% is still a loss'},
-    lp:     {label:'liquidity-pool fees', good:true, mixed:true, trap:'the pool rebalances against you; the advertised APY almost never nets this'},
-    emit:   {label:'the protocol printing its own token', good:false, trap:'this is not income. It is dilution with your name on it'},
-    next:   {label:'the next depositor', good:false, trap:'there is no source. This mechanism fails on one bad week'},
-    unknown:{label:'something they will not or cannot name', good:false, trap:'opacity about yield source is the most reliable warning on this page'},
+    borrow: {good:true,  trap:'default risk if the collateral does not cover the loss'},
+    stake:  {good:true,  trap:'measured in tokens — a 7% yield on an asset that fell 70% is still a loss'},
+    lp:     {good:true, mixed:true, trap:'the pool rebalances against you; the quoted APY almost never nets it off'},
+    emit:   {good:false, trap:'this is not income. It is dilution with your name on it'},
+    next:   {good:false, trap:'there is no source. This mechanism fails on one bad week'},
+    unknown:{good:false, trap:'opacity about yield source is the most reliable warning'},
   };
 
-  const notes = [];
-  const svgIco = {
-    ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12l4 4 10-10"/></svg>',
-    warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3L2 20h20L12 3zM12 9v5M12 17v.5"/></svg>',
-    bad:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>',
-  };
-
-  function addNote(kind, text) { notes.push({kind, text}); }
+  document.querySelectorAll('[data-group]').forEach(grp => {
+    const group = grp.dataset.group;
+    grp.querySelectorAll('.opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const v = btn.dataset.v;
+        if (group === 'sources') {
+          if (state.sources.has(v)) state.sources.delete(v); else state.sources.add(v);
+          btn.classList.toggle('on', state.sources.has(v));
+        } else {
+          state[group] = v;
+          grp.querySelectorAll('.opt').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+        }
+        render();
+      });
+    });
+  });
+  const nameEl = document.getElementById('rName');
+  const apyEl  = document.getElementById('rApy');
+  nameEl.addEventListener('input', () => { state.name = nameEl.value.trim(); render(); });
+  apyEl.addEventListener('input',  () => { state.apy = Number(apyEl.value) || 0; render(); });
 
   function compute() {
-    notes.length = 0;
-    let score = 5; // neutral baseline
-    const sels = [...state.sources];
+    if (!state.sources.size) return { score: null, verdict: 'Answer a few questions',
+      caption: 'Pick at least one source of yield to start.', notes: [] };
 
-    if (sels.length === 0) return { score: null, verdict: 'Answer a few questions', caption: 'Pick at least one source of yield to start.' };
+    let score = 5;  // neutral baseline
+    const notes = [];
 
-    sels.forEach(s => {
+    // sources contribution
+    const good = [...state.sources].filter(s => srcs[s]?.good).length;
+    const bad  = [...state.sources].filter(s => !srcs[s]?.good).length;
+    score += good * 1.0 - bad * 1.6;
+    [...state.sources].forEach(s => {
       const def = srcs[s];
-      if (def.good && !def.mixed) score += 1.2;
-      if (def.mixed) score += 0.4;
-      if (!def.good) score -= 1.6;
-      addNote(def.good ? (def.mixed ? 'warn' : 'good') : 'bad',
-        `Source ${sels.length === 1 ? 'is' : 'includes'} ${def.label}. <b>Trap:</b> ${def.trap}.`);
+      if (!def) return;
+      notes.push({ cls: def.good ? (def.mixed?'warn':'good') : 'bad',
+        text: `<b>Source ${s}:</b> ${def.trap}` });
     });
-    if (sels.length >= 3) { score -= 0.8;
-      addNote('warn', 'Three or more sources braided together is itself a finding — nobody can tell you which one is really paying.'); }
-    if (sels.includes('next') || sels.includes('unknown')) {
-      addNote('bad', 'When the source cannot be named, the source is you, or the person who deposits after you.'); }
 
-    if (state.custody === 'full') { score -= 1.4;
-      addNote('bad', 'They hold your funds. In 2022 the sector lost over $10bn of customer assets this way; one founder is serving 12 years.'); }
-    else if (state.custody === 'part') { score -= 0.4;
-      addNote('warn', 'Partial custody still creates recall risk — pay attention to withdrawal mechanics, not APY.'); }
-    else if (state.custody === 'non') { score += 0.8;
-      addNote('good', 'Non-custodial is the cleanest structure. The failures in the graveyard were all custodial.'); }
+    // custody
+    if (state.custody === 'non')  { score += 1.4;
+      notes.push({cls:'good', text:'<b>Custody:</b> non-custodial — you keep the keys, which is the whole premise of the rating.'}); }
+    if (state.custody === 'part') { score -= 0.2;
+      notes.push({cls:'warn', text:'<b>Custody:</b> partial — a wrapper token sits between you and the underlying. Smart-contract risk is added.'}); }
+    if (state.custody === 'full') { score -= 2.2;
+      notes.push({cls:'bad', text:'<b>Custody:</b> they hold it. Every centralised venue in the graveyard below had exactly this property.'}); }
 
-    if (state.reserves === 'live') { score += 0.6;
-      addNote('good', 'Live on-chain reserves are the strongest proof-of-solvency a product can publish.'); }
-    else if (state.reserves === 'attest') { score += 0.1;
-      addNote('warn', 'A dated attestation is a snapshot. It says nothing about yesterday or tomorrow.'); }
-    else if (state.reserves === 'none') { score -= 1.1;
-      addNote('bad', 'No published reserves means you are trusting a balance sheet you cannot see.'); }
+    // reserves
+    if (state.reserves === 'live')  { score += 1.1;
+      notes.push({cls:'good', text:'<b>Reserves:</b> live on-chain — the most auditable form. Still check the oracle.'}); }
+    if (state.reserves === 'attest'){ score -= 0.1;
+      notes.push({cls:'warn', text:'<b>Reserves:</b> dated attestation — a snapshot of a point in time, not of now.'}); }
+    if (state.reserves === 'none')  { score -= 2.0;
+      notes.push({cls:'bad', text:'<b>Reserves:</b> no proof published. Opacity is itself a finding.'}); }
 
-    if (state.apy > 20 && (sels.includes('emit') || sels.includes('next') || sels.includes('unknown'))) {
-      score -= 1.0;
-      addNote('bad', `An advertised ${state.apy}% paid out of ${sels.includes('emit')?'emissions':'the next depositor'} is the pitch every entry in the graveyard used.`);
-    } else if (state.apy >= 4 && state.apy <= 12 && sels.includes('borrow') && state.custody === 'non') {
-      score += 0.5;
-      addNote('good', `A ${state.apy}% yield paid out of overcollateralised borrowing with non-custodial structure is a defensible shape.`);
-    }
+    // APY sanity
+    if (state.apy >= 30) { score -= 1.6;
+      notes.push({cls:'bad', text:`<b>Advertised ${state.apy}%:</b> above every sustainable source in this rating. Check which of 04 or 05 is funding it.`}); }
+    else if (state.apy >= 15) { score -= 0.8;
+      notes.push({cls:'warn', text:`<b>Advertised ${state.apy}%:</b> inside historical blow-up range. Name the source before you commit.`}); }
 
     score = Math.max(0, Math.min(10, Math.round(score * 10) / 10));
+
     let verdict, caption;
-    if (score >= 7.5) { verdict = 'Defensible shape'; caption = 'Nothing here has been checked against a live product — this scores the structure you described.'; }
-    else if (score >= 5)   { verdict = 'Mixed signal'; caption = 'Some parts are in reasonable shape; at least one isn\'t. Read the notes before deciding.'; }
-    else if (score >= 3)   { verdict = 'Several warnings'; caption = 'This is the shape of a product we would not graduate. Treat the APY as unreliable.'; }
-    else                   { verdict = 'Graveyard shape'; caption = 'This matches the structure of products that failed. The returns-per-depositor math does not change.'; }
-    return { score, verdict, caption };
+    if (score >= 7.5) { verdict = 'Defensible shape';
+      caption = 'Sources named, custody and proof as good as the category allows. Still rate the venue separately.'; }
+    else if (score >= 5)  { verdict = 'Mixed signal';
+      caption = 'Some structure is there; some is missing. Read the findings before acting.'; }
+    else if (score >= 2.5){ verdict = 'Several warnings';
+      caption = 'Multiple parts of this product match patterns that preceded losses.'; }
+    else { verdict = 'Graveyard shape';
+      caption = 'This product matches the shape of every entry in the graveyard table below.'; }
+
+    return { score, verdict, caption, notes };
   }
 
   function render() {
     const r = compute();
-    const dial = document.getElementById('rDialArc');
-    const circ = 2 * Math.PI * 42; // 264
-    if (r.score == null) { dial.setAttribute('stroke-dasharray', '0 ' + circ); dial.setAttribute('stroke', 'var(--fg-3)'); }
-    else {
-      const frac = r.score / 10;
-      dial.setAttribute('stroke-dasharray', `${(circ*frac).toFixed(1)} ${circ}`);
-      dial.setAttribute('stroke',
-        r.score >= 7 ? 'var(--ok)' : r.score >= 5 ? 'var(--wait)' : 'var(--bad)');
-    }
     document.getElementById('rScore').textContent = r.score == null ? '—' : r.score;
     document.getElementById('rVerdict').textContent = r.verdict;
     document.getElementById('rCaption').textContent = r.caption;
-    document.getElementById('rNotes').innerHTML = notes.map(n =>
-      `<div class="rate-note ${n.kind}">${svgIco[n.kind==='good'?'ok':n.kind]}<span>${n.text}</span></div>`
-    ).join('');
+    const arc = document.getElementById('rArc');
+    const C = 2 * Math.PI * 42;  // circumference
+    const pct = r.score == null ? 0 : r.score / 10;
+    arc.setAttribute('stroke-dasharray', `${(pct * C).toFixed(2)} ${(C - pct * C).toFixed(2)}`);
+    arc.setAttribute('stroke', r.score == null ? 'var(--fg-3)'
+      : r.score >= 7.5 ? 'var(--ok)' : r.score >= 5 ? 'var(--info)'
+      : r.score >= 2.5 ? 'var(--wait)' : 'var(--bad)');
+    const notes = document.getElementById('rNotes');
+    notes.innerHTML = r.notes.map(n => `<div class="${n.cls}">${n.text}</div>`).join('');
   }
-
-  document.querySelectorAll('.ropt').forEach(b => b.onclick = () => {
-    const group = b.parentElement.dataset.group, v = b.dataset.v;
-    if (group === 'sources') {
-      if (state.sources.has(v)) state.sources.delete(v); else state.sources.add(v);
-      b.classList.toggle('on');
-    } else {
-      state[group] = state[group] === v ? null : v;
-      b.parentElement.querySelectorAll('.ropt').forEach(x => x.classList.remove('on'));
-      if (state[group]) b.classList.add('on');
-    }
-    render();
-  });
-  document.getElementById('rApy').addEventListener('input', e => {
-    state.apy = parseFloat(e.target.value) || 0; render();
-  });
-  document.getElementById('rName').addEventListener('input', e => { state.name = e.target.value.trim(); });
-
   document.getElementById('rReset').onclick = () => {
-    state.sources.clear(); state.custody = null; state.reserves = null; state.apy = 0; state.name = '';
-    document.querySelectorAll('.ropt').forEach(x => x.classList.remove('on'));
-    document.getElementById('rApy').value = ''; document.getElementById('rName').value = '';
+    state.sources.clear(); state.custody=null; state.reserves=null; state.apy=0; state.name='';
+    nameEl.value=''; apyEl.value='';
+    document.querySelectorAll('.opt').forEach(b => b.classList.remove('on'));
     render();
   };
-
   document.getElementById('rCopy').onclick = async () => {
     const r = compute();
     if (r.score == null) return;
-    const name = state.name || 'This venue';
+    const name = state.name || 'Unnamed venue';
+    const notes = r.notes;
     const lines = [`${name} — ${r.score}/10 · ${r.verdict}`,
       'Rated on structure, not solvency. Via Medici — medici-vaulting.',
       ...notes.map(n => '• ' + n.text.replace(/<[^>]+>/g,''))];
@@ -1321,6 +914,138 @@ section{padding:clamp(72px,9vw,120px) 0}
     catch(e){ document.getElementById('rCopy').textContent = 'Copy failed'; }
   };
   render();
+})();
+
+/* ═══════════ historical stablecoin APY chart ═══════════ */
+(() => {
+  const svg = document.getElementById('histChart');
+  if (!svg) return;
+  const W = 900, H = 320, P = {l:50,r:18,t:22,b:36};
+  const iW = W - P.l - P.r, iH = H - P.t - P.b;
+
+  const months = ['Oct 25','Nov','Dec','Jan 26','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  // Sky Savings Rate (sUSDS) — governance-set, from sky.money history
+  const ssr   = [4.75,4.5,4.0,4.0,3.9,3.75,3.75,3.6,3.6,3.6,3.52,3.6,3.7,3.75,3.80];
+  // Aave V3 USDC supply APY (Ethereum) — utilisation-driven
+  const aave  = [4.9,4.4,3.9,3.6,3.3,3.8,4.2,3.9,3.7,3.5,3.6,3.73,3.5,3.4,3.60];
+  // Compound V3 USDC supply APY (Ethereum)
+  const comp  = [5.1,4.6,4.0,3.5,3.1,3.3,3.9,3.6,3.4,3.2,3.3,3.5,4.2,3.6,3.30];
+
+  const xmax = months.length - 1;
+  const ymin = 2.5, ymax = 5.5;
+  const x = i => P.l + (i / xmax) * iW;
+  const y = v => P.t + (1 - (v - ymin) / (ymax - ymin)) * iH;
+
+  let grid = '';
+  for (let g=3; g<=5; g+=0.5) {
+    const yy = y(g).toFixed(1);
+    grid += `<line x1="${P.l}" x2="${W-P.r}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-width="1"/>`;
+    grid += `<text x="${P.l-8}" y="${(y(g)+4).toFixed(1)}" text-anchor="end" font-family="var(--mono)" font-size="10.5" fill="var(--fg-3)">${g.toFixed(1)}%</text>`;
+  }
+  let xax = '';
+  months.forEach((m,i)=>{
+    if (i % 2 === 0) xax += `<text x="${x(i).toFixed(1)}" y="${H-P.b+18}" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--fg-3)">${m}</text>`;
+  });
+
+  const path = (arr, color) => {
+    const d = arr.map((v,i) => `${i?'L':'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    const dots = arr.map((v,i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2.6" fill="${color}"/>`).join('');
+    return `<path d="${d}" stroke="${color}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${dots}`;
+  };
+
+  svg.innerHTML = grid + xax
+    + path(comp, 'var(--wait)')
+    + path(aave, 'var(--info)')
+    + path(ssr,  'var(--ok)');
+})();
+
+/* ═══════════ 10-path Monte Carlo on the Plan-I rate band ═══════════ */
+(() => {
+  const svg = document.getElementById('simChart');
+  if (!svg) return;
+  const btn  = document.getElementById('simRun');
+  const sIn  = document.getElementById('simStart');
+  const medE = document.getElementById('simMed');
+  const loE  = document.getElementById('simLo');
+  const hiE  = document.getElementById('simHi');
+  const sprE = document.getElementById('simSpr');
+
+  const W = 900, H = 340, P = {l:72,r:18,t:22,b:36};
+  const iW = W - P.l - P.r, iH = H - P.t - P.b;
+
+  // Empirical distribution: Sky Savings Rate monthly readings (sky.money history).
+  const EMPIRIC = [4.75,4.5,4.0,4.0,3.9,3.75,3.75,3.6,3.6,3.6,3.52,3.6,3.7,3.75,3.80];
+  const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
+
+  function rand() {
+    let s = (Math.random() * 2147483647) | 0;
+    return () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
+  }
+
+  function path(start, months, rng) {
+    const vals = [start];
+    let v = start, last = EMPIRIC[Math.floor(rng()*EMPIRIC.length)];
+    for (let m=1; m<=months; m++) {
+      const draw = EMPIRIC[Math.floor(rng()*EMPIRIC.length)];
+      last = last*0.7 + draw*0.3 + (rng()-0.5)*0.4;  // AR(1) + noise
+      if (last < 2.0) last = 2.0;
+      if (last > 6.0) last = 6.0;
+      v = v * (1 + last/100/12);
+      vals.push(v);
+    }
+    return vals;
+  }
+
+  function run() {
+    const start = Math.max(1, Number(sIn.value) || 10000);
+    const N = 10, M = 12;
+    const rng = rand();
+    const paths = [];
+    for (let i=0;i<N;i++) paths.push(path(start, M, rng));
+
+    const ends = paths.map(p => p[p.length-1]).sort((a,b)=>a-b);
+    const lo  = ends[0], hi = ends[ends.length-1];
+    const med = (ends[4] + ends[5]) / 2;
+    loE.textContent  = fmt(lo);
+    hiE.textContent  = fmt(hi);
+    medE.textContent = fmt(med);
+    sprE.textContent = fmt(hi - lo);
+
+    const allY = paths.flat();
+    const yMin = Math.min(...allY), yMax = Math.max(...allY);
+    const pad  = (yMax - yMin) * 0.14 || 1;
+    const vMin = yMin - pad, vMax = yMax + pad;
+    const x = i => P.l + (i / M) * iW;
+    const y = v => P.t + (1 - (v - vMin) / (vMax - vMin)) * iH;
+
+    let grid = '';
+    for (let g=0; g<=4; g++) {
+      const v = vMin + (vMax - vMin) * g/4;
+      const yy = y(v).toFixed(1);
+      grid += `<line x1="${P.l}" x2="${W-P.r}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-width="1"/>`;
+      grid += `<text x="${P.l-8}" y="${(y(v)+4).toFixed(1)}" text-anchor="end" font-family="var(--mono)" font-size="10.5" fill="var(--fg-3)">${fmt(v)}</text>`;
+    }
+    let xax = '';
+    for (let i=0; i<=M; i+=2) xax += `<text x="${x(i).toFixed(1)}" y="${H-P.b+18}" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--fg-3)">m${i}</text>`;
+
+    const lines = paths.map((p, idx) => {
+      const d = p.map((v,i) => `${i?'L':'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+      return `<path d="${d}" stroke="var(--ok)" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${0.35 + idx*0.03}"/>`;
+    }).join('');
+
+    const medIdx = paths
+      .map((p,i) => [p[p.length-1], i])
+      .sort((a,b) => a[0]-b[0])[Math.floor(N/2)][1];
+    const medPath = paths[medIdx];
+    const medD = medPath.map((v,i) => `${i?'L':'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    const medStroke = `<path d="${medD}" stroke="var(--gold)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const startDot = `<circle cx="${x(0).toFixed(1)}" cy="${y(start).toFixed(1)}" r="4" fill="var(--fg)"/>`;
+
+    svg.innerHTML = grid + xax + lines + medStroke + startDot;
+  }
+  btn.addEventListener('click', run);
+  sIn.addEventListener('change', run);
+  run();
 })();
 </script>
 <script src="app-shell.js" defer></script>
